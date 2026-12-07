@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light;
+  --ink: #0b2430;
+  --muted: #496470;
+  --paper: #f1f6f6;
+  --line: #d6e2e4;
+  --teal: #006457;
+  --mint: #85f0c7;
+  --nav: #0b252c;
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #12a386; outline-offset: 4px; }
+button, input, select { font: inherit; }
+h1, h2, p { margin: 0; }
+h1, h2 { line-height: 1.1; letter-spacing: -.04em; }
+h1 { font-size: clamp(2.1rem, 4.5vw, 3.5rem); }
+h2 { font-size: 1.1rem; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; color: #fff; text-decoration: none; font-size: 1.4rem; font-weight: 750; letter-spacing: -.05em; }
+.brand-accent { color: var(--mint); }
+.mark { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; background: var(--mint); color: var(--nav); border-radius: .65rem; }
+.mark svg { width: 1.4rem; }
+.overline, .rail-label { font-size: .7rem; font-weight: 780; letter-spacing: .13em; }
+.overline { color: var(--teal); }
+.skip { position: absolute; z-index: 5; left: .8rem; top: .8rem; padding: .65rem 1rem; background: #fff; transform: translateY(-160%); }
+.skip:focus { transform: none; }
+.form-grid { display: grid; gap: 1rem; }
+.form-grid label { display: grid; gap: .35rem; font-size: .83rem; font-weight: 700; min-width: 0; }
+input, select { width: 100%; min-height: 2.75rem; border: 1px solid var(--line); border-radius: .55rem; background: #f5f8f8; color: var(--muted); padding: .5rem .65rem; }
+input:disabled, select:disabled { opacity: 1; }
+.button { padding: .7rem 1rem; border: 0; border-radius: .55rem; background: #deede9; color: #345f54; font-weight: 740; }
+.button:disabled { cursor: not-allowed; }
+.text-link { color: var(--teal); font-weight: 720; text-decoration-thickness: .08em; text-underline-offset: .23em; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .86rem; }
+th { color: var(--muted); background: #f5f8f8; font-weight: 730; white-space: nowrap; padding: .6rem .8rem; border-bottom: 1px solid var(--line); }
+td { padding: 0 .65rem; }
+.table-wrap { overflow-x: auto; }
