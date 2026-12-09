@@ -64,3 +64,8 @@ footer span { margin: 0 .3rem; }
 
 .preview-entry { display: inline-flex; gap: .65rem; align-items: center; margin-top: .55rem; background: var(--teal); color: #fff; text-decoration: none; }
 .preview-entry:hover { text-decoration: underline; }
+.presupuesto { margin-top: 1.2rem; scroll-margin-top: 1rem; }
+.presupuesto-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .85rem; }
+.presupuesto-acciones { display: flex; flex-wrap: wrap; gap: .6rem; }
+.presupuesto-acciones button { cursor: pointer; }
+.presupuesto output { background: var(--paper, #f6faf8); padding: .85rem 1rem; border-radius: .45rem; border: 1px solid var(--line); }

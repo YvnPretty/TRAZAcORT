@@ -6,6 +6,7 @@
   <title>Proyectos · TrazaCost</title>
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/vistas.css">
+  <script defer src="../assets/js/presupuesto.js"></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Ir al contenido</a>
@@ -31,7 +32,25 @@
           <section class="card"><div class="card-head"><h2>Ficha de proyecto</h2><span class="tag">Diseño</span></div>
           <div class="form-grid"><label>Nombre del proyecto<input type="text" disabled></label><label>Cliente<select disabled><option value="">Seleccionar</option></select></label><label>Responsable<input type="text" disabled></label><label>Tecnologías<input type="text" disabled></label><div class="dates"><label>Inicio<input type="date" disabled></label><label>Entrega<input type="date" disabled></label></div><button class="button" type="button" disabled>Guardar</button></div></section>
         </div>
-        <footer>TrazaCost <span>·</span> Diseño inicial sin datos ni acciones activas</footer>
+        <section class="card presupuesto" id="presupuesto" aria-labelledby="titulo-presupuesto">
+          <div class="card-head"><h2 id="titulo-presupuesto">Estimador de presupuesto</h2><span class="tag">No guarda datos</span></div>
+          <form class="form-grid" id="form-presupuesto">
+            <p>Calcula un estimado en pesos mexicanos. El recargo se aplica a la suma de horas y gastos.</p>
+            <div class="presupuesto-campos">
+              <label>Horas estimadas<input type="number" name="horas" min="0" max="100000" step="0.01" required></label>
+              <label>Tarifa por hora (MXN)<input type="number" name="tarifa" min="0" max="100000" step="0.01" required></label>
+              <label>Gastos (MXN)<input type="number" name="gastos" min="0" max="10000000" step="0.01" placeholder="0"></label>
+              <label>Recargo (%)<input type="number" name="porcentaje" min="0" max="100" step="0.01" placeholder="0"></label>
+            </div>
+            <div class="presupuesto-acciones">
+              <button class="button" type="submit">Calcular estimado</button>
+              <button class="button" type="reset">Limpiar</button>
+            </div>
+            <output id="resultado-presupuesto" role="status" aria-live="polite">Sin calcular.</output>
+            <noscript>Activa JavaScript para calcular el estimado.</noscript>
+          </form>
+        </section>
+        <footer>TrazaCost <span>·</span> Vista previa sin registros guardados</footer>
       </div>
     </main>
   </div>
