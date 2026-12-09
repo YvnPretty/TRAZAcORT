@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { calcularPresupuesto, activarEstimador } = require("../assets/js/presupuesto.js");
+const { calcularPresupuesto, activarEstimador, compararConTope } = require("../assets/js/presupuesto.js");
 
 test("el recargo incluye mano de obra y gastos", () => {
   assert.deepEqual(calcularPresupuesto(10, 75, 250, 10),
@@ -16,12 +16,19 @@ test("rechaza entradas fuera de rango", () => {
   assert.throws(() => calcularPresupuesto(NaN, 10), RangeError);
   assert.throws(() => calcularPresupuesto(2, 3, 0, 105), RangeError);
 });
+test("compara el total contra el tope, incluido el presupuesto cero", () => {
+  assert.equal(compararConTope(95000, 1000), 5000);
+  assert.equal(compararConTope(95000, 950), 0);
+  assert.equal(compararConTope(95000, 0), -95000);
+  assert.throws(() => compararConTope(250, -1), RangeError);
+});
 test("el formulario calcula, invalida el resultado al editar y se reinicia", () => {
   const datos = {
     horas: { value: "8", valueAsNumber: 8 },
     tarifa: { value: "100", valueAsNumber: 100 },
     gastos: { value: "", valueAsNumber: NaN },
-    porcentaje: { value: "5", valueAsNumber: 5 }
+    porcentaje: { value: "5", valueAsNumber: 5 },
+    tope: { value: "800", valueAsNumber: 800 }
   };
   const eventos = {};
   const salida = {};
@@ -34,6 +41,7 @@ test("el formulario calcula, invalida el resultado al editar y se reinicia", () 
   eventos.submit({ preventDefault: () => { prevenido = true; } });
   assert.ok(prevenido);
   assert.match(salida.textContent, /Total estimado: .*840\.00 MXN/);
+  assert.match(salida.textContent, /Excede el tope por: .*40\.00/);
   eventos.input();
   assert.match(salida.textContent, /actualizar/);
   eventos.reset();

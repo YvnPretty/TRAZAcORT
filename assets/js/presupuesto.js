@@ -13,6 +13,13 @@ function calcularPresupuesto(horas, tarifa, gastos = 0, porcentaje = 0) {
   return { base, recargo, total: base + recargo };
 }
 
+function compararConTope(total, tope) {
+  if (!Number.isFinite(tope) || tope < 0 || tope > 20020000000) {
+    throw new RangeError("Revisa el tope de presupuesto.");
+  }
+  return Math.round(tope * 100) - total;
+}
+
 function activarEstimador(form, salida) {
   const mxn = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
   const formato = centavos => mxn.format(centavos / 100);
@@ -26,7 +33,12 @@ function activarEstimador(form, salida) {
       const { base, recargo, total } = calcularPresupuesto(
         valor("horas"), valor("tarifa"), valor("gastos", true), valor("porcentaje", true)
       );
-      salida.textContent = `Base: ${formato(base)} · Recargo: ${formato(recargo)} · Total estimado: ${formato(total)} MXN`;
+      const tope = form.elements.namedItem("tope");
+      const diferencia = tope && tope.value !== "" ? compararConTope(total, tope.valueAsNumber) : null;
+      const resumen = diferencia === null ? "" : diferencia === 0 ? " · Coincide con el tope."
+        : diferencia > 0 ? ` · Disponible: ${formato(diferencia)}`
+        : ` · Excede el tope por: ${formato(-diferencia)}`;
+      salida.textContent = `Base: ${formato(base)} · Recargo: ${formato(recargo)} · Total estimado: ${formato(total)} MXN${resumen}`;
     } catch (error) {
       salida.textContent = error.message;
     }
@@ -40,4 +52,4 @@ if (typeof document !== "undefined") {
   const salida = document.getElementById("resultado-presupuesto");
   if (form && salida) activarEstimador(form, salida);
 }
-if (typeof module !== "undefined") module.exports = { calcularPresupuesto, activarEstimador };
+if (typeof module !== "undefined") module.exports = { calcularPresupuesto, activarEstimador, compararConTope };
