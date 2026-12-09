@@ -24,6 +24,8 @@ No es un presupuesto aprobado ni habilita el registro de proyectos.
 
 Prueba del cálculo: `node --test tests/presupuesto.test.cjs`.
 
+Para validar la pantalla antes de una entrega, usa la [guía de prueba del estimador](docs/pruebas-presupuesto.md).
+
 ## Estructura
 
 ```text

@@ -20,10 +20,12 @@ function compararConTope(total, tope) {
   return Math.round(tope * 100) - total;
 }
 
-function convertirACsv({base, recargo, total, tope, diferencia}) {
+function convertirACsv({manoDeObra, gastos, base, recargo, total, tope, diferencia}) {
   const monto = n => n === null ? "" : (n / 100).toFixed(2);
   return [
     "Concepto,Importe_MXN",
+    `Mano de obra,${monto(manoDeObra)}`,
+    `Gastos,${monto(gastos)}`,
     `Base,${monto(base)}`,
     `Recargo,${monto(recargo)}`,
     `Total estimado,${monto(total)}`,
@@ -60,16 +62,19 @@ function activarEstimador(form, salida, botonCSV, descargar = descargarCsv) {
     e.preventDefault();
     limpiarResultado();
     try {
+      const importeGastos = valor("gastos", true);
       const { base, recargo, total } = calcularPresupuesto(
-        valor("horas"), valor("tarifa"), valor("gastos", true), valor("porcentaje", true)
+        valor("horas"), valor("tarifa"), importeGastos, valor("porcentaje", true)
       );
       const tope = form.elements.namedItem("tope");
       const diferencia = tope && tope.value !== "" ? compararConTope(total, tope.valueAsNumber) : null;
       const resumen = diferencia === null ? "" : diferencia === 0 ? " · Coincide con el tope."
         : diferencia > 0 ? ` · Disponible: ${formato(diferencia)}`
         : ` · Excede el tope por: ${formato(-diferencia)}`;
-      salida.textContent = `Base: ${formato(base)} · Recargo: ${formato(recargo)} · Total estimado: ${formato(total)} MXN${resumen}`;
-      resultado = { base, recargo, total, tope: diferencia === null ? null : total + diferencia, diferencia };
+      const gastos = Math.round(importeGastos * 100);
+      const manoDeObra = base - gastos;
+      salida.textContent = `Mano de obra: ${formato(manoDeObra)} · Gastos: ${formato(gastos)} · Base: ${formato(base)} · Recargo: ${formato(recargo)} · Total estimado: ${formato(total)} MXN${resumen}`;
+      resultado = { manoDeObra, gastos, base, recargo, total, tope: diferencia === null ? null : total + diferencia, diferencia };
       if (botonCSV) botonCSV.disabled = false;
     } catch (error) {
       salida.textContent = error.message;

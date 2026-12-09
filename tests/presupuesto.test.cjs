@@ -26,7 +26,7 @@ test("el formulario calcula, invalida el resultado al editar y se reinicia", () 
   const datos = {
     horas: { value: "8", valueAsNumber: 8 },
     tarifa: { value: "100", valueAsNumber: 100 },
-    gastos: { value: "", valueAsNumber: NaN },
+    gastos: { value: "50", valueAsNumber: 50 },
     porcentaje: { value: "5", valueAsNumber: 5 },
     tope: { value: "800", valueAsNumber: 800 }
   };
@@ -44,12 +44,15 @@ test("el formulario calcula, invalida el resultado al editar y se reinicia", () 
   let prevenido = false;
   eventos.submit({ preventDefault: () => { prevenido = true; } });
   assert.ok(prevenido);
-  assert.match(salida.textContent, /Total estimado: .*840\.00 MXN/);
-  assert.match(salida.textContent, /Excede el tope por: .*40\.00/);
+  assert.match(salida.textContent, /Total estimado: .*892\.50 MXN/);
+  assert.match(salida.textContent, /Excede el tope por: .*92\.50/);
   assert.equal(boton.disabled, false);
   eventos.click();
-  assert.match(descargas[0], /Total estimado,840\.00/);
-  assert.match(descargas[0], /Margen respecto al tope,-40\.00/);
+  assert.match(salida.textContent, /Mano de obra: .*800\.00 · Gastos: .*50\.00/);
+  assert.match(descargas[0], /Mano de obra,800\.00/);
+  assert.match(descargas[0], /Gastos,50\.00/);
+  assert.match(descargas[0], /Total estimado,892\.50/);
+  assert.match(descargas[0], /Margen respecto al tope,-92\.50/);
   eventos.input();
   assert.equal(boton.disabled, true);
   eventos.click();
