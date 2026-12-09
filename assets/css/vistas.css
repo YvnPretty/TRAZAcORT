@@ -61,3 +61,6 @@ footer span { margin: 0 .3rem; }
   .metric h2 { font-size: .84rem; }
 }
 @media (max-width: 365px) { .dates { grid-template-columns: 1fr; } }
+
+.preview-entry { display: inline-flex; gap: .65rem; align-items: center; margin-top: .55rem; background: var(--teal); color: #fff; text-decoration: none; }
+.preview-entry:hover { text-decoration: underline; }
