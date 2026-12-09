@@ -19,7 +19,7 @@ Abre `index.html` directamente en el navegador y selecciona **Ver pantallas de d
 
 ## Estimador de presupuesto
 Desde el panel, abre **Estimar presupuesto**. Captura horas y tarifa; los gastos y el recargo son opcionales.
-El recargo se aplica a horas × tarifa + gastos. El resultado se muestra en MXN y no se guarda.
+El recargo se aplica a horas × tarifa + gastos. Ingresa un tope (opcional) para ver cuánto queda disponible o cuánto se excede. Después de calcular, puedes descargar el desglose en CSV. El cálculo se hace en el navegador y no se guarda en un servidor.
 No es un presupuesto aprobado ni habilita el registro de proyectos.
 
 Prueba del cálculo: `node --test tests/presupuesto.test.cjs`.

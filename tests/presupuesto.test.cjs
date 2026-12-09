@@ -36,13 +36,24 @@ test("el formulario calcula, invalida el resultado al editar y se reinicia", () 
     elements: { namedItem: clave => datos[clave] },
     addEventListener: (tipo, fn) => { eventos[tipo] = fn; }
   };
-  activarEstimador(form, salida);
+  const descargas = [];
+  const boton = { disabled: true, addEventListener: (tipo, fn) => { eventos[tipo] = fn; } };
+  activarEstimador(form, salida, boton, csv => descargas.push(csv));
+  eventos.click();
+  assert.equal(descargas.length, 0);
   let prevenido = false;
   eventos.submit({ preventDefault: () => { prevenido = true; } });
   assert.ok(prevenido);
   assert.match(salida.textContent, /Total estimado: .*840\.00 MXN/);
   assert.match(salida.textContent, /Excede el tope por: .*40\.00/);
+  assert.equal(boton.disabled, false);
+  eventos.click();
+  assert.match(descargas[0], /Total estimado,840\.00/);
+  assert.match(descargas[0], /Margen respecto al tope,-40\.00/);
   eventos.input();
+  assert.equal(boton.disabled, true);
+  eventos.click();
+  assert.equal(descargas.length, 1);
   assert.match(salida.textContent, /actualizar/);
   eventos.reset();
   assert.equal(salida.textContent, "Sin calcular.");
