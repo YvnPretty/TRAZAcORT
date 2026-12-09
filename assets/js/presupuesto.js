@@ -13,7 +13,43 @@ function calcularPresupuesto(horas, tarifa, gastos = 0, porcentaje = 0) {
   return { base, recargo, total: base + recargo };
 }
 
-function activarEstimador(form, salida) {
+function compararConTope(total, tope) {
+  if (!Number.isFinite(tope) || tope < 0 || tope > 20020000000) {
+    throw new RangeError("Revisa el tope de presupuesto.");
+  }
+  return Math.round(tope * 100) - total;
+}
+
+function convertirACsv({base, recargo, total, tope, diferencia}) {
+  const monto = n => n === null ? "" : (n / 100).toFixed(2);
+  return [
+    "Concepto,Importe_MXN",
+    `Base,${monto(base)}`,
+    `Recargo,${monto(recargo)}`,
+    `Total estimado,${monto(total)}`,
+    `Tope,${monto(tope)}`,
+    `Margen respecto al tope,${monto(diferencia)}`
+  ].join("\r\n") + "\r\n";
+}
+
+function descargarCsv(texto) {
+  const url = URL.createObjectURL(new Blob(["\uFEFF", texto], { type: "text/csv;charset=utf-8" }));
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = "trazacost-presupuesto.csv";
+  enlace.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function activarEstimador(form, salida, botonCSV, descargar = descargarCsv) {
+  let resultado = null;
+  const limpiarResultado = () => {
+    resultado = null;
+    if (botonCSV) botonCSV.disabled = true;
+  };
+  if (botonCSV) botonCSV.addEventListener("click", () => {
+    if (resultado) descargar(convertirACsv(resultado));
+  });
   const mxn = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
   const formato = centavos => mxn.format(centavos / 100);
   const valor = (campo, opcional = false) => {
@@ -22,22 +58,36 @@ function activarEstimador(form, salida) {
   };
   form.addEventListener("submit", e => {
     e.preventDefault();
+    limpiarResultado();
     try {
       const { base, recargo, total } = calcularPresupuesto(
         valor("horas"), valor("tarifa"), valor("gastos", true), valor("porcentaje", true)
       );
-      salida.textContent = `Base: ${formato(base)} · Recargo: ${formato(recargo)} · Total estimado: ${formato(total)} MXN`;
+      const tope = form.elements.namedItem("tope");
+      const diferencia = tope && tope.value !== "" ? compararConTope(total, tope.valueAsNumber) : null;
+      const resumen = diferencia === null ? "" : diferencia === 0 ? " · Coincide con el tope."
+        : diferencia > 0 ? ` · Disponible: ${formato(diferencia)}`
+        : ` · Excede el tope por: ${formato(-diferencia)}`;
+      salida.textContent = `Base: ${formato(base)} · Recargo: ${formato(recargo)} · Total estimado: ${formato(total)} MXN${resumen}`;
+      resultado = { base, recargo, total, tope: diferencia === null ? null : total + diferencia, diferencia };
+      if (botonCSV) botonCSV.disabled = false;
     } catch (error) {
       salida.textContent = error.message;
     }
   });
-  form.addEventListener("input", () => { salida.textContent = "Pulsa Calcular estimado para actualizar el resultado."; });
-  form.addEventListener("reset", () => { salida.textContent = "Sin calcular."; });
+  form.addEventListener("input", () => {
+    limpiarResultado();
+    salida.textContent = "Pulsa Calcular estimado para actualizar el resultado.";
+  });
+  form.addEventListener("reset", () => {
+    limpiarResultado();
+    salida.textContent = "Sin calcular.";
+  });
 }
 
 if (typeof document !== "undefined") {
   const form = document.getElementById("form-presupuesto");
   const salida = document.getElementById("resultado-presupuesto");
-  if (form && salida) activarEstimador(form, salida);
+  if (form && salida) activarEstimador(form, salida, document.getElementById("descargar-presupuesto"));
 }
-if (typeof module !== "undefined") module.exports = { calcularPresupuesto, activarEstimador };
+if (typeof module !== "undefined") module.exports = { calcularPresupuesto, activarEstimador, compararConTope, convertirACsv };
