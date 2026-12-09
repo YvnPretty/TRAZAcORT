@@ -6,6 +6,7 @@
   <title>Clientes · TrazaCost</title>
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/vistas.css">
+  <script defer src="../assets/js/clientes.js"></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Ir al contenido</a>
@@ -22,16 +23,23 @@
       <a class="rail-back" href="../index.html"><span aria-hidden="true">←</span> Acceso</a>
     </aside>
     <main class="main" id="contenido">
-      <div class="topline"><span>Espacio de trabajo <span aria-hidden="true">/</span> <b>Clientes</b></span><span class="status">Maqueta</span></div>
+      <div class="topline"><span>Espacio de trabajo <span aria-hidden="true">/</span> <b>Clientes</b></span><span class="status" id="modo-clientes">Vista previa</span></div>
       <div class="content">
         <div class="intro"><p class="overline">02 / DIRECTORIO</p><h1>Clientes</h1><p>Espacio para organizar las empresas y personas vinculadas a los proyectos.</p></div>
         <div class="split">
-          <section class="card"><div class="card-head"><h2>Directorio</h2><span class="tag">Sin registros</span></div>
-          <div class="table-wrap" role="region" aria-label="Directorio" tabindex="0"><table aria-label="Directorio"><thead><tr><th scope="col">Nombre o razón social</th><th scope="col">Contacto</th><th scope="col">Estado</th></tr></thead><tbody><tr><td colspan="3"><div class="empty"><span class="empty-icon" aria-hidden="true">◇</span><strong>Aún no hay clientes</strong><p>El directorio está vacío en esta maqueta.</p></div></td></tr></tbody></table></div></section>
-          <section class="card"><div class="card-head"><h2>Ficha de cliente</h2><span class="tag">Diseño</span></div>
-          <div class="form-grid"><label>Nombre o razón social<input type="text" disabled></label><label>Persona de contacto<input type="text" disabled></label><label>Correo de contacto<input type="email" disabled></label><label>Teléfono<input type="tel" disabled></label><button class="button" type="button" disabled>Guardar</button></div></section>
+          <section class="card"><div class="card-head"><h2>Directorio</h2><span class="tag" id="total-clientes">Sin registros</span></div>
+          <div class="table-wrap" role="region" aria-label="Directorio" tabindex="0"><table aria-label="Directorio"><thead><tr><th scope="col">Nombre o razón social</th><th scope="col">Contacto</th><th scope="col">Estado</th></tr></thead><tbody id="lista-clientes"><tr data-vacio><td colspan="3"><div class="empty"><span class="empty-icon" aria-hidden="true">◇</span><strong>Aún no hay clientes</strong><p>Al registrar un cliente aparecerá aquí.</p></div></td></tr></tbody></table></div></section>
+          <section class="card"><div class="card-head"><h2>Ficha de cliente</h2></div>
+          <form class="form-grid" id="form-cliente">
+            <label>Nombre o razón social<input name="nombre" type="text" maxlength="120" required disabled></label>
+            <label>Persona de contacto<input name="contacto" type="text" maxlength="120" disabled></label>
+            <label>Correo de contacto<input name="correo" type="email" maxlength="160" disabled></label>
+            <label>Teléfono<input name="telefono" type="tel" maxlength="30" disabled></label>
+            <button class="button" type="submit" disabled>Guardar cliente</button>
+            <p class="preview-note" id="estado-cliente" role="status">Inicia sesión en el servidor local para registrar clientes.</p>
+          </form></section>
         </div>
-        <footer>TrazaCost <span>·</span> Diseño inicial sin datos ni acciones activas</footer>
+        <footer>TrazaCost <span>·</span> Directorio de clientes <button class="button" id="cerrar-sesion" type="button" hidden>Cerrar sesión</button></footer>
       </div>
     </main>
   </div>

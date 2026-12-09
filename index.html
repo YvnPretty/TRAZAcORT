@@ -6,6 +6,7 @@
   <title>Acceso · TrazaCost</title>
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/vistas.css">
+  <script defer src="assets/js/acceso.js"></script>
 </head>
 <body class="access">
   <main class="access-shell">
@@ -19,12 +20,12 @@
       <p class="overline">ESPACIO DE TRABAJO</p>
       <h2 id="titulo">Iniciar sesión</h2>
       <p>Acceso previsto para los usuarios del proyecto.</p>
-      <div class="form-grid">
-        <label>Correo electrónico<input type="email" disabled></label>
-        <label>Contraseña<input type="password" disabled></label>
-        <button class="button" type="button" disabled>Entrar</button>
-      </div>
-      <p class="preview-note">La maqueta no solicita ni guarda credenciales.</p>
+      <form class="form-grid" id="form-acceso">
+        <label>Correo electrónico<input type="email" name="correo" autocomplete="username" required disabled></label>
+        <label>Contraseña<input type="password" name="clave" autocomplete="current-password" required disabled></label>
+        <button class="button" type="submit" disabled>Entrar</button>
+      </form>
+      <p class="preview-note" id="estado-acceso" role="status">El acceso y el guardado requieren el servidor local. Puedes explorar la vista previa.</p>
       <a class="button preview-entry" href="vistas/panel.html">Ver pantallas de diseño <span aria-hidden="true">→</span></a>
     </section>
   </main>
