@@ -15,7 +15,14 @@ TrazaCost propone reunir el avance de proyectos, presupuestos, horas, gastos, fa
 | [Proyectos](vistas/proyectos.html) | Cartera vacía y ficha de planificación. |
 | [Usuarios y permisos](vistas/usuarios.html) | Listado vacío y diseño de asignación de perfiles. |
 
-Abre `index.html` directamente en el navegador y selecciona **Ver pantallas de diseño**. No necesitas instalar dependencias ni correr un servidor. Los enlaces navegan entre archivos; los formularios y las acciones de guardado están deshabilitados. No hay ejemplos precargados, autenticación activa, cálculo, API ni base de datos en este corte.
+Abre `index.html` directamente en el navegador y selecciona **Ver pantallas de diseño**. No necesitas instalar dependencias ni correr un servidor. Los enlaces navegan entre archivos; el acceso y las acciones de guardado están deshabilitados. No hay ejemplos precargados, autenticación activa, cálculo, API ni base de datos en este corte.
+
+## Estimador de presupuesto
+Desde el panel, abre **Estimar presupuesto**. Captura horas y tarifa; los gastos y el recargo son opcionales.
+El recargo se aplica a horas × tarifa + gastos. El resultado se muestra en MXN y no se guarda.
+No es un presupuesto aprobado ni habilita el registro de proyectos.
+
+Prueba del cálculo: `node --test tests/presupuesto.test.cjs`.
 
 ## Estructura
 
