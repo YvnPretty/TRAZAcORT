@@ -9,7 +9,8 @@ function calcularPresupuesto(horas, tarifa, gastos = 0, porcentaje = 0) {
   const escala = n => Math.round(n * 100);
   const manoDeObra = Math.round(escala(horas) * escala(tarifa) / 100);
   const base = manoDeObra + escala(gastos);
-  const recargo = Math.round(base * escala(porcentaje) / 10000);
+  // El producto puede superar el entero seguro de Number. Se redondea en centavos.
+  const recargo = Number((BigInt(base) * BigInt(escala(porcentaje)) + 5000n) / 10000n);
   return { base, recargo, total: base + recargo };
 }
 
@@ -90,9 +91,18 @@ function activarEstimador(form, salida, botonCSV, descargar = descargarCsv) {
   });
 }
 
+function cargarEjemplo(form) {
+  const valores = { horas: 8, tarifa: 100, gastos: 50, porcentaje: 5, tope: 800 };
+  for (const [campo, monto] of Object.entries(valores)) form.elements.namedItem(campo).value = monto;
+  form.requestSubmit();
+}
+
 if (typeof document !== "undefined") {
   const form = document.getElementById("form-presupuesto");
   const salida = document.getElementById("resultado-presupuesto");
-  if (form && salida) activarEstimador(form, salida, document.getElementById("descargar-presupuesto"));
+  if (form && salida) {
+    activarEstimador(form, salida, document.getElementById("descargar-presupuesto"));
+    document.getElementById("cargar-ejemplo")?.addEventListener("click", () => cargarEjemplo(form));
+  }
 }
 if (typeof module !== "undefined") module.exports = { calcularPresupuesto, activarEstimador, compararConTope, convertirACsv };

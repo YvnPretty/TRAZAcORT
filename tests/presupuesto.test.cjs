@@ -11,6 +11,10 @@ test("redondea a centavos y admite cero", () => {
     { base: 740, recargo: 93, total: 833 });
   assert.equal(calcularPresupuesto(0, 0).total, 0);
 });
+test("mantiene el redondeo exacto en los importes admitidos más altos", () => {
+  assert.deepEqual(calcularPresupuesto(100000, 100000, 16.67, 99.97),
+    { base: 1000000001667, recargo: 999700001666, total: 1999700003333 });
+});
 test("rechaza entradas fuera de rango", () => {
   assert.throws(() => calcularPresupuesto(2, -3), RangeError);
   assert.throws(() => calcularPresupuesto(NaN, 10), RangeError);

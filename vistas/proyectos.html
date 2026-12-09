@@ -35,7 +35,7 @@
         <section class="card presupuesto" id="presupuesto" aria-labelledby="titulo-presupuesto">
           <div class="card-head"><h2 id="titulo-presupuesto">Estimador de presupuesto</h2><span class="tag">No guarda datos</span></div>
           <form class="form-grid" id="form-presupuesto">
-            <p>Calcula un estimado en pesos mexicanos. El recargo se aplica a la suma de horas y gastos.</p>
+            <p>Calcula un estimado en pesos mexicanos. El recargo se aplica al costo de mano de obra (horas × tarifa) más los gastos.</p>
             <div class="presupuesto-campos">
               <label>Horas estimadas<input type="number" name="horas" min="0" max="100000" step="0.01" required></label>
               <label>Tarifa por hora (MXN)<input type="number" name="tarifa" min="0" max="100000" step="0.01" required></label>
@@ -54,6 +54,7 @@
               <p>Con 8 horas a $100 MXN, $50 MXN de gastos y un recargo del 5%,
               la base es $850 MXN y el total $892.50 MXN.
               Si tu tope es $800 MXN, lo superas por $92.50 MXN.</p>
+              <button class="button" type="button" id="cargar-ejemplo">Cargar y calcular ejemplo</button>
             </details>
             <noscript>Activa JavaScript para calcular el estimado.</noscript>
           </form>
