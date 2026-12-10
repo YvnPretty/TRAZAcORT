@@ -1,10 +1,10 @@
 # TrazaCost
 
-**Sistema de gestión de proyectos de software**  
-Instituto Tecnológico de Milpa Alta II · TecNM
+Sistema de gestión de proyectos de software desarrollado con React, Laravel, MariaDB y Docker Compose.
 
-TrazaCost propone reunir el avance de proyectos, presupuestos, horas, gastos, facturas, cobros y anticipos de una empresa de desarrollo de software. El objetivo es distinguir lo planeado, lo facturado, lo cobrado y el costo real, conservando el historial de los cambios.
+## Arquitectura
 
+<<<<<<< HEAD
 ## Vistas y alcance actual
 
 | Vista | Qué se puede revisar |
@@ -39,9 +39,24 @@ El estimador es independiente del presupuesto aprobado que se registra en Proyec
 Prueba del cálculo: `node --test tests/presupuesto.test.cjs`.
 
 Para validar la pantalla antes de una entrega, usa la [guía de prueba del estimador](docs/pruebas-presupuesto.md).
+=======
+- `frontend/`: interfaz React creada con Vite.
+- `backend/`: API REST desarrollada con Laravel.
+- MariaDB: persistencia de clientes, proyectos y usuarios.
+- Docker Compose: orquestación de los tres servicios.
 
-## Estructura
+## Funcionalidad disponible
 
+- Alta y eliminación de clientes.
+- Alta y eliminación de proyectos.
+- Alta y eliminación de usuarios con perfiles.
+- Panel con indicadores calculados a partir de los registros.
+- Validaciones y mensajes de error desde Laravel.
+>>>>>>> 40ac839 (Agregacion de Laravel y React)
+
+La autenticación completa, los presupuestos, horas, gastos, facturas y reportes quedan para las fases siguientes descritas en `docs/alcance.md`.
+
+<<<<<<< HEAD
 ```text
 index.html          Diseño de acceso
 vistas/             Panel y módulos iniciales
@@ -50,14 +65,64 @@ assets/js/          Sesión, clientes, proyectos, panel y estimador
 servidor/           Sesión, API y persistencia local en SQLite
 tests/              Pruebas del cálculo, la sesión y los registros
 docs/               Equipo, alcance, vistas y ruta de implementación
+=======
+## Ejecutar con Docker
+
+La primera vez, prepara la configuración local de Laravel y genera una clave:
+
+```bash
+cp backend/.env.example backend/.env
+docker compose run --rm backend php artisan key:generate
+>>>>>>> 40ac839 (Agregacion de Laravel y React)
 ```
+
+Después inicia los servicios:
+
+```bash
+docker compose up --build
+```
+
+Servicios:
+
+- Aplicación React: http://localhost:5173
+- API Laravel: http://localhost:8000/api
+- Estado de API: http://localhost:8000/api/health
+- MariaDB: localhost:3306
+
+Al iniciar, el contenedor del backend ejecuta las migraciones automáticamente. Las dependencias de Composer se conservan en un volumen de Docker para que el montaje del código no las oculte.
+
+> **Estado del proyecto:** esta entrega es una base funcional para desarrollo local. La API aún no tiene autenticación ni aplica permisos por perfil; no la expongas a Internet ni la uses con datos reales.
+
+## Ejecutar sin Docker
+
+Backend:
+
+```bash
+cd backend
+composer install
+php artisan migrate
+php artisan serve
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Copia `backend/.env.example` a `backend/.env` y configura las credenciales de MariaDB. La dirección pública del API puede configurarse con `frontend/.env.example`.
 
 ## Documentación
 
 - [Integrantes y responsabilidades](docs/integrantes.md)
 - [Alcance y reglas de la propuesta](docs/alcance.md)
 - [Mapa de vistas y criterios de revisión](docs/vistas.md)
+<<<<<<< HEAD
 - [Qué funciona hoy y qué falta implementar](docs/ruta-implementacion.md)
 
 La arquitectura planteada en la propuesta es **React + Laravel + MariaDB + Docker Compose**. La primera conexión funcional usa Node.js y SQLite en local; la migración al esquema propuesto sigue pendiente.
 La autenticación disponible usa una sola cuenta configurada por variables de entorno; la administración de usuarios y los permisos por perfil aún no están conectados.
+=======
+>>>>>>> 40ac839 (Agregacion de Laravel y React)
