@@ -2,11 +2,11 @@
 const http = require("node:http");
 const { readFile } = require("node:fs/promises");
 const { join } = require("node:path");
-const { abrirDatos, datosCliente } = require("./datos.cjs");
+const { abrirDatos, datosCliente, datosProyecto, datosPresupuesto } = require("./datos.cjs");
 const { sesiones } = require("./sesion.cjs");
 
 const tipos = { html: "text/html", css: "text/css", js: "text/javascript" };
-const archivos = /^(?:\/index\.html|\/vistas\/(?:panel|clientes|proyectos|usuarios)\.html|\/assets\/(?:css\/(?:base|vistas)\.css|js\/(?:presupuesto|acceso|clientes)\.js))$/;
+const archivos = /^(?:\/index\.html|\/vistas\/(?:panel|clientes|proyectos|usuarios)\.html|\/assets\/(?:css\/(?:base|vistas)\.css|js\/(?:presupuesto|acceso|clientes|proyectos|panel)\.js))$/;
 const base = join(__dirname, "..");
 const json = (res, estado, datos) => {
   res.writeHead(estado, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -31,7 +31,7 @@ function crearApp({ correo, clave, ruta }) {
   const db = abrirDatos(ruta);
   async function api(req, res, url) {
     const metodo = req.method;
-    if (metodo === "POST") {
+    if (["POST", "PUT", "DELETE"].includes(metodo)) {
       const local = req.socket.localPort;
       if (req.headers.origin && ![`http://127.0.0.1:${local}`, `http://localhost:${local}`].includes(req.headers.origin)) {
         return json(res, 403, { error: "Origen no permitido." });
@@ -54,6 +54,52 @@ function crearApp({ correo, clave, ruta }) {
       const cliente = datosCliente(await leerJson(req));
       return json(res, 201, db.crear(cliente));
     }
+    const clienteId = /^\/api\/clientes\/(\d+)$/.exec(url);
+    if (clienteId && metodo === "PUT") {
+      const cliente = datosCliente(await leerJson(req));
+      const actualizado = db.actualizar(Number(clienteId[1]), cliente);
+      return actualizado
+        ? json(res, 200, actualizado)
+        : json(res, 404, { error: "No se encontró el cliente." });
+    }
+    if (clienteId && metodo === "DELETE") {
+      const id = Number(clienteId[1]);
+      if (!db.listar().some(cliente => cliente.id === id)) return json(res, 404, { error: "No se encontró el cliente." });
+      if (db.clienteTieneProyectos(id)) {
+        return json(res, 409, { error: "No se puede eliminar un cliente con proyectos asociados." });
+      }
+      db.eliminar(id);
+      return json(res, 200, { eliminado: true });
+    }
+    if (url === "/api/proyectos" && metodo === "GET") return json(res, 200, db.listarProyectos());
+    if (url === "/api/proyectos" && metodo === "POST") {
+      const proyecto = datosProyecto(await leerJson(req));
+      if (!db.clienteExiste(proyecto[1])) return json(res, 400, { error: "Selecciona un cliente registrado." });
+      return json(res, 201, db.crearProyecto(proyecto));
+    }
+    const proyectoId = /^\/api\/proyectos\/(\d+)$/.exec(url);
+    if (proyectoId && metodo === "PUT") {
+      const proyecto = datosProyecto(await leerJson(req));
+      if (!db.clienteExiste(proyecto[1])) return json(res, 400, { error: "Selecciona un cliente registrado." });
+      const actualizado = db.actualizarProyecto(Number(proyectoId[1]), proyecto);
+      return actualizado
+        ? json(res, 200, actualizado)
+        : json(res, 404, { error: "No se encontró el proyecto." });
+    }
+    if (proyectoId && metodo === "DELETE") {
+      const id = Number(proyectoId[1]);
+      if (!db.obtenerProyecto(id)) return json(res, 404, { error: "No se encontró el proyecto." });
+      if (!db.eliminarProyecto(id)) {
+        return json(res, 409, { error: "No se puede eliminar un proyecto con historial de presupuestos." });
+      }
+      return json(res, 200, { eliminado: true });
+    }
+    if (url === "/api/presupuestos" && metodo === "GET") return json(res, 200, db.listarPresupuestos());
+    if (url === "/api/presupuestos" && metodo === "POST") {
+      const presupuesto = datosPresupuesto(await leerJson(req));
+      if (!db.obtenerProyecto(presupuesto.proyectoId)) return json(res, 400, { error: "Selecciona un proyecto registrado." });
+      return json(res, 201, db.crearPresupuesto(presupuesto));
+    }
     return json(res, 404, { error: "Ruta no disponible." });
   }
   const server = http.createServer(async (req, res) => {
@@ -67,7 +113,7 @@ function crearApp({ correo, clave, ruta }) {
           console.error(error.code);
           return json(res, 500, { error: "No se pudo guardar o consultar el registro." });
         }
-        return json(res, 400, { error: error.message });
+        return json(res, error.statusCode || 400, { error: error.message });
       }
     }
     const archivo = path === "/" ? "/index.html" : path;

@@ -41,20 +41,33 @@ test("inicia sesión, guarda clientes y mantiene los registros al reiniciar", as
     assert.equal((await fetch(origen + "/datos/prueba.sqlite")).status, 404);
     assert.equal((await post("/api/clientes", { nombre: "Caso" })).status, 401);
     assert.equal((await post("/api/sesion", { correo, clave: "incorrecta" })).status, 401);
-    const cookie = await entrar();
+    let cookie = await entrar();
     assert.equal((await post("/api/clientes", { nombre: "Caso" }, cookie, "https://ejemplo.test")).status, 403);
     assert.equal((await post("/api/clientes", { nombre: " " }, cookie)).status, 400);
     const guardado = await post("/api/clientes", { nombre: "Cliente de prueba", correo }, cookie);
     assert.equal(guardado.status, 201);
-    assert.equal((await guardado.json()).nombre, "Cliente de prueba");
+    const cliente = await guardado.json();
+    assert.equal(cliente.nombre, "Cliente de prueba");
+    const actualizado = await fetch(origen + `/api/clientes/${cliente.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Origin: origen, Cookie: cookie },
+      body: JSON.stringify({ nombre: "Cliente actualizado", correo })
+    });
+    assert.equal(actualizado.status, 200);
     assert.equal((await (await listar(cookie)).json()).length, 1);
     assert.equal((await post("/api/salir", {}, cookie)).status, 200);
     assert.equal((await listar(cookie)).status, 401);
     await cerrar();
     await arrancar();
-    const registros = await (await listar(await entrar())).json();
-    assert.equal(registros[0].nombre, "Cliente de prueba");
+    cookie = await entrar();
+    const registros = await (await listar(cookie)).json();
+    assert.equal(registros[0].nombre, "Cliente actualizado");
     assert.equal(registros.length, 1);
+    const eliminado = await fetch(origen + `/api/clientes/${registros[0].id}`, {
+      method: "DELETE", headers: { Origin: origen, Cookie: cookie }
+    });
+    assert.equal(eliminado.status, 200);
+    assert.equal((await (await listar(cookie)).json()).length, 0);
   } finally {
     await cerrar();
     await rm(carpeta, { recursive: true, force: true });

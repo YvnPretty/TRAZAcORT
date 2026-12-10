@@ -13,7 +13,7 @@
 body { margin: 0; background: var(--paper); color: var(--ink); }
 a { color: inherit; }
 :focus-visible { outline: 3px solid #12a386; outline-offset: 4px; }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 h1, h2, p { margin: 0; }
 h1, h2 { line-height: 1.1; letter-spacing: -.04em; }
 h1 { font-size: clamp(2.1rem, 4.5vw, 3.5rem); }
@@ -37,3 +37,14 @@ table { width: 100%; border-collapse: collapse; text-align: left; font-size: .86
 th { color: var(--muted); background: #f5f8f8; font-weight: 730; white-space: nowrap; padding: .6rem .8rem; border-bottom: 1px solid var(--line); }
 td { padding: 0 .65rem; }
 .table-wrap { overflow-x: auto; }
+.search-box { display: grid; gap: .35rem; padding: .1rem 1.1rem .8rem; }
+.search-box label { font-size: .78rem; font-weight: 700; }
+.form-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.button.primary { background: var(--teal); color: #fff; cursor: pointer; }
+.action { border: 0; background: transparent; padding: .45rem .35rem; color: var(--teal); font-weight: 750; cursor: pointer; }
+.action.delete { color: #a04747; }
+textarea { width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: .45rem; background: #f7f9f8; padding: .65rem; }
+.progress-track { width: 7rem; height: .45rem; overflow: hidden; border-radius: 1rem; background: var(--line); }
+.progress-track span { display: block; height: 100%; background: var(--teal); }
+.budget-card { margin-top: 1.2rem; }
+.budget-layout { padding: 0 1.1rem 1.1rem; }
