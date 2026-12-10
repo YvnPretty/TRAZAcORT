@@ -6,6 +6,7 @@
   <title>Panel · TrazaCost</title>
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/vistas.css">
+  <script defer src="../assets/js/panel.js"></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Ir al contenido</a>
@@ -22,18 +23,18 @@
       <a class="rail-back" href="../index.html"><span aria-hidden="true">←</span> Acceso</a>
     </aside>
     <main class="main" id="contenido">
-      <div class="topline"><span>Espacio de trabajo <span aria-hidden="true">/</span> <b>Panel</b></span><span class="status">Maqueta</span></div>
+      <div class="topline"><span>Espacio de trabajo <span aria-hidden="true">/</span> <b>Panel</b></span><span class="status" id="status-panel">Vista previa</span></div>
       <div class="content">
         <div class="intro"><p class="overline">01 / RESUMEN</p><h1>Panel</h1><p>Vista inicial del avance y los costos de los proyectos.</p></div>
         <div class="metrics" aria-label="Indicadores previstos">
-          <section class="metric"><p class="metric-number">01</p><h2>Proyectos activos</h2><span class="metric-value" aria-label="Sin datos">—</span><p>Sin datos</p></section>
+          <section class="metric"><p class="metric-number">01</p><h2>Proyectos activos</h2><span class="metric-value" id="proyectos-activos" aria-label="Sin datos">—</span><p id="proyectos-activos-detalle">Sin datos</p></section>
           <section class="metric"><p class="metric-number">02</p><h2>Costo real</h2><span class="metric-value" aria-label="Sin datos">—</span><p>Sin datos</p></section>
           <section class="metric"><p class="metric-number">03</p><h2>Por cobrar</h2><span class="metric-value" aria-label="Sin datos">—</span><p>Sin datos</p></section>
         </div>
-        <section class="card"><div class="card-head"><h2>Proyectos recientes</h2><span class="tag">Sin registros</span></div>
-          <div class="table-wrap" role="region" aria-label="Proyectos recientes" tabindex="0"><table aria-label="Proyectos recientes"><thead><tr><th scope="col">Proyecto</th><th scope="col">Cliente</th><th scope="col">Responsable</th><th scope="col">Avance</th><th scope="col">Estado</th></tr></thead><tbody><tr><td colspan="5"><div class="empty"><span class="empty-icon" aria-hidden="true">◇</span><strong>Aún no hay proyectos</strong><p>Los proyectos aparecerán aquí cuando exista información.</p></div></td></tr></tbody></table></div></section>
+        <section class="card"><div class="card-head"><h2>Proyectos recientes</h2><span class="tag" id="total-proyectos-panel">Sin registros</span></div>
+          <div class="table-wrap" role="region" aria-label="Proyectos recientes" tabindex="0"><table aria-label="Proyectos recientes"><thead><tr><th scope="col">Proyecto</th><th scope="col">Cliente</th><th scope="col">Responsable</th><th scope="col">Avance</th><th scope="col">Estado</th></tr></thead><tbody id="lista-proyectos-panel"><tr><td colspan="5"><div class="empty"><span class="empty-icon" aria-hidden="true">◇</span><strong>Aún no hay proyectos</strong><p>Los proyectos aparecerán aquí cuando exista información.</p></div></td></tr></tbody></table></div></section>
         <div class="quick"><a href="clientes.html">Ver diseño de clientes <span aria-hidden="true">↗</span></a><a href="proyectos.html">Ver diseño de proyectos <span aria-hidden="true">↗</span></a><a href="proyectos.html#presupuesto">Estimar presupuesto <span aria-hidden="true">↗</span></a></div>
-        <footer>TrazaCost <span>·</span> Vista previa sin registros guardados</footer>
+        <footer>TrazaCost <span>·</span> Vista previa del avance de proyectos</footer>
       </div>
     </main>
   </div>
