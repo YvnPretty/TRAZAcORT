@@ -28,14 +28,16 @@
         <div class="intro"><p class="overline">02 / DIRECTORIO</p><h1>Clientes</h1><p>Espacio para organizar las empresas y personas vinculadas a los proyectos.</p></div>
         <div class="split">
           <section class="card"><div class="card-head"><h2>Directorio</h2><span class="tag" id="total-clientes">Sin registros</span></div>
-          <div class="table-wrap" role="region" aria-label="Directorio" tabindex="0"><table aria-label="Directorio"><thead><tr><th scope="col">Nombre o razón social</th><th scope="col">Contacto</th><th scope="col">Estado</th></tr></thead><tbody id="lista-clientes"><tr data-vacio><td colspan="3"><div class="empty"><span class="empty-icon" aria-hidden="true">◇</span><strong>Aún no hay clientes</strong><p>Al registrar un cliente aparecerá aquí.</p></div></td></tr></tbody></table></div></section>
+          <div class="search-box"><label for="buscar-cliente">Buscar clientes</label><input id="buscar-cliente" type="search" placeholder="Nombre o correo"></div>
+          <div class="table-wrap" role="region" aria-label="Directorio" tabindex="0"><table aria-label="Directorio"><thead><tr><th scope="col">Nombre o razón social</th><th scope="col">Contacto</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead><tbody id="lista-clientes"></tbody></table></div></section>
           <section class="card"><div class="card-head"><h2>Ficha de cliente</h2></div>
           <form class="form-grid" id="form-cliente">
+            <input name="id" type="hidden">
             <label>Nombre o razón social<input name="nombre" type="text" maxlength="120" required disabled></label>
             <label>Persona de contacto<input name="contacto" type="text" maxlength="120" disabled></label>
             <label>Correo de contacto<input name="correo" type="email" maxlength="160" disabled></label>
             <label>Teléfono<input name="telefono" type="tel" maxlength="30" disabled></label>
-            <button class="button" type="submit" disabled>Guardar cliente</button>
+            <div class="form-actions"><button class="button primary" type="submit" disabled>Guardar cliente</button><button class="button" id="cancelar-cliente" type="button" hidden>Cancelar</button></div>
             <p class="preview-note" id="estado-cliente" role="status">Inicia sesión en el servidor local para registrar clientes.</p>
           </form></section>
         </div>
