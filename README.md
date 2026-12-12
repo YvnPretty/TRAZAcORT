@@ -3,7 +3,9 @@ Sistema de gestión de proyectos de software · TecNM, Instituto Tecnológico de
 
 TrazaCost separa el presupuesto, los costos reales y lo facturado y cobrado. Esta entrega funcional cubre el acceso, el directorio y la cartera de proyectos con **React, Laravel y MariaDB**.
 
-[Desplegar TrazaCost en Render](https://render.com/deploy?repo=https://github.com/YvnPretty/TRAZAcORT) · [Configuración del despliegue](render.yaml)
+**[Abrir TrazaCost en Render](https://trazacost-ogkt.onrender.com)**
+
+[Desplegar otra instancia en Render](https://render.com/deploy?repo=https://github.com/YvnPretty/TRAZAcORT) · [Configuración del despliegue](render.yaml)
 
 ## Ejecutar con Docker
 Requiere Docker Engine y Docker Compose v2. Desde la raíz:
@@ -38,4 +40,4 @@ El script genera llaves y contraseñas de base de datos en el `.env` local, igno
 Para las pruebas de Laravel, PHP necesita PDO SQLite para la base en memoria o una **base MariaDB exclusiva de pruebas** configurada mediante variables de entorno. No ejecutes la suite sobre datos reales.
 
 ## Demo en Render
-Esta rama sirve React y Laravel en un mismo origen y usa PostgreSQL. La base gratuita caduca en 30 días. Para la primera sesión usa admin@trazacost.local y consulta INITIAL_ADMIN_PASSWORD en Environment del servicio. Render genera ambos secretos. La cuenta se crea solo si no hay usuarios. El servicio no importa datos de la computadora.
+Esta rama sirve React y Laravel en un mismo origen y usa PostgreSQL. La base gratuita de la demo actual vence el 11 de enero de 2027. Para la primera sesión usa admin@trazacost.local y consulta INITIAL_ADMIN_PASSWORD en Environment del servicio. Render genera ambos secretos. La cuenta se crea solo si no hay usuarios. El servicio no importa datos de la computadora.
