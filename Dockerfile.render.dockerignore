@@ -2,6 +2,10 @@
 !backend/
 !frontend/
 !render-start.sh
+!scripts/
+scripts/*
+!scripts/render-maintenance.conf
+!scripts/render-prepare-mariadb.php
 **/.env*
 **/node_modules
 **/vendor
