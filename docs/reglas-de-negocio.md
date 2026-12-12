@@ -34,10 +34,17 @@ Este documento describe el comportamiento de la aplicación vigente. Los requisi
 | RN-12 | El equipo decide si un mensaje es interno o compartido. El cliente solo lee mensajes compartidos de sus proyectos y sus respuestas quedan visibles para el equipo. No se envían correos ni mensajes externos. |
 | RN-13 | La ficha muestra una rama de un repositorio público de GitHub. Un colaborador asignado puede proponer un repositorio desde su cuenta conectada. Administrador o Gestor deciden si lo vinculan; la propuesta no reemplaza el vínculo existente por sí sola. |
 | RN-14 | El código es de solo lectura. El cliente puede verlo solo si se comparte expresamente en su proyecto. Vincular GitHub no concede permiso para subir cambios a un repositorio. |
-| RN-15 | La auditoría registra autor, fecha y operación en cambios de proyecto, etapas y movimientos, así como en asignaciones, mensajes y vínculos de repositorio. Las ediciones contempladas conservan los valores anteriores y nuevos. Los mensajes se registran como evento sin copiar su contenido al reporte. El Auditor puede consultar y exportar, no editar. |
+| RN-15 | La auditoría registra autor, fecha y operación en cambios de proyecto, etapas y movimientos, así como en asignaciones, mensajes y vínculos de repositorio. Las ediciones contempladas conservan los valores anteriores y nuevos. Los mensajes se registran como evento sin copiar su contenido al reporte. Administrador, Gestor y Auditor pueden exportar PDF, CSV o JSON. El Auditor solo consulta. |
+
+## Versiones de presupuesto
+
+| ID | Regla |
+| --- | --- |
+| RN-16 | Administrador y Gestor pueden guardar una versión numerada del presupuesto interno. Se conserva autor, fecha, nota opcional y el importe de costos y recargos vigentes al momento de guardar. |
+| RN-17 | Las versiones no se editan ni se recalculan. Un cambio posterior se guarda como una versión nueva; comparar versiones no modifica la facturación ni el saldo del proyecto. |
 
 ## Límites de la versión
 
-La aplicación **registra** facturación y cobros; no emite CFDI ni procesa pagos. El presupuesto versionado, la aprobación formal de horas y gastos y la exportación de reportes en PDF o CSV pertenecen a la propuesta; no forman parte del flujo principal desplegado. El reporte de auditoría disponible es JSON.
+La aplicación **registra** facturación y cobros; no emite CFDI ni procesa pagos. La aprobación formal de horas y gastos no forma parte del flujo desplegado. Guardar una versión del presupuesto no equivale a aprobarla.
 
 [Volver al README](../README.md) · [Ver casos de uso](casos-de-uso.md)

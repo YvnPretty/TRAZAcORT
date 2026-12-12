@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { Brand } from './Brand'
-import { downloadAudit, getAudit } from './tracking'
+import { getAudit } from './tracking'
+import { AuditDownloads } from './AuditDownloads'
 import './Tracking.css'
 
 const actions = { 'project.created': 'Proyecto creado', 'project.updated': 'Proyecto editado',
-  'milestone.created': 'Etapa creada', 'milestone.updated': 'Etapa editada', 'movement.created': 'Movimiento registrado', 'movement.voided': 'Movimiento anulado', 'message.created': 'Mensaje publicado', 'repository.linked': 'Acceso a código actualizado', 'team.assigned': 'Colaborador asignado', 'team.removed': 'Acceso de colaborador retirado', 'repository.proposed': 'Repositorio propuesto' }
+  'milestone.created': 'Etapa creada', 'milestone.updated': 'Etapa editada', 'movement.created': 'Movimiento registrado', 'movement.voided': 'Movimiento anulado', 'message.created': 'Mensaje publicado', 'repository.linked': 'Acceso a código actualizado', 'team.assigned': 'Colaborador asignado', 'team.removed': 'Acceso de colaborador retirado', 'repository.proposed': 'Repositorio propuesto', 'budget.version_saved': 'Versión de presupuesto guardada' }
 
 export function AuditView({ initial, close, signOut }) {
   const [projects, setProjects] = useState(initial ? [initial] : [])
@@ -33,7 +34,7 @@ export function AuditView({ initial, close, signOut }) {
         <option value="">Selecciona un proyecto</option>
         {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
       </select></label>}
-      {selected && <button className="button primary" onClick={() => downloadAudit(selected)}>Descargar reporte JSON</button>}
+      {selected && <AuditDownloads key={selected.project.id} report={selected} />}
     </section>
     {error && <p className="alert" role="alert">{error}</p>}
     {id && !selected && !error && <p role="status">Cargando historial…</p>}

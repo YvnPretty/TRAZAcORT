@@ -1,0 +1,11 @@
+.audit-downloads {
+  margin-top: 1.15rem;
+  padding: .95rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: linear-gradient(125deg, #251939, #1c142a);
+  display: grid;
+  gap: .65rem;
+}
+.audit-downloads p { margin: .22rem 0 0; color: var(--muted); }
+.audit-downloads .tracking-actions { margin-top: .15rem; }

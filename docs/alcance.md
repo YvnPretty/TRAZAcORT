@@ -7,15 +7,15 @@ TrazaCost centraliza la gestión de proyectos de software, su avance, los costos
 - Acceso por perfil, alta de clientes y proyectos, asignación de colaboradores y portal del cliente.
 - Seguimiento de etapas con fechas, horas previstas y reales, y consulta de próxima entrega.
 - Costos, recargos, facturas, anticipos, pagos, anulación y conversión de divisas con tipo de cambio manual.
-- Mensajes internos y compartidos, repositorio público con commits y vista de código, y auditoría por proyecto con exportación JSON.
+- Mensajes internos y compartidos, repositorio público con commits y vista de código, y auditoría por proyecto con exportación PDF, CSV y JSON.
 - Entorno local con Docker Compose y MariaDB; despliegue en Render con PostgreSQL.
 
 ## Previsto en la propuesta, no integrado al flujo vigente
 
-- Presupuestos aprobados y versionados, y separación formal entre presupuesto, importe acordado y costo real.
+- Aprobación formal del presupuesto y separación entre importe acordado y costo real. El historial de costos y recargos ya admite versiones.
 - Aprobación de horas y gastos antes de afectar el costo; consulta de la fuente del tipo de cambio como dato dedicado.
 - Revisión obligatoria de pendientes y documentación al cerrar un proyecto.
-- Reportes de negocio en PDF y CSV. El estimador HTML anterior no integra sus resultados al sistema actual.
+- Otros reportes de negocio, además de la auditoría por proyecto ya exportable. El estimador HTML anterior no integra sus resultados al sistema actual.
 
 TrazaCost no emite CFDI, no se conecta a bancos, no procesa pagos y no administra nómina.
 
