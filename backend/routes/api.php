@@ -10,6 +10,7 @@ use App\Http\Controllers\ProjectMilestoneController;
 use App\Http\Controllers\ProjectMovementController;
 use App\Http\Controllers\ProjectRepositoryController;
 use App\Http\Controllers\ProjectSourceController;
+use App\Http\Controllers\ProjectTeamController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\RequireRole;
@@ -22,11 +23,18 @@ Route::middleware('web')->group(function (): void {
     Route::post('/session', [SessionController::class, 'store'])->middleware('throttle:8,1');
     Route::delete('/session', [SessionController::class, 'destroy']);
 
-    Route::middleware(['auth', RequireRole::class.':cliente'])->group(function (): void {
+    Route::middleware(['auth', RequireRole::class.':cliente,colaborador'])->group(function (): void {
         Route::get('/portal/projects', ClientPortalController::class);
         Route::get('/portal/projects/{project}', [ProjectDetailsController::class, 'client'])->whereNumber('project');
         Route::get('/portal/projects/{project}/messages', [ProjectMessageController::class, 'index'])->whereNumber('project');
         Route::post('/portal/projects/{project}/messages', [ProjectMessageController::class, 'store'])->whereNumber('project')->middleware('throttle:30,1');
+        Route::get('/portal/projects/{project}/repository', [ProjectRepositoryController::class, 'show']);
+        Route::get('/portal/projects/{project}/repository/commits', [ProjectRepositoryController::class, 'commits'])->middleware('throttle:30,1');
+        Route::get('/portal/projects/{project}/repository/source', ProjectSourceController::class)->middleware('throttle:60,1');
+    });
+    Route::middleware(['auth', RequireRole::class.':colaborador'])->group(function (): void {
+        Route::post('/portal/projects/{project}/milestones', [ProjectMilestoneController::class, 'save']);
+        Route::patch('/portal/projects/{project}/milestones/{milestone}', [ProjectMilestoneController::class, 'save'])->whereNumber('milestone');
     });
 
     Route::middleware(['auth', RequireRole::class.':administrador,gestor,auditor'])->group(function (): void {
@@ -53,5 +61,8 @@ Route::middleware('web')->group(function (): void {
 
     Route::middleware(['auth', RequireRole::class.':administrador'])->group(function (): void {
         Route::apiResource('users', UserController::class)->only(['index', 'store']);
+        Route::get('/projects/{project}/team', [ProjectTeamController::class, 'index']);
+        Route::post('/projects/{project}/team', [ProjectTeamController::class, 'store']);
+        Route::delete('/projects/{project}/team/{member}', [ProjectTeamController::class, 'destroy'])->whereNumber('member');
     });
 });

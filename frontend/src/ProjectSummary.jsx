@@ -15,7 +15,11 @@ export function Totals({ totals, internal }) {
 export function MilestoneList({ milestones, edit }) {
   const open = milestones.filter(m => m.status !== 'cancelled')
   const completed = open.filter(m => m.status === 'completed').length
+  const next = open.filter(m => m.status !== 'completed' && m.due_on)
+    .sort((a, b) => a.due_on.localeCompare(b.due_on))[0]
   return <><p className="tracking-muted">{completed} de {open.length} etapas entregadas</p>
+    {open.length > 0 && <progress max={open.length} value={completed} aria-label="Avance por etapas" />}
+    {next && <p><strong>Próxima entrega:</strong> {next.title} · {day(next.due_on)}</p>}
     {milestones.length === 0 ? <p>Aún no hay etapas registradas.</p> : <ul className="tracking-stages">
       {milestones.map(m => <li key={m.id}><div><strong>{m.title}</strong>
         <p>{stageNames[m.status]} · Entrega prevista: {day(m.due_on)}</p>

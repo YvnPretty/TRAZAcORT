@@ -59,5 +59,10 @@ El panel interno resume entregas, costos, facturación, cobros y saldo pendiente
 
 ### Código y commits
 
-En **Proyectos → Abrir ficha → Código**, el gestor vincula un repositorio público de GitHub y una rama. El equipo sigue usando su cuenta habitual de GitHub para hacer push. TrazaCost consulta los últimos 12 commits cuando se abre la pestaña o al pulsar **Actualizar commits** (caché de 75 segundos). Se muestra título, autor de Git, cuenta asociada cuando esté disponible, fecha y enlace con SHA. No se almacenan archivos fuente ni se modifican autores, permisos o ramas. El vínculo queda en auditoría y no aparece en el portal Cliente. No se admiten repositorios privados en esta integración.
+En **Proyectos → Abrir ficha → Código**, el gestor vincula un repositorio público de GitHub y una rama. El equipo sigue usando su cuenta habitual de GitHub para hacer push. TrazaCost consulta los últimos 12 commits cuando se abre la pestaña o al pulsar **Actualizar commits** (caché de 75 segundos). Se muestra título, autor de Git, cuenta asociada cuando esté disponible, fecha y enlace con SHA. No se almacenan archivos fuente ni se modifican autores, permisos o ramas. El vínculo queda en auditoría. Está oculto al Cliente salvo que se habilite explícitamente en ese proyecto. No se admiten repositorios privados en esta integración.
 **Ver código** abre el árbol del commit seleccionado en TrazaCost. Los archivos de texto UTF-8 se visualizan sin ejecutar su contenido, hasta 150 kB. Los binarios y rutas de claves o archivos de entorno quedan fuera de la vista previa.
+
+### Acceso de clientes y colaboradores
+
+- El administrador crea cuentas con perfil **Colaborador** en Usuarios y las asigna desde **Proyectos → Abrir ficha → Equipo**. Cada integrante inicia sesión en TrazaCost con su propia cuenta. Puede actualizar etapas y participar en mensajes de sus proyectos, pero no consultar ni editar finanzas. La asignación y el retiro quedan en auditoría.
+- El cliente ve el avance, la próxima entrega y los archivos de GitHub solo si se marca **Mostrar código y commits al cliente asignado** en la ficha. El acceso se comprueba en el servidor en cada consulta. Cambiar esta opción no cambia los permisos del repositorio de GitHub.
