@@ -85,13 +85,13 @@ export default function App() {
     {message && <p role="alert">{message}</p>}
   </section></main>
 
-  return <Workspace {...{ section, records, message, ready, signOut, session }} setSection={navigate}>
+  return <Workspace {...{ section, records, message, ready, signOut, session }} setSection={navigate}
+    openProject={id => { setSection('projects'); setProject(id) }}>
     {section === 'projects' && project ? <ProjectSheet key={project} id={project} close={() => setProject(null)} problem={problem} audit={setAudit} />
       : section !== 'panel' && <Forms key={section} config={modules[section]} records={records} save={save}
         open={section === 'projects' ? setProject : undefined} />}
   </Workspace>
 }
-
 async function loadRecords(user) {
   const [customers, projects, users] = await Promise.all([
     api('/customers'), api('/projects'), user.role === 'administrador' ? api('/users') : [],

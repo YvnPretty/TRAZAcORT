@@ -5,7 +5,7 @@ import { Brand, Icon } from './Brand'
 import { Dashboard } from './Dashboard'
 
 
-export function Workspace({ section, setSection, records, message, ready, signOut, session, children }) {
+export function Workspace({ section, setSection, records, message, ready, signOut, session, openProject, children }) {
   const menu = Object.values(modules).filter((m) => m.key !== 'users' || session.role === 'administrador')
   return <div className="app-shell">
     <aside className="rail">
@@ -22,7 +22,7 @@ export function Workspace({ section, setSection, records, message, ready, signOu
       </header>
       <div className="content">
         {message && <div className="alert" role="alert">{message}</div>}
-        {!ready ? <p role="status">Registros aún no disponibles.</p> : section === 'panel' ? <Dashboard records={records} setSection={setSection}>
+        {!ready ? <p role="status">Registros aún no disponibles.</p> : section === 'panel' ? <Dashboard records={records} setSection={setSection} openProject={openProject}>
           <Records config={modules.projects} records={records.projects.slice(0, 5)} />
         </Dashboard> : children}
       </div>

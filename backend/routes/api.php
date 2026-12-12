@@ -3,7 +3,9 @@
 use App\Http\Controllers\ClientPortalController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectDashboardController;
 use App\Http\Controllers\ProjectDetailsController;
+use App\Http\Controllers\ProjectMessageController;
 use App\Http\Controllers\ProjectMilestoneController;
 use App\Http\Controllers\ProjectMovementController;
 use App\Http\Controllers\SessionController;
@@ -21,6 +23,8 @@ Route::middleware('web')->group(function (): void {
     Route::middleware(['auth', RequireRole::class.':cliente'])->group(function (): void {
         Route::get('/portal/projects', ClientPortalController::class);
         Route::get('/portal/projects/{project}', [ProjectDetailsController::class, 'client'])->whereNumber('project');
+        Route::get('/portal/projects/{project}/messages', [ProjectMessageController::class, 'index'])->whereNumber('project');
+        Route::post('/portal/projects/{project}/messages', [ProjectMessageController::class, 'store'])->whereNumber('project')->middleware('throttle:30,1');
     });
 
     Route::middleware(['auth', RequireRole::class.':administrador,gestor,auditor'])->group(function (): void {
@@ -31,7 +35,10 @@ Route::middleware('web')->group(function (): void {
     Route::middleware(['auth', RequireRole::class.':administrador,gestor'])->group(function (): void {
         Route::apiResource('customers', CustomerController::class)->except(['destroy']);
         Route::apiResource('projects', ProjectController::class)->except(['destroy']);
+        Route::get('/project-overview', ProjectDashboardController::class);
         Route::get('/projects/{project}/details', [ProjectDetailsController::class, 'show']);
+        Route::get('/projects/{project}/messages', [ProjectMessageController::class, 'index'])->whereNumber('project');
+        Route::post('/projects/{project}/messages', [ProjectMessageController::class, 'store'])->whereNumber('project')->middleware('throttle:30,1');
         Route::post('/projects/{project}/movements', [ProjectMovementController::class, 'store']);
         Route::post('/projects/{project}/movements/{movement}/void', [ProjectMovementController::class, 'cancel'])->whereNumber('movement');
         Route::post('/projects/{project}/milestones', [ProjectMilestoneController::class, 'save']);

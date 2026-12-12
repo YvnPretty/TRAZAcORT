@@ -4,6 +4,7 @@ import { statuses } from './modules'
 import { MilestoneList, Movements, Totals } from './ProjectSummary'
 import { MilestoneForm, MovementForm, VoidForm } from './TrackingForms'
 import { CurrencyCalculator } from './CurrencyCalculator'
+import { ProjectMessages } from './ProjectMessages'
 import { day } from './tracking'
 
 export function ProjectSheet({ id, close, problem, client = false, audit }) {
@@ -47,7 +48,7 @@ export function ProjectSheet({ id, close, problem, client = false, audit }) {
     {error && <p className="alert" role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {record ? <>
-      <header className="card tracking-card"><p className="overline">{client ? 'PORTAL DEL CLIENTE · SOLO CONSULTA' : 'FICHA DEL PROYECTO'}</p>
+      <header className="card tracking-card"><p className="overline">{client ? 'PORTAL DEL CLIENTE' : 'FICHA DEL PROYECTO'}</p>
         <h1>{record.project.name}</h1>
         <p>{statuses[record.project.status]} · Inicio: {day(record.project.start_date)} · Entrega: {day(record.project.delivery_date)}</p>
         {record.project.technologies && <p>Tecnologías: {record.project.technologies}</p>}
@@ -55,8 +56,9 @@ export function ProjectSheet({ id, close, problem, client = false, audit }) {
       <nav aria-label="Ficha del proyecto" className="tracking-actions">
         <button className={'button ' + (section === 'seguimiento' ? 'primary' : '')} aria-pressed={section === 'seguimiento'} onClick={() => setSection('seguimiento')}>Seguimiento</button>
         <button className={'button ' + (section === 'finanzas' ? 'primary' : '')} aria-pressed={section === 'finanzas'} onClick={() => setSection('finanzas')}>{client ? 'Facturas y pagos' : 'Costos y cobros'}</button>
+        <button className={'button ' + (section === 'mensajes' ? 'primary' : '')} aria-pressed={section === 'mensajes'} onClick={() => setSection('mensajes')}>Mensajes</button>
       </nav>
-      {section === 'seguimiento' ? <div className={client ? '' : 'split'}>
+      {section === 'mensajes' ? <ProjectMessages {...{ id, client }} /> : section === 'seguimiento' ? <div className={client ? '' : 'split'}>
         <section className="card tracking-card"><h2>Etapas y entregas</h2><MilestoneList milestones={record.milestones} edit={client ? null : select} /></section>
         {!client && <section className="card tracking-card"><h2>{selected ? 'Editar etapa' : 'Nueva etapa'}</h2>
           <MilestoneForm key={version} milestone={selected} {...{save, busy}} cancel={() => select(null)} /></section>}
