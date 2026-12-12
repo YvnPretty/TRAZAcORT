@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -21,6 +22,10 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
             'role' => ['required', 'in:administrador,gestor,colaborador,cliente,auditor'],
+            'customer_id' => [
+                Rule::excludeIf($request->input('role') !== 'cliente'),
+                'nullable', 'integer', Rule::exists('customers', 'id')->where('active', true),
+            ],
             'active' => ['sometimes', 'boolean'],
         ]);
         $validated['password'] = Hash::make($validated['password']);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { Access } from './Access'
+import { ClientPortal } from './ClientPortal'
 import { Forms, Workspace } from './Workspace'
 import { modules } from './modules'
 import './App.css'
@@ -77,6 +78,7 @@ export default function App() {
 
   if (session === undefined) return <main className="access" role="status">Verificando sesión…</main>
   if (!session) return <Access authenticate={authenticate} recover={readSession} notice={message} />
+  if (session.role === 'cliente') return <ClientPortal key={session.id} {...{ session, signOut, message, problem }} />
   if (!allowed) return <main className="access"><section className="card">
     <h1>Acceso limitado</h1><p>Este perfil aún no tiene un módulo habilitado.</p>
     <button className="button primary" onClick={signOut}>Cerrar sesión</button>

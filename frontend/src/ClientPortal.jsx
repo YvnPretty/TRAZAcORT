@@ -1,0 +1,59 @@
+import { useEffect, useState } from 'react'
+import { api } from './api'
+import { Brand, Icon } from './Brand'
+import { statuses } from './modules'
+import './ClientPortal.css'
+
+const date = (value) => value ? new Intl.DateTimeFormat('es-MX', {
+  dateStyle: 'medium', timeZone: 'UTC',
+}).format(new Date(value)) : 'Por definir'
+
+export function ClientPortal({ session, signOut, message, problem }) {
+  const [projects, setProjects] = useState(null)
+  const [error, setError] = useState(null)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let current = true
+    api('/portal/projects').then((response) => {
+      if (current) setProjects(response.projects)
+    }).catch((error) => {
+      if (current) setError(error)
+    })
+    return () => { current = false }
+  }, [attempt])
+
+  return <div className="client-portal">
+    <header className="topline portal-top">
+      <Brand />
+      <button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button>
+    </header>
+    <main className="content portal-content">
+      <section className="portal-intro card">
+        <p className="overline">PORTAL DEL CLIENTE · SOLO CONSULTA</p>
+        <h1>Mis proyectos</h1>
+        <p>Hola, {session.name}. Aquí puedes revisar el estado y las fechas de tus proyectos.</p>
+      </section>
+      {message && <p role="alert" className="alert">{message}</p>}
+      {error ? <section className="card portal-empty">
+        <p role="alert">No se pudieron cargar tus proyectos.</p>
+        <button className="button" onClick={() => {
+          if ([401, 419].includes(error.status)) return problem(error)
+          setError(null); setAttempt(attempt + 1)
+        }}>Volver a intentar</button>
+      </section> : projects === null ? <p role="status">Cargando tus proyectos…</p>
+        : projects.length === 0 ? <section className="card empty">
+          <span className="tile-icon"><Icon name="projects" /></span>
+          <h2>Aún no tienes proyectos asignados</h2>
+          <p>Contacta al equipo de TrazaCost si esperabas ver un proyecto aquí.</p>
+        </section> : <section className="portal-grid" aria-label="Proyectos asignados">
+          {projects.map((p) => <article key={p.id} className="card portal-project">
+            <span className={'badge badge-' + p.status}>{statuses[p.status] || 'Sin estado'}</span>
+            <h2>{p.name}</h2>
+            <dl><div><dt>Inicio</dt><dd>{date(p.start_date)}</dd></div>
+              <div><dt>Entrega</dt><dd>{date(p.delivery_date)}</dd></div></dl>
+          </article>)}
+        </section>}
+    </main>
+  </div>
+}

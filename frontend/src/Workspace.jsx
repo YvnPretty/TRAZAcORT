@@ -47,6 +47,7 @@ export function Forms({ config, records, save }) {
   const [busy, setBusy] = useState(false)
   const [version, setVersion] = useState(0)
   const [notice, setNotice] = useState('')
+  const [userRole, setUserRole] = useState(config.initial.role)
   async function submit(event) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
@@ -55,6 +56,7 @@ export function Forms({ config, records, save }) {
     try {
       if (await save(config.key, data, selected?.id)) {
         setNotice('Cambios guardados.'); select(null); setVersion((n) => n + 1)
+        setUserRole(config.initial.role)
       }
     } finally { setBusy(false) }
   }
@@ -65,7 +67,8 @@ export function Forms({ config, records, save }) {
     <section className="card form-card"><p className="overline">{selected ? 'ACTUALIZACIÓN' : 'ALTA DE REGISTRO'}</p><h2>{selected ? 'Editar' : 'Registrar'} {config.record}</h2>
       {config.key === 'projects' && !selected && !records.customers.some((r) => r.active) && <p>Primero registra o activa un cliente.</p>}
       <form className="form-grid" key={version} onSubmit={submit}>
-        {config.fields.map((field) => <Field key={field[0]} field={field} record={selected} defaults={config.initial} customers={records.customers} />)}
+        {config.fields.map((field) => <Field key={field[0]} field={field} record={selected} defaults={config.initial} customers={records.customers} onChange={field[0] === 'role' ? setUserRole : undefined} />)}
+        {config.key === 'users' && userRole === 'cliente' && <Field field={['customer_id', 'Cliente asociado', 'customer']} defaults={{}} customers={records.customers} />}
         <button className="button primary" disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</button>
         {selected && <button className="button" type="button" disabled={busy} onClick={() => { select(null); setVersion((n) => n + 1) }}>Cancelar edición</button>}
       </form>
