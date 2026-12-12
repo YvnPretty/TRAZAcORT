@@ -1,0 +1,11 @@
+*
+!backend/
+!frontend/
+!render-start.sh
+**/.env*
+**/node_modules
+**/vendor
+**/dist
+**/*.sqlite*
+backend/storage/logs/*
+backend/bootstrap/cache/*.php
