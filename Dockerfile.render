@@ -20,5 +20,7 @@ RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/fra
     && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
     && chown -R www-data:www-data storage bootstrap/cache
 COPY --from=ui /ui/dist/ public/
+COPY scripts/render-maintenance.conf /etc/apache2/conf-available/trazacost-maintenance.conf
+COPY scripts/render-prepare-mariadb.php /usr/local/share/trazacost-prepare-mariadb.php
 COPY render-start.sh /usr/local/bin/render-start
 CMD ["sh","/usr/local/bin/render-start"]
