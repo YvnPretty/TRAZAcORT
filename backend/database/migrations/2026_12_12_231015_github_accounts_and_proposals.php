@@ -22,7 +22,7 @@ return new class extends Migration
             $t->string('repository', 150);
             $t->string('branch', 100);
             $t->timestamps();
-            $t->unique(['project_id', 'user_id', 'repository']);
+            $t->unique(['project_id', 'user_id', 'repository'], 'project_repo_proposal_unique');
         });
     }
 

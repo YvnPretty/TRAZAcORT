@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Support\MariaDbCutover;
+use App\Support\MariaDbTransferCommand;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Validator;
 
@@ -36,3 +39,21 @@ Artisan::command('trazacost:bootstrap', function () {
         'password' => $password, 'role' => 'administrador', 'active' => true]);
     return 0;
 });
+
+
+Artisan::command('trazacost:verify-mariadb', function () {
+    try {
+        MariaDbCutover::verify(DB::connection(), true);
+        $this->info('MariaDB y TLS verificados.');
+
+        return 0;
+    } catch (Throwable) {
+        $this->error('El motor de base de datos no es MariaDB o la conexión TLS no se pudo verificar.');
+
+        return 1;
+    }
+})->purpose('Comprobar la conexión MariaDB de producción antes de iniciar la aplicación');
+
+Artisan::command('trazacost:transfer-mariadb {--copy} {--verify}', function () {
+    return MariaDbTransferCommand::run($this);
+})->purpose('Preparar, copiar o verificar datos de PostgreSQL a un destino MariaDB vacío');

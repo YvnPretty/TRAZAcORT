@@ -66,6 +66,7 @@ El entorno local guarda los registros en el volumen `mariadb_data`. No uses `doc
 
 ## Despliegue y pruebas
 
+- [Guía para desplegar en Render con MariaDB](docs/despliegue-mariadb.md). La imagen acepta MariaDB con TLS; se activa al configurar una base persistente.
 - [Configuración de Render](render.yaml) y [Dockerfile de producción](Dockerfile.render). El arranque ejecuta las migraciones; la primera cuenta se genera solo si todavía no hay usuarios. Los secretos se configuran en el servicio, no en Git.
 - Para instalar **Conectar GitHub** en otra instancia, registra una aplicación OAuth y configura `TRAZACOST_GITHUB_CLIENT_ID` y `TRAZACOST_GITHUB_CLIENT_SECRET`. La URL de retorno es `https://<tu-dominio>/api/github/callback`. No se requieren permisos de escritura ni acceso a repositorios privados.
 - Pruebas: ejecuta `npm ci`, `npm run lint` y `npm run build` en `frontend/`. En `backend/`, con dependencias instaladas y una clave de aplicación de pruebas, ejecuta `php artisan test`. Usa SQLite en memoria con PDO SQLite; nunca apuntes la suite a los datos de producción.
