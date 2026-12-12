@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api'
 import { Brand, Icon } from './Brand'
 import { statuses } from './modules'
+import { ProjectSheet } from './ProjectSheet'
 import './ClientPortal.css'
 
 const date = (value) => value ? new Intl.DateTimeFormat('es-MX', {
@@ -10,6 +11,7 @@ const date = (value) => value ? new Intl.DateTimeFormat('es-MX', {
 
 export function ClientPortal({ session, signOut, message, problem }) {
   const [projects, setProjects] = useState(null)
+  const [selected, setSelected] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
 
@@ -29,6 +31,7 @@ export function ClientPortal({ session, signOut, message, problem }) {
       <button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button>
     </header>
     <main className="content portal-content">
+      {selected ? <ProjectSheet key={selected} id={selected} client close={() => setSelected(null)} problem={problem} /> : <>
       <section className="portal-intro card">
         <p className="overline">PORTAL DEL CLIENTE · SOLO CONSULTA</p>
         <h1>Mis proyectos</h1>
@@ -52,8 +55,10 @@ export function ClientPortal({ session, signOut, message, problem }) {
             <h2>{p.name}</h2>
             <dl><div><dt>Inicio</dt><dd>{date(p.start_date)}</dd></div>
               <div><dt>Entrega</dt><dd>{date(p.delivery_date)}</dd></div></dl>
+            <button className="button primary" onClick={() => setSelected(p.id)}>Ver seguimiento y pagos</button>
           </article>)}
         </section>}
+      </>}
     </main>
   </div>
 }

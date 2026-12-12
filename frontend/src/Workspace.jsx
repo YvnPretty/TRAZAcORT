@@ -29,20 +29,23 @@ export function Workspace({ section, setSection, records, message, ready, signOu
     </main>
   </div>
 }
-function Records({ config, records, edit }) {
+function Records({ config, records, edit, open }) {
   if (!records.length) return <div className="empty"><span className="tile-icon"><Icon name={config.key} /></span><strong>Aún no hay registros.</strong><p>Los registros guardados aparecerán aquí.</p></div>
   return <div className="table-wrap"><table>
-    <thead><tr>{config.headers.map((h) => <th scope="col" key={h}>{h}</th>)}{edit && <th scope="col">Acciones</th>}</tr></thead>
+    <thead><tr>{config.headers.map((h) => <th scope="col" key={h}>{h}</th>)}{(edit || open) && <th scope="col">Acciones</th>}</tr></thead>
     <tbody>{records.map((r) => <tr key={r.id}>
       {config.cells(r).map((cell, i) => <td key={config.headers[i]}>{i === config.headers.length - 1
         ? <span className={'badge badge-' + (r.status || (r.active ? 'active' : 'paused'))}>{cell || '—'}</span>
         : cell || '—'}</td>)}
-      {edit && <td><button className="button" onClick={() => edit(r)} aria-label={'Editar ' + r.name}>Editar</button></td>}
+      {(edit || open) && <td><div className="tracking-actions">
+        {open && <button className="button primary" onClick={() => open(r.id)} aria-label={'Abrir ficha de ' + r.name}>Abrir ficha</button>}
+        {edit && <button className="button" onClick={() => edit(r)} aria-label={'Editar ' + r.name}>Editar</button>}
+      </div></td>}
     </tr>)}</tbody>
   </table></div>
 }
 
-export function Forms({ config, records, save }) {
+export function Forms({ config, records, save, open }) {
   const [selected, select] = useState(null)
   const [busy, setBusy] = useState(false)
   const [version, setVersion] = useState(0)
@@ -62,7 +65,7 @@ export function Forms({ config, records, save }) {
   }
   return <><div className="intro module-intro"><span className="tile-icon"><Icon name={config.key} /></span>
     <div><p className="overline">OPERACIÓN / {config.title.toUpperCase()}</p><h1>{config.title}</h1></div></div><div className="split">
-    <section className="card main-card"><header className="card-head"><h2>Registros</h2><span className="tag">{records[config.key].length} en total</span></header><Records config={config} records={records[config.key]}
+    <section className="card main-card"><header className="card-head"><h2>Registros</h2><span className="tag">{records[config.key].length} en total</span></header><Records config={config} records={records[config.key]} open={open}
       edit={config.editable ? (r) => { if (!busy) { select(r); setNotice(''); setVersion((n) => n + 1) } } : null} /></section>
     <section className="card form-card"><p className="overline">{selected ? 'ACTUALIZACIÓN' : 'ALTA DE REGISTRO'}</p><h2>{selected ? 'Editar' : 'Registrar'} {config.record}</h2>
       {config.key === 'projects' && !selected && !records.customers.some((r) => r.active) && <p>Primero registra o activa un cliente.</p>}

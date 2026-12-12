@@ -1,0 +1,16 @@
+.tracking { display: grid; gap: 1rem; }
+.tracking-card { padding: clamp(1rem, 3vw, 1.55rem); min-width: 0; }
+.tracking-card h1, .tracking-card h2 { margin: .35rem 0 .8rem; overflow-wrap: anywhere; }
+.tracking-card p { line-height: 1.5; }
+.tracking-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.tracking-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: .65rem; }
+.tracking-totals > div { padding: .85rem; border: 1px solid var(--border); border-radius: 12px; background: #211733; }
+.tracking-totals dt, .tracking-muted, .tracking-stages p { color: var(--muted); }
+.tracking-totals dd { margin: .4rem 0 0; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tracking-stages { padding: 0; list-style: none; }
+.tracking-stages li { display: flex; justify-content: space-between; align-items: start; gap: 1rem; border-top: 1px solid var(--border); padding: .8rem 0; overflow-wrap: anywhere; }
+.tracking-card .form-grid { margin-top: .85rem; }
+.tracking-event { border-top: 1px solid var(--border); padding: .7rem 0; }
+.tracking-event summary { cursor: pointer; margin-bottom: .5rem; overflow-wrap: anywhere; }
+.tracking-event pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .6rem; background: #181022; }
+.tracking-card > .button, .portal-project > .button { margin-top: .75rem; }

@@ -2,17 +2,20 @@ import { useEffect, useState } from 'react'
 import { api } from './api'
 import { Access } from './Access'
 import { ClientPortal } from './ClientPortal'
+import { ProjectSheet } from './ProjectSheet'
+import { AuditView } from './AuditView'
 import { Forms, Workspace } from './Workspace'
 import { modules } from './modules'
 import './App.css'
-
 export default function App() {
   const [session, setSession] = useState(undefined)
   const [section, setSection] = useState('panel')
   const [records, setRecords] = useState({ customers: [], projects: [], users: [] })
   const [message, setMessage] = useState('')
   const [ready, setReady] = useState(false)
-
+  const [project, setProject] = useState(null)
+  const [auditing, setAudit] = useState(null)
+  const navigate = value => { setProject(null); setSection(value) }
   async function readSession() {
     try { setSession((await api('/session')).user) }
     catch (error) { setSession(null); setMessage(error.message) }
@@ -24,12 +27,10 @@ export default function App() {
     })
     return () => { disposed = true }
   }, [])
-
   async function refresh(user) {
     setRecords(await loadRecords(user))
     setReady(true)
   }
-
   async function problem(error) {
     if (error.status === 401 || error.status === 419) {
       setReady(false)
@@ -37,7 +38,6 @@ export default function App() {
     }
     setMessage(error.message)
   }
-
   const allowed = session && ['administrador', 'gestor'].includes(session.role)
   useEffect(() => {
     let disposed = false
@@ -46,24 +46,24 @@ export default function App() {
     }).catch((error) => { if (!disposed) setMessage(error.message) })
     return () => { disposed = true }
   }, [allowed, session])
-
   async function authenticate(credentials) {
     const result = await api('/session', { method: 'POST', data: credentials })
-    setSection('panel')
+    navigate('panel')
+    setAudit(null)
     setMessage('')
     setSession(result.user)
   }
-
   async function signOut() {
     try {
       await api('/session', { method: 'DELETE' })
       setSession(null)
+      navigate('panel')
+      setAudit(null)
       setReady(false)
       setRecords({ customers: [], projects: [], users: [] })
       setMessage('')
     } catch (error) { await problem(error) }
   }
-
   async function save(resource, data, id) {
     setMessage('')
     try {
@@ -75,18 +75,20 @@ export default function App() {
     catch { setMessage('El cambio sí se guardó. Recarga para actualizar los registros.') }
     return true
   }
-
   if (session === undefined) return <main className="access" role="status">Verificando sesión…</main>
   if (!session) return <Access authenticate={authenticate} recover={readSession} notice={message} />
   if (session.role === 'cliente') return <ClientPortal key={session.id} {...{ session, signOut, message, problem }} />
+  if (session.role === 'auditor' || (allowed && auditing)) return <AuditView initial={auditing} signOut={signOut} close={auditing ? () => setAudit(null) : undefined} />
   if (!allowed) return <main className="access"><section className="card">
     <h1>Acceso limitado</h1><p>Este perfil aún no tiene un módulo habilitado.</p>
     <button className="button primary" onClick={signOut}>Cerrar sesión</button>
     {message && <p role="alert">{message}</p>}
   </section></main>
 
-  return <Workspace {...{ section, setSection, records, message, ready, signOut, session }}>
-    {section !== 'panel' && <Forms key={section} config={modules[section]} records={records} save={save} />}
+  return <Workspace {...{ section, records, message, ready, signOut, session }} setSection={navigate}>
+    {section === 'projects' && project ? <ProjectSheet key={project} id={project} close={() => setProject(null)} problem={problem} audit={setAudit} />
+      : section !== 'panel' && <Forms key={section} config={modules[section]} records={records} save={save}
+        open={section === 'projects' ? setProject : undefined} />}
   </Workspace>
 }
 
