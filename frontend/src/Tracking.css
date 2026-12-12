@@ -18,3 +18,12 @@
 .project-thread { margin-bottom: 0; }
 .project-message-copy { white-space: pre-wrap; color: #efe5fa; margin-top: .45rem; }
 .tracking-card textarea { width: 100%; resize: vertical; border: 1px solid var(--border); border-radius: 9px; background: #181022; color: inherit; padding: .7rem; font: inherit; }
+
+.repo-actions { margin: .85rem 0; }
+.tracking-stages a { color: #dec0ff; }
+.tracking-stages code { color: #d2b0fc; }
+
+.source-crumb { margin: .85rem 0; }
+.source-code { overflow: auto; max-height: 65vh; padding: 1rem; border-radius: 12px; border: 1px solid var(--border); background: #141021; tab-size: 2; line-height: 1.55; }
+.source-code code { color: #eee3f9; }
+.source-card h3 { margin-top: .85rem; }

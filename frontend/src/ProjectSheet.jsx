@@ -5,6 +5,7 @@ import { MilestoneList, Movements, Totals } from './ProjectSummary'
 import { MilestoneForm, MovementForm, VoidForm } from './TrackingForms'
 import { CurrencyCalculator } from './CurrencyCalculator'
 import { ProjectMessages } from './ProjectMessages'
+import { ProjectCode } from './ProjectCode'
 import { day } from './tracking'
 
 export function ProjectSheet({ id, close, problem, client = false, audit }) {
@@ -57,8 +58,9 @@ export function ProjectSheet({ id, close, problem, client = false, audit }) {
         <button className={'button ' + (section === 'seguimiento' ? 'primary' : '')} aria-pressed={section === 'seguimiento'} onClick={() => setSection('seguimiento')}>Seguimiento</button>
         <button className={'button ' + (section === 'finanzas' ? 'primary' : '')} aria-pressed={section === 'finanzas'} onClick={() => setSection('finanzas')}>{client ? 'Facturas y pagos' : 'Costos y cobros'}</button>
         <button className={'button ' + (section === 'mensajes' ? 'primary' : '')} aria-pressed={section === 'mensajes'} onClick={() => setSection('mensajes')}>Mensajes</button>
+        {!client && <button className={'button ' + (section === 'codigo' ? 'primary' : '')} aria-pressed={section === 'codigo'} onClick={() => setSection('codigo')}>Código</button>}
       </nav>
-      {section === 'mensajes' ? <ProjectMessages {...{ id, client }} /> : section === 'seguimiento' ? <div className={client ? '' : 'split'}>
+      {section === 'codigo' && !client ? <ProjectCode id={id} /> : section === 'mensajes' ? <ProjectMessages {...{ id, client }} /> : section === 'seguimiento' ? <div className={client ? '' : 'split'}>
         <section className="card tracking-card"><h2>Etapas y entregas</h2><MilestoneList milestones={record.milestones} edit={client ? null : select} /></section>
         {!client && <section className="card tracking-card"><h2>{selected ? 'Editar etapa' : 'Nueva etapa'}</h2>
           <MilestoneForm key={version} milestone={selected} {...{save, busy}} cancel={() => select(null)} /></section>}
