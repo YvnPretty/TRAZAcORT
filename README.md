@@ -4,18 +4,18 @@ Sistema de gestión de proyectos de software. Reúne el avance de las entregas, 
 
 **Tecnológico Nacional de México · Instituto Tecnológico de Milpa Alta II**
 
-[Ver demostración en Render (PostgreSQL)](https://trazacost-ogkt.onrender.com/) · [Reglas de negocio](docs/reglas-de-negocio.md) · [Casos de uso](docs/casos-de-uso.md)
+[Ver demostración en Render (MariaDB)](https://trazacost-ogkt.onrender.com/) · [Reglas de negocio](docs/reglas-de-negocio.md) · [Casos de uso](docs/casos-de-uso.md)
 
 ## Entrega conforme a la consigna
 
-La versión que cumple la consigna es **TrazaCost ejecutado con Docker Compose y MariaDB**. La demostración pública de Render usa PostgreSQL; sirve para recorrer la aplicación, pero **no sustituye la entrega con MariaDB**.
+**TrazaCost usa React, Laravel y MariaDB.** Puedes reproducir la entrega con Docker Compose o abrir la demostración pública en Render, que usa MariaDB Cloud por TLS.
 
 | Requisito | Versión de entrega |
 | --- | --- |
 | Dockerización y documentación en GitHub | [Docker Compose](docker-compose.yml) y este README |
 | Backend en Laravel | [Aplicación Laravel](backend/) |
 | Frontend en React, Angular o Vue | [React](frontend/) |
-| Base de datos MongoDB o MariaDB | MariaDB, incluida en Docker Compose |
+| Base de datos MongoDB o MariaDB | MariaDB en Docker Compose y MariaDB Cloud en Render |
 
 ## Qué hace el sistema
 
@@ -59,14 +59,14 @@ El segundo comando es para crear la primera cuenta de administrador; la contrase
 | --- | --- |
 | Interfaz | React y Vite; Nginx en Docker local |
 | API | Laravel y PHP |
-| Base de datos | MariaDB en Docker local; PostgreSQL en Render |
+| Base de datos | MariaDB en Docker local; MariaDB Cloud en Render |
 | Despliegue | Docker Compose local; Docker y HTTPS en Render |
 
 El entorno local guarda los registros en el volumen `mariadb_data`. No uses `docker compose down -v` si quieres conservarlos. El `.env` se mantiene fuera de Git.
 
 ## Despliegue y pruebas
 
-- [Guía para desplegar en Render con MariaDB](docs/despliegue-mariadb.md). La imagen acepta MariaDB con TLS; se activa al configurar una base persistente.
+- [Guía para desplegar en Render con MariaDB](docs/despliegue-mariadb.md). La demo usa una base persistente por TLS. El esquema de Render conserva PostgreSQL como opción de recuperación; para una instalación nueva configura tu propia conexión MariaDB.
 - [Configuración de Render](render.yaml) y [Dockerfile de producción](Dockerfile.render). El arranque ejecuta las migraciones; la primera cuenta se genera solo si todavía no hay usuarios. Los secretos se configuran en el servicio, no en Git.
 - Para instalar **Conectar GitHub** en otra instancia, registra una aplicación OAuth y configura `TRAZACOST_GITHUB_CLIENT_ID` y `TRAZACOST_GITHUB_CLIENT_SECRET`. La URL de retorno es `https://<tu-dominio>/api/github/callback`. No se requieren permisos de escritura ni acceso a repositorios privados.
 - Pruebas: ejecuta `npm ci`, `npm run lint` y `npm run build` en `frontend/`. En `backend/`, con dependencias instaladas y una clave de aplicación de pruebas, ejecuta `php artisan test`. Usa SQLite en memoria con PDO SQLite; nunca apuntes la suite a los datos de producción.
