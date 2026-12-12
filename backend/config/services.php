@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'github_repositories' => [
+        'id' => env('TRAZACOST_GITHUB_CLIENT_ID'),
+        'secret' => env('TRAZACOST_GITHUB_CLIENT_SECRET'),
+        'callback' => env('TRAZACOST_GITHUB_CALLBACK', rtrim((string) env('APP_URL'), '/').'/api/github/callback'),
+    ],
+
 
     /*
     |--------------------------------------------------------------------------

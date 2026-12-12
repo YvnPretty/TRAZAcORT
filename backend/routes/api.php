@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\ClientPortalController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\GitHubAccountController;
+use App\Http\Controllers\RepositoryPickerController;
+use App\Http\Controllers\RepositoryProposalController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDashboardController;
 use App\Http\Controllers\ProjectDetailsController;
@@ -22,6 +25,12 @@ Route::middleware('web')->group(function (): void {
     Route::get('/session', [SessionController::class, 'show']);
     Route::post('/session', [SessionController::class, 'store'])->middleware('throttle:8,1');
     Route::delete('/session', [SessionController::class, 'destroy']);
+    Route::get('/github/callback', [GitHubAccountController::class, 'callback'])->middleware('throttle:15,1');
+    Route::middleware(['auth', RequireRole::class.':administrador,gestor,colaborador'])->group(function (): void {
+        Route::post('/github/connect', [GitHubAccountController::class, 'start'])->middleware('throttle:8,1');
+        Route::get('/github/repositories', [RepositoryPickerController::class, 'index'])->middleware('throttle:30,1');
+        Route::delete('/github/connection', [GitHubAccountController::class, 'disconnect']);
+    });
 
     Route::middleware(['auth', RequireRole::class.':cliente,colaborador'])->group(function (): void {
         Route::get('/portal/projects', ClientPortalController::class);
@@ -33,6 +42,7 @@ Route::middleware('web')->group(function (): void {
         Route::get('/portal/projects/{project}/repository/source', ProjectSourceController::class)->middleware('throttle:60,1');
     });
     Route::middleware(['auth', RequireRole::class.':colaborador'])->group(function (): void {
+        Route::post('/portal/projects/{project}/repository/pick', [RepositoryPickerController::class, 'select'])->middleware('throttle:10,1');
         Route::post('/portal/projects/{project}/milestones', [ProjectMilestoneController::class, 'save']);
         Route::patch('/portal/projects/{project}/milestones/{milestone}', [ProjectMilestoneController::class, 'save'])->whereNumber('milestone');
     });
@@ -48,6 +58,9 @@ Route::middleware('web')->group(function (): void {
         Route::get('/project-overview', ProjectDashboardController::class);
         Route::get('/projects/{project}/details', [ProjectDetailsController::class, 'show']);
         Route::get('/projects/{project}/repository', [ProjectRepositoryController::class, 'show']);
+        Route::post('/projects/{project}/repository/pick', [RepositoryPickerController::class, 'select'])->middleware('throttle:10,1');
+        Route::get('/projects/{project}/repository/proposals', [RepositoryProposalController::class, 'index']);
+        Route::post('/projects/{project}/repository/proposals/{proposal}', [RepositoryProposalController::class, 'accept'])->whereNumber('proposal');
         Route::get('/projects/{project}/repository/commits', [ProjectRepositoryController::class, 'commits'])->middleware('throttle:30,1');
         Route::put('/projects/{project}/repository', [ProjectRepositoryController::class, 'update'])->middleware('throttle:8,1');
         Route::get('/projects/{project}/repository/source', ProjectSourceController::class)->middleware('throttle:60,1');
