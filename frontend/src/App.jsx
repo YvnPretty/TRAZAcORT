@@ -7,15 +7,24 @@ import { AuditView } from './AuditView'
 import { Forms, Workspace } from './Workspace'
 import { modules } from './modules'
 import './App.css'
+function githubReturn() {
+  const qs = new URLSearchParams(window.location.search)
+  const id = Number(qs.get('github_project'))
+  return qs.has('github') && Number.isSafeInteger(id) && id > 0 ? { id, status: qs.get('github') } : null
+}
 export default function App() {
+  const [returning] = useState(githubReturn)
   const [session, setSession] = useState(undefined)
-  const [section, setSection] = useState('panel')
+  const [section, setSection] = useState(returning ? 'projects' : 'panel')
   const [records, setRecords] = useState({ customers: [], projects: [], users: [] })
   const [message, setMessage] = useState('')
   const [ready, setReady] = useState(false)
-  const [project, setProject] = useState(null)
+  const [project, setProject] = useState(returning?.id ?? null)
   const [auditing, setAudit] = useState(null)
   const navigate = value => { setProject(null); setSection(value) }
+  useEffect(() => {
+    if (returning) window.history.replaceState(null, '', window.location.pathname)
+  }, [returning])
   async function readSession() {
     try { setSession((await api('/session')).user) }
     catch (error) { setSession(null); setMessage(error.message) }
@@ -77,7 +86,7 @@ export default function App() {
   }
   if (session === undefined) return <main className="access" role="status">Verificando sesión…</main>
   if (!session) return <Access authenticate={authenticate} recover={readSession} notice={message} />
-  if (['cliente', 'colaborador'].includes(session.role)) return <ClientPortal key={session.id} {...{ session, signOut, message, problem }} />
+  if (['cliente', 'colaborador'].includes(session.role)) return <ClientPortal key={session.id} {...{ session, signOut, message, problem, returning }} />
   if (session.role === 'auditor' || (allowed && auditing)) return <AuditView initial={auditing} signOut={signOut} close={auditing ? () => setAudit(null) : undefined} />
   if (!allowed) return <main className="access"><section className="card">
     <h1>Acceso limitado</h1><p>Este perfil aún no tiene un módulo habilitado.</p>
@@ -87,7 +96,7 @@ export default function App() {
 
   return <Workspace {...{ section, records, message, ready, signOut, session }} setSection={navigate}
     openProject={id => { setSection('projects'); setProject(id) }}>
-    {section === 'projects' && project ? <ProjectSheet key={project} id={project} close={() => setProject(null)} problem={problem} audit={setAudit}
+    {section === 'projects' && project ? <ProjectSheet key={project} id={project} close={() => setProject(null)} problem={problem} audit={setAudit} returned={project === returning?.id ? returning.status : undefined}
       openUsers={session.role === 'administrador' ? () => navigate('users') : undefined} />
       : section !== 'panel' && <Forms key={section} config={modules[section]} records={records} save={save}
         open={section === 'projects' ? setProject : undefined} />}

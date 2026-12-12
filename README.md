@@ -68,3 +68,7 @@ En **Proyectos → Abrir ficha → Código**, el gestor vincula un repositorio p
 - El cliente ve el avance, la próxima entrega y los archivos de GitHub solo si se marca **Mostrar código y commits al cliente asignado** en la ficha. El acceso se comprueba en el servidor en cada consulta. Cambiar esta opción no cambia los permisos del repositorio de GitHub.
 
 El explorador prepara un índice por commit. Cambiar de carpeta no vuelve a consultar GitHub; los archivos de texto se descargan al abrirlos y se reutilizan mientras consultes la ficha. Una primera lectura aún puede esperar a GitHub si el commit no estaba en caché.
+
+### Elegir repositorios desde GitHub
+
+Crea una OAuth App de GitHub y configura en Render `TRAZACOST_GITHUB_CLIENT_ID` y `TRAZACOST_GITHUB_CLIENT_SECRET` como variables privadas. La URL de retorno es el dominio de TrazaCost más `/api/github/callback`. En Código, un usuario autorizado conecta su cuenta y elige un repositorio público. Los gestores pueden vincularlo directamente; los colaboradores lo proponen y el gestor decide si lo usa. No se solicitan permisos de escritura ni para repositorios privados.

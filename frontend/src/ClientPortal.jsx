@@ -9,10 +9,10 @@ const date = (value) => value ? new Intl.DateTimeFormat('es-MX', {
   dateStyle: 'medium', timeZone: 'UTC',
 }).format(new Date(value)) : 'Por definir'
 
-export function ClientPortal({ session, signOut, message, problem }) {
+export function ClientPortal({ session, signOut, message, problem, returning }) {
   const collaborator = session.role === 'colaborador'
   const [projects, setProjects] = useState(null)
-  const [selected, setSelected] = useState(null)
+  const [selected, setSelected] = useState(collaborator ? returning?.id ?? null : null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
 
@@ -32,7 +32,7 @@ export function ClientPortal({ session, signOut, message, problem }) {
       <button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button>
     </header>
     <main className="content portal-content">
-      {selected ? <ProjectSheet key={selected} id={selected} client={!collaborator} collaborator={collaborator} close={() => setSelected(null)} problem={problem} /> : <>
+      {selected ? <ProjectSheet key={selected} id={selected} client={!collaborator} collaborator={collaborator} returned={collaborator && selected === returning?.id ? returning.status : undefined} close={() => setSelected(null)} problem={problem} /> : <>
       <section className="portal-intro card">
         <p className="overline">{collaborator ? 'ESPACIO DEL EQUIPO' : 'PORTAL DEL CLIENTE'}</p>
         <h1>Mis proyectos</h1>

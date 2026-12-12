@@ -9,7 +9,7 @@ import { ProjectCode } from './ProjectCode'
 import { ProjectTeam } from './ProjectTeam'
 import { day } from './tracking'
 
-export function ProjectSheet({ id, close, problem, client = false, collaborator = false, audit, openUsers }) {
+export function ProjectSheet({ id, close, problem, client = false, collaborator = false, audit, openUsers, returned }) {
   const portal = client || collaborator
   const root = (portal ? '/portal/projects/' : '/projects/') + id
   const details = portal ? root : root + '/details'
@@ -20,7 +20,7 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
   const [selected, setSelected] = useState(null)
   const [voiding, setVoiding] = useState(null)
   const [version, setVersion] = useState(0)
-  const [section, setSection] = useState('seguimiento')
+  const [section, setSection] = useState(returned ? 'codigo' : 'seguimiento')
 
   useEffect(() => {
     let active = true
@@ -65,7 +65,7 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
         {openUsers && <button className={'button ' + (section === 'equipo' ? 'primary' : '')} aria-pressed={section === 'equipo'} onClick={() => setSection('equipo')}>Equipo</button>}
       </nav>
       {section === 'equipo' && openUsers ? <ProjectTeam {...{ id, openUsers }} />
-        : section === 'codigo' && (!client || record.code) ? <ProjectCode {...{ id, portal, client }} />
+        : section === 'codigo' && (!client || record.code) ? <ProjectCode {...{ id, portal, client, returned }} />
         : section === 'mensajes' ? <ProjectMessages {...{ id, portal, client }} /> : section === 'seguimiento' ? <div className={client ? '' : 'split'}>
         <section className="card tracking-card"><h2>Etapas y entregas</h2><MilestoneList milestones={record.milestones} edit={client ? null : select} /></section>
         {!client && <section className="card tracking-card"><h2>{selected ? 'Editar etapa' : 'Nueva etapa'}</h2>
