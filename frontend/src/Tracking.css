@@ -14,3 +14,7 @@
 .tracking-event summary { cursor: pointer; margin-bottom: .5rem; overflow-wrap: anywhere; }
 .tracking-event pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .6rem; background: #181022; }
 .tracking-card > .button, .portal-project > .button { margin-top: .75rem; }
+
+.project-thread { margin-bottom: 0; }
+.project-message-copy { white-space: pre-wrap; color: #efe5fa; margin-top: .45rem; }
+.tracking-card textarea { width: 100%; resize: vertical; border: 1px solid var(--border); border-radius: 9px; background: #181022; color: inherit; padding: .7rem; font: inherit; }

@@ -33,7 +33,7 @@ export function ClientPortal({ session, signOut, message, problem }) {
     <main className="content portal-content">
       {selected ? <ProjectSheet key={selected} id={selected} client close={() => setSelected(null)} problem={problem} /> : <>
       <section className="portal-intro card">
-        <p className="overline">PORTAL DEL CLIENTE · SOLO CONSULTA</p>
+        <p className="overline">PORTAL DEL CLIENTE</p>
         <h1>Mis proyectos</h1>
         <p>Hola, {session.name}. Aquí puedes revisar el estado y las fechas de tus proyectos.</p>
       </section>

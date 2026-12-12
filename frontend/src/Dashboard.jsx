@@ -1,6 +1,7 @@
 import { Icon, TraceArt } from './Brand'
+import { DashboardTracking } from './DashboardTracking'
 
-export function Dashboard({ records, setSection, children }) {
+export function Dashboard({ records, setSection, openProject, children }) {
   const active = records.projects.filter((r) => r.status === 'active').length
   const clients = records.customers.filter((r) => r.active).length
   const closed = records.projects.filter((r) => r.status === 'completed').length
@@ -27,6 +28,7 @@ export function Dashboard({ records, setSection, children }) {
         <strong>{value}</strong><h2>{title}</h2><p>{detail}</p>
       </section>)}
     </div>
+    <DashboardTracking openProject={openProject} />
     <section className="card main-card">
       <header className="card-head"><div><p className="overline">CARTERA</p><h2>Proyectos recientes</h2></div>
         <button className="button" onClick={() => setSection('projects')}>Ver todos <Icon name="arrow" /></button>

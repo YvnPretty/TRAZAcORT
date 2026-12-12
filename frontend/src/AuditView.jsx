@@ -5,7 +5,7 @@ import { downloadAudit, getAudit } from './tracking'
 import './Tracking.css'
 
 const actions = { 'project.created': 'Proyecto creado', 'project.updated': 'Proyecto editado',
-  'milestone.created': 'Etapa creada', 'milestone.updated': 'Etapa editada', 'movement.created': 'Movimiento registrado', 'movement.voided': 'Movimiento anulado' }
+  'milestone.created': 'Etapa creada', 'milestone.updated': 'Etapa editada', 'movement.created': 'Movimiento registrado', 'movement.voided': 'Movimiento anulado', 'message.created': 'Mensaje publicado' }
 
 export function AuditView({ initial, close, signOut }) {
   const [projects, setProjects] = useState(initial ? [initial] : [])

@@ -50,3 +50,9 @@ Esta rama sirve React y Laravel en un mismo origen y usa PostgreSQL. La base gra
 - Un recargo aplica al costo base vigente al registrarse. No aumenta automáticamente la facturación ni se recalcula con cambios posteriores. Para corregirlo, se anula con un motivo y se registra otro; el historial conserva ambos.
 - **Cliente** consulta únicamente sus propios proyectos, entregas, facturas y cobros. No puede ver costos internos, horas internas, notas de movimientos ni el historial de auditoría. El rol **Auditor** consulta y descarga el historial por proyecto en JSON, sin permisos de edición.
 - La auditoría registra altas y cambios de proyectos y etapas, y altas y anulaciones de movimientos, con responsable y fecha. No reconstruye cambios anteriores a la activación. No se emiten CFDI ni se procesan pagos.
+
+### Comunicación y panel operativo
+
+Cada ficha tiene **Mensajes**. El equipo elige entre nota interna (opción predeterminada) y mensaje compartido con el cliente. Un cliente solo puede escribir y leer mensajes compartidos de sus propios proyectos. No se mandan correos ni avisos externos. La auditoría registra el acto de publicar, sin duplicar el texto de la conversación.
+
+El panel interno resume entregas, costos, facturación, cobros y saldo pendiente por proyecto, con acceso directo a su ficha. La simulación de Café Nube se identifica como demo y no representa un cargo real.
