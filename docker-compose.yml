@@ -1,45 +1,48 @@
+name: trazacost
 services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${TRAZACOST_PORT:-18990}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
   backend:
-    build:
-      context: ./backend
-    env_file:
-      - ./backend/.env
+    build: ./backend
     environment:
+      APP_NAME: TrazaCost
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${TRAZACOST_APP_KEY:?Ejecuta bash iniciar-docker.sh para preparar .env}
+      APP_URL: http://127.0.0.1:${TRAZACOST_PORT:-18990}
       DB_CONNECTION: mysql
       DB_HOST: mariadb
-      DB_PORT: 3306
       DB_DATABASE: trazacost
       DB_USERNAME: trazacost
-      DB_PASSWORD: trazacost
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./backend:/var/www/html
-      - backend_vendor:/var/www/html/vendor
+      DB_PASSWORD: ${TRAZACOST_DB_PASSWORD:?Falta la contraseña de MariaDB}
+      SESSION_DRIVER: database
+      SESSION_HTTP_ONLY: "true"
+      SESSION_SAME_SITE: lax
+      LOG_CHANNEL: stderr
     depends_on:
       mariadb:
         condition: service_healthy
-
-  frontend:
-    build:
-      context: ./frontend
-    ports:
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    environment:
-      VITE_API_URL: http://localhost:8000/api
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/api/health') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
 
   mariadb:
     image: mariadb:11.4
     environment:
       MARIADB_DATABASE: trazacost
       MARIADB_USER: trazacost
-      MARIADB_PASSWORD: trazacost
-      MARIADB_ROOT_PASSWORD: root
-    ports:
-      - "3306:3306"
+      MARIADB_PASSWORD: ${TRAZACOST_DB_PASSWORD:?Falta la contraseña de MariaDB}
+      MARIADB_ROOT_PASSWORD: ${TRAZACOST_ROOT_PASSWORD:?Falta la contraseña de administración de MariaDB}
     volumes:
       - mariadb_data:/var/lib/mysql
     healthcheck:
@@ -47,7 +50,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    restart: unless-stopped
 
 volumes:
   mariadb_data:
-  backend_vendor:

@@ -60,14 +60,4 @@ class CustomerController extends Controller
 
         return response()->json($customer);
     }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Customer $customer): JsonResponse
-    {
-        $customer->delete();
-
-        return response()->json(['message' => 'Cliente eliminado']);
-    }
 }
