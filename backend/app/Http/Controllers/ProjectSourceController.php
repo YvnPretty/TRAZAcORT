@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Support\PublicGitSource;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,8 +19,9 @@ class ProjectSourceController extends Controller
             'commit' => ['required', 'string', 'regex:/\A[a-f0-9]{40}\z/i'],
             'path' => ['nullable', 'string', 'max:800'],
         ]);
-        $repo = DB::table('project_repositories')->where('project_id', $project->id)->value('repository');
-        abort_unless($repo, 404, 'El proyecto no tiene un repositorio vinculado.');
+        $link = DB::table('project_repositories')->where('project_id', $project->id)->first(['repository', 'branch']);
+        abort_unless($link, 404, 'El proyecto no tiene un repositorio vinculado.');
+        $repo = $link->repository;
         $path = $input['path'] ?? '';
         $sha = strtolower($input['commit']);
         $segments = $path === '' ? [] : explode('/', $path);
@@ -28,8 +30,8 @@ class ProjectSourceController extends Controller
                 || preg_match('/[\x00-\x1f\x7f]/', $segment), 422, 'La ruta no es válida.');
             abort_if(self::sensitive($segment), 403, 'Este archivo no se muestra en el explorador.');
         }
-        $key = 'github-source:'.hash('sha256', "$repo\n$sha\n$path");
-        $data = Cache::remember($key, 3600, function () use ($repo, $sha, $segments) {
+        $key = 'github-source:'.hash('sha256', "$repo\n{$link->branch}\n$sha\n$path");
+        $data = Cache::remember($key, 3600, function () use ($repo, $sha, $segments, $link) {
             $suffix = $segments ? '/'.implode('/', array_map('rawurlencode', $segments)) : '';
             try {
                 $response = Http::withHeaders([
@@ -41,7 +43,10 @@ class ProjectSourceController extends Controller
             } catch (ConnectionException) {
                 abort(502, 'No fue posible conectar con GitHub.');
             }
-            abort_if(in_array($response->status(), [403, 429], true), 503, 'GitHub limitó temporalmente las consultas.');
+            if (in_array($response->status(), [403, 429], true)) {
+                return PublicGitSource::load($repo, $link->branch, $sha, $segments,
+                    static fn ($name) => !self::sensitive($name));
+            }
             abort_if($response->status() === 404, 404, 'Esta ruta no existe en el commit seleccionado.');
             $body = $response->json();
             abort_if(!$response->successful() || !is_array($body), 502, 'No se pudo leer el contenido en GitHub.');
