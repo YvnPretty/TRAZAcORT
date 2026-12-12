@@ -33,7 +33,7 @@ final class MariaDbCutover
         if (!$ca || !is_readable($ca) || !preg_match('/^[a-z0-9.-]+\.db1\.skysql\.com$/Di', $host)) {
             throw new RuntimeException('El destino no confirmó la conexión TLS.');
         }
-        $command = 'timeout 12 openssl s_client -starttls mysql -brief -verify_return_error'
+        $command = 'timeout 12 openssl s_client -starttls mysql -brief -no_ign_eof -verify_return_error'
             .' -connect '.escapeshellarg($host.':'.$port)
             .' -servername '.escapeshellarg($host).' -verify_hostname '.escapeshellarg($host)
             .' -CAfile '.escapeshellarg($ca).' </dev/null 2>&1';
