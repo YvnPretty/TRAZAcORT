@@ -56,3 +56,8 @@ Esta rama sirve React y Laravel en un mismo origen y usa PostgreSQL. La base gra
 Cada ficha tiene **Mensajes**. El equipo elige entre nota interna (opción predeterminada) y mensaje compartido con el cliente. Un cliente solo puede escribir y leer mensajes compartidos de sus propios proyectos. No se mandan correos ni avisos externos. La auditoría registra el acto de publicar, sin duplicar el texto de la conversación.
 
 El panel interno resume entregas, costos, facturación, cobros y saldo pendiente por proyecto, con acceso directo a su ficha. La simulación de Café Nube se identifica como demo y no representa un cargo real.
+
+### Código y commits
+
+En **Proyectos → Abrir ficha → Código**, el gestor vincula un repositorio público de GitHub y una rama. El equipo sigue usando su cuenta habitual de GitHub para hacer push. TrazaCost consulta los últimos 12 commits cuando se abre la pestaña o al pulsar **Actualizar commits** (caché de 75 segundos). Se muestra título, autor de Git, cuenta asociada cuando esté disponible, fecha y enlace con SHA. No se almacenan archivos fuente ni se modifican autores, permisos o ramas. El vínculo queda en auditoría y no aparece en el portal Cliente. No se admiten repositorios privados en esta integración.
+**Ver código** abre el árbol del commit seleccionado en TrazaCost. Los archivos de texto UTF-8 se visualizan sin ejecutar su contenido, hasta 150 kB. Los binarios y rutas de claves o archivos de entorno quedan fuera de la vista previa.
