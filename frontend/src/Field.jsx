@@ -14,6 +14,11 @@ export function Field({ field, record, defaults, customers }) {
       {options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
     </select> : type === 'checkbox' ? <input type="checkbox" name={name} defaultChecked={Boolean(value)} />
       : <input name={name} type={type} required={required}
+        pattern={type === 'tel' ? String.raw`(?:[0-9](?:[ \-]?[0-9]){9}|\+[1-9](?:[ \-]?[0-9]){9,14})` : undefined}
+        placeholder={type === 'tel' ? '10 dígitos o +código de país y número' : undefined}
+        title={type === 'tel' ? 'Usa 10 dígitos o de 10 a 15 con prefijo +. Puedes separar con espacios o guiones.' : undefined}
+        onInvalid={type === 'tel' ? e => e.target.setCustomValidity(e.target.validity.valueMissing ? 'El teléfono es obligatorio.' : e.target.title) : undefined}
+        onInput={type === 'tel' ? e => e.target.setCustomValidity('') : undefined}
         maxLength={type === 'date' ? undefined : type === 'tel' ? 30 : type === 'password' ? 72 : 255}
         minLength={type === 'password' ? 8 : undefined}
         autoComplete={type === 'password' ? 'new-password' : undefined}

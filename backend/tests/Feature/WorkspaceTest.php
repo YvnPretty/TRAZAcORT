@@ -31,7 +31,7 @@ class WorkspaceTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'administrador', 'active' => true]);
         $this->actingAs($admin);
-        $id = $this->postJson('/api/customers', ['name' => 'Cliente de verificación'])->assertCreated()->json('id');
+        $id = $this->postJson('/api/customers', ['name' => 'Cliente de verificación', 'phone' => '55 5010 0200'])->assertCreated()->json('id');
         $this->patchJson("/api/customers/{$id}", ['phone' => '5550100200'])->assertOk();
         $pid = $this->postJson('/api/projects', [
             'name' => 'Proyecto de verificación', 'customer_id' => $id, 'status' => 'planning',
@@ -47,6 +47,19 @@ class WorkspaceTest extends TestCase
         $this->deleteJson("/api/customers/{$id}")->assertStatus(405);
         $this->assertDatabaseHas('projects', ['id' => $pid, 'customer_id' => $id, 'status' => 'paused']);
         $this->assertDatabaseHas('customers', ['id' => $id, 'active' => false]);
+    }
+
+    public function test_phone_is_required_and_cannot_be_erased(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'gestor', 'active' => true]));
+        foreach ([[], ['phone' => null], ['phone' => '  '], ['phone' => '123'], ['phone' => '123456789a'], ['phone' => '+1234567890123456']] as $input) {
+            $this->postJson('/api/customers', ['name' => 'Demo'] + $input)
+                ->assertUnprocessable()->assertJsonValidationErrors('phone');
+        }
+        $this->assertDatabaseCount('customers', 0);
+        $id = $this->postJson('/api/customers', ['name' => 'Demo', 'phone' => '+1 202-555-0142'])->assertCreated()->json('id');
+        $this->patchJson("/api/customers/{$id}", ['phone' => ''])->assertUnprocessable()->assertJsonValidationErrors('phone');
+        $this->assertDatabaseHas('customers', ['id' => $id, 'phone' => '+1 202-555-0142']);
     }
 
     public function test_active_user_can_sign_in_and_out(): void
