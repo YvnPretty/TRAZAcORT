@@ -1,0 +1,61 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class WorkspaceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_customers_require_login_and_inactive_accounts_cannot_enter(): void
+    {
+        $this->getJson('/api/customers')->assertUnauthorized();
+        $this->getJson('/api/session')->assertOk()->assertJsonPath('user', null);
+        $user = User::factory()->create(['role' => 'gestor', 'active' => false]);
+        $this->postJson('/api/session', ['email' => $user->email, 'password' => 'password'])->assertUnprocessable();
+    }
+
+    public function test_staff_access_is_enforced_server_side(): void
+    {
+        $gestor = User::factory()->create(['role' => 'gestor', 'active' => true]);
+        $this->actingAs($gestor)->getJson('/api/customers')->assertOk();
+        $this->getJson('/api/users')->assertForbidden();
+        $cliente = User::factory()->create(['role' => 'cliente', 'active' => true]);
+        $this->actingAs($cliente)->getJson('/api/projects')->assertForbidden();
+    }
+
+    public function test_customer_and_project_can_be_edited_without_erasing_history(): void
+    {
+        $admin = User::factory()->create(['role' => 'administrador', 'active' => true]);
+        $this->actingAs($admin);
+        $id = $this->postJson('/api/customers', ['name' => 'Cliente de verificación'])->assertCreated()->json('id');
+        $this->patchJson("/api/customers/{$id}", ['phone' => '5550100200'])->assertOk();
+        $pid = $this->postJson('/api/projects', [
+            'name' => 'Proyecto de verificación', 'customer_id' => $id, 'status' => 'planning',
+            'start_date' => '2026-11-01', 'delivery_date' => '2026-11-20',
+        ])->assertCreated()->json('id');
+        $this->patchJson("/api/projects/{$pid}", ['delivery_date' => '2026-10-31'])
+            ->assertUnprocessable()->assertJsonValidationErrors('delivery_date');
+        $this->patchJson("/api/projects/{$pid}", ['status' => 'active'])->assertOk();
+        $this->patchJson("/api/customers/{$id}", ['active' => false])->assertOk();
+        $this->postJson('/api/projects', ['name' => 'Otro', 'customer_id' => $id, 'status' => 'planning'])
+            ->assertUnprocessable()->assertJsonValidationErrors('customer_id');
+        $this->patchJson("/api/projects/{$pid}", ['customer_id' => (string) $id, 'status' => 'paused'])->assertOk();
+        $this->deleteJson("/api/customers/{$id}")->assertStatus(405);
+        $this->assertDatabaseHas('projects', ['id' => $pid, 'customer_id' => $id, 'status' => 'paused']);
+        $this->assertDatabaseHas('customers', ['id' => $id, 'active' => false]);
+    }
+
+    public function test_active_user_can_sign_in_and_out(): void
+    {
+        $user = User::factory()->create(['role' => 'gestor', 'active' => true]);
+        $this->postJson('/api/session', ['email' => $user->email, 'password' => 'password'])
+            ->assertOk()->assertJsonPath('user.id', $user->id)
+            ->assertJsonMissingPath('user.password');
+        $this->deleteJson('/api/session')->assertOk()->assertJsonPath('user', null);
+        $this->assertGuest();
+    }
+}

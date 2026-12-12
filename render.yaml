@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: trazacost
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: deploy/trazacost-render
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_SECRET
+        generateValue: true
+      - key: INITIAL_ADMIN_PASSWORD
+        generateValue: true
+      - key: DB_URL
+        fromDatabase:
+          name: trazacost-db
+          property: connectionString
+databases:
+  - name: trazacost-db
+    plan: free
+    region: oregon
+    ipAllowList: []
