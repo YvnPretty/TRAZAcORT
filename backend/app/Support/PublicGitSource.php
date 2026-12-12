@@ -48,7 +48,7 @@ final class PublicGitSource
         return $result;
     }
 
-    private static function readText(string $repo, string $sha, array $segments): array
+    public static function readText(string $repo, string $sha, array $segments): array
     {
         $url = 'https://raw.githubusercontent.com/'.$repo.'/'.$sha.'/'.implode('/', array_map('rawurlencode', $segments));
         try {

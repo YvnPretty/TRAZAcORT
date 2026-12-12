@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api'
 import { day } from './tracking'
 import { SourceBrowser } from './SourceBrowser'
+import { sourceRequest } from './sourceRequests'
 
 export function ProjectCode({ id, portal, client }) {
   const endpoint = (portal ? '/portal/projects/' : '/projects/') + id + '/repository'
@@ -13,6 +14,7 @@ export function ProjectCode({ id, portal, client }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [edit, setEdit] = useState(false)
+  const [cache] = useState(() => new Map())
 
   useEffect(() => {
     let alive = true
@@ -26,6 +28,13 @@ export function ProjectCode({ id, portal, client }) {
       .finally(() => { if (alive) setLoading(false) })
     return () => { alive = false }
   }, [endpoint])
+
+  const firstSha = feed?.commits?.[0]?.sha
+  useEffect(() => {
+    if (firstSha && link?.repository) {
+      sourceRequest(cache, endpoint, link.repository, firstSha, 'index').catch(() => {})
+    }
+  }, [cache, endpoint, firstSha, link?.repository])
 
   async function refresh() {
     setLoading(true); setError('')
@@ -48,7 +57,7 @@ export function ProjectCode({ id, portal, client }) {
   }
 
   if (selected && link) return <SourceBrowser key={selected.sha} endpoint={endpoint} commit={selected}
-    repository={link.repository} close={() => setSelected(null)} />
+    repository={link.repository} cache={cache} close={() => setSelected(null)} />
   return <section className="card tracking-card">
     <p className="overline">{client ? 'CÓDIGO COMPARTIDO POR EL EQUIPO' : 'CÓDIGO DEL PROYECTO'}</p><h2>Commits de GitHub</h2>
     <p>{client ? 'Consulta los archivos de la versión que te interesa.' : 'El equipo hace push en GitHub. Aquí se muestran los commits de la rama vinculada.'}</p>

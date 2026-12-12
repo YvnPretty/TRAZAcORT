@@ -66,3 +66,5 @@ En **Proyectos → Abrir ficha → Código**, el gestor vincula un repositorio p
 
 - El administrador crea cuentas con perfil **Colaborador** en Usuarios y las asigna desde **Proyectos → Abrir ficha → Equipo**. Cada integrante inicia sesión en TrazaCost con su propia cuenta. Puede actualizar etapas y participar en mensajes de sus proyectos, pero no consultar ni editar finanzas. La asignación y el retiro quedan en auditoría.
 - El cliente ve el avance, la próxima entrega y los archivos de GitHub solo si se marca **Mostrar código y commits al cliente asignado** en la ficha. El acceso se comprueba en el servidor en cada consulta. Cambiar esta opción no cambia los permisos del repositorio de GitHub.
+
+El explorador prepara un índice por commit. Cambiar de carpeta no vuelve a consultar GitHub; los archivos de texto se descargan al abrirlos y se reutilizan mientras consultes la ficha. Una primera lectura aún puede esperar a GitHub si el commit no estaba en caché.

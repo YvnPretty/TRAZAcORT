@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Support\ProjectAccess;
 use App\Support\PublicGitSource;
+use App\Support\RepositoryIndex;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,6 +20,7 @@ class ProjectSourceController extends Controller
         $input = $request->validate([
             'commit' => ['required', 'string', 'regex:/\A[a-f0-9]{40}\z/i'],
             'path' => ['nullable', 'string', 'max:800'],
+            'mode' => ['nullable', 'in:index,file'],
         ]);
         $link = ProjectAccess::repository($request->user(), $project->id);
         abort_unless($link, 404, 'El proyecto no tiene un repositorio vinculado.');
@@ -29,6 +32,22 @@ class ProjectSourceController extends Controller
             abort_if($segment === '' || $segment === '.' || $segment === '..' || str_contains($segment, '\\')
                 || preg_match('/[\x00-\x1f\x7f]/', $segment), 422, 'La ruta no es válida.');
             abort_if(self::sensitive($segment), 403, 'Este archivo no se muestra en el explorador.');
+        }
+        if ($mode = $input['mode'] ?? null) {
+            try {
+                $index = RepositoryIndex::get($repo, $link->branch, $sha, self::sensitive(...));
+            } catch (LockTimeoutException) {
+                abort(503, 'El árbol todavía se está preparando. Vuelve a intentar.');
+            }
+            if ($mode === 'index') {
+                return response()->json($index)->header('Cache-Control', 'no-store');
+            }
+            abort_unless(((array) $index['paths'])[$path] ?? null, 404, 'No se encontró el archivo en el árbol.');
+            abort_unless(((array) $index['paths'])[$path] === 'file', 422, 'La ruta corresponde a una carpeta.');
+            $fileKey = 'repo-file:v1:'.hash('sha256', "$repo\n$sha\n$path");
+            $file = Cache::remember($fileKey, 3600, fn () => PublicGitSource::readText($repo, $sha, $segments));
+
+            return response()->json($file)->header('Cache-Control', 'no-store');
         }
         $key = 'github-source:'.hash('sha256', "$repo\n{$link->branch}\n$sha\n$path");
         $data = Cache::remember($key, 3600, function () use ($repo, $sha, $segments, $link) {
