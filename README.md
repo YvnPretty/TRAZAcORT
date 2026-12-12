@@ -41,3 +41,12 @@ Para las pruebas de Laravel, PHP necesita PDO SQLite para la base en memoria o u
 
 ## Demo en Render
 Esta rama sirve React y Laravel en un mismo origen y usa PostgreSQL. La base gratuita de la demo actual vence el 11 de enero de 2027. Para la primera sesión usa admin@trazacost.local y consulta INITIAL_ADMIN_PASSWORD en Environment del servicio. Render genera ambos secretos. La cuenta se crea solo si no hay usuarios. El servicio no importa datos de la computadora.
+
+### Seguimiento, costos y auditoría
+
+- En **Proyectos → Abrir ficha** el gestor registra etapas, fechas previstas/reales y horas previstas/reales. El progreso muestra etapas entregadas, sin contar las canceladas; no representa porcentaje de trabajo ni de presupuesto.
+- En **Costos y cobros**, cada movimiento tiene un tipo: costo, recargo, factura, anticipo o pago. Costo total = costos base + recargos; total cobrado = anticipos + otros pagos. Saldo pendiente = facturado menos total cobrado (mínimo cero). Un exceso queda como crédito a favor. Los anticipos no se cuentan dos veces.
+- El importe original y la tasa manual en MXN por unidad quedan guardados junto con la fecha del movimiento. Se redondea al centavo y el resumen se presenta en MXN. La calculadora también cruza divisas, pero no registra movimientos ni descarga tasas en vivo.
+- Un recargo aplica al costo base vigente al registrarse. No aumenta automáticamente la facturación ni se recalcula con cambios posteriores. Para corregirlo, se anula con un motivo y se registra otro; el historial conserva ambos.
+- **Cliente** consulta únicamente sus propios proyectos, entregas, facturas y cobros. No puede ver costos internos, horas internas, notas de movimientos ni el historial de auditoría. El rol **Auditor** consulta y descarga el historial por proyecto en JSON, sin permisos de edición.
+- La auditoría registra altas y cambios de proyectos y etapas, y altas y anulaciones de movimientos, con responsable y fecha. No reconstruye cambios anteriores a la activación. No se emiten CFDI ni se procesan pagos.

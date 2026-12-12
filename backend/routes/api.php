@@ -3,6 +3,9 @@
 use App\Http\Controllers\ClientPortalController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectDetailsController;
+use App\Http\Controllers\ProjectMilestoneController;
+use App\Http\Controllers\ProjectMovementController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\RequireRole;
@@ -15,12 +18,24 @@ Route::middleware('web')->group(function (): void {
     Route::post('/session', [SessionController::class, 'store'])->middleware('throttle:8,1');
     Route::delete('/session', [SessionController::class, 'destroy']);
 
-    Route::get('/portal/projects', ClientPortalController::class)
-        ->middleware(['auth', RequireRole::class.':cliente']);
+    Route::middleware(['auth', RequireRole::class.':cliente'])->group(function (): void {
+        Route::get('/portal/projects', ClientPortalController::class);
+        Route::get('/portal/projects/{project}', [ProjectDetailsController::class, 'client'])->whereNumber('project');
+    });
+
+    Route::middleware(['auth', RequireRole::class.':administrador,gestor,auditor'])->group(function (): void {
+        Route::get('/audit/projects', [ProjectDetailsController::class, 'projects']);
+        Route::get('/audit/projects/{project}', [ProjectDetailsController::class, 'audit'])->whereNumber('project');
+    });
 
     Route::middleware(['auth', RequireRole::class.':administrador,gestor'])->group(function (): void {
         Route::apiResource('customers', CustomerController::class)->except(['destroy']);
         Route::apiResource('projects', ProjectController::class)->except(['destroy']);
+        Route::get('/projects/{project}/details', [ProjectDetailsController::class, 'show']);
+        Route::post('/projects/{project}/movements', [ProjectMovementController::class, 'store']);
+        Route::post('/projects/{project}/movements/{movement}/void', [ProjectMovementController::class, 'cancel'])->whereNumber('movement');
+        Route::post('/projects/{project}/milestones', [ProjectMilestoneController::class, 'save']);
+        Route::patch('/projects/{project}/milestones/{milestone}', [ProjectMilestoneController::class, 'save'])->whereNumber('milestone');
     });
 
     Route::middleware(['auth', RequireRole::class.':administrador'])->group(function (): void {
