@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Support\ProjectAccess;
 use App\Support\ProjectTracking as Tracking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,15 +24,19 @@ class ProjectDetailsController extends Controller
 
     public function client(Request $request, int $project): JsonResponse
     {
-        $customer = $request->user()->customer_id;
-        abort_if($customer === null, 404);
-        $own = Project::whereKey($project)->where('customer_id', $customer)
-            ->whereHas('customer', fn ($q) => $q->where('active', true))
+        $user = $request->user();
+        $own = ProjectAccess::allowed($user)->whereKey($project)
             ->firstOrFail(['id', 'name', 'status', 'start_date', 'delivery_date', 'technologies']);
+        $code = ProjectAccess::repository($user, $project) !== null;
+        if ($user->role === 'colaborador') {
+            return response()->json([
+                'project' => $own, 'milestones' => Tracking::milestones($own), 'code' => $code,
+            ])->header('Cache-Control', 'no-store');
+        }
         $rows = Tracking::movements($own)->whereIn('kind', ['invoice', 'advance', 'payment'])->whereNull('voided_at')->values();
 
         return response()->json([
-            'project' => $own,
+            'project' => $own, 'code' => $code,
             'milestones' => Tracking::milestones($own)->map(fn ($row) => Arr::only((array) $row,
                 ['id', 'title', 'status', 'due_on', 'completed_on'])),
             'totals' => Arr::only(Tracking::totals($rows), ['invoiced', 'advances', 'payments', 'collected', 'balance', 'credit']),

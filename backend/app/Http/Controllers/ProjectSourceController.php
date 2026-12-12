@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Support\ProjectAccess;
 use App\Support\PublicGitSource;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 class ProjectSourceController extends Controller
@@ -19,7 +19,7 @@ class ProjectSourceController extends Controller
             'commit' => ['required', 'string', 'regex:/\A[a-f0-9]{40}\z/i'],
             'path' => ['nullable', 'string', 'max:800'],
         ]);
-        $link = DB::table('project_repositories')->where('project_id', $project->id)->first(['repository', 'branch']);
+        $link = ProjectAccess::repository($request->user(), $project->id);
         abort_unless($link, 404, 'El proyecto no tiene un repositorio vinculado.');
         $repo = $link->repository;
         $path = $input['path'] ?? '';

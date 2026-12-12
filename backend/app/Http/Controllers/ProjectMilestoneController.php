@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Support\ProjectAccess;
 use App\Support\ProjectTracking as Tracking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,7 @@ class ProjectMilestoneController extends Controller
 {
     public function save(Request $request, Project $project, ?int $milestone = null): JsonResponse
     {
+        ProjectAccess::verify($request->user(), $project->id);
         $data = $request->validate([
             'title' => ['required', 'string', 'max:120'],
             'status' => ['required', Rule::in(['planning', 'active', 'paused', 'completed', 'cancelled'])],

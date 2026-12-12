@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Support\ProjectAccess;
 use App\Support\ProjectTracking as Tracking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -53,13 +54,6 @@ class ProjectMessageController extends Controller
 
     private function project(Request $request, int $project): Project
     {
-        $query = Project::whereKey($project);
-        if ($request->user()->role === 'cliente') {
-            abort_if($request->user()->customer_id === null, 404);
-            $query->where('customer_id', $request->user()->customer_id)
-                ->whereHas('customer', fn ($q) => $q->where('active', true));
-        }
-
-        return $query->firstOrFail();
+        return ProjectAccess::allowed($request->user())->whereKey($project)->firstOrFail();
     }
 }

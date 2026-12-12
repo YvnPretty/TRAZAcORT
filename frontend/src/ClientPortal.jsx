@@ -10,6 +10,7 @@ const date = (value) => value ? new Intl.DateTimeFormat('es-MX', {
 }).format(new Date(value)) : 'Por definir'
 
 export function ClientPortal({ session, signOut, message, problem }) {
+  const collaborator = session.role === 'colaborador'
   const [projects, setProjects] = useState(null)
   const [selected, setSelected] = useState(null)
   const [error, setError] = useState(null)
@@ -31,11 +32,11 @@ export function ClientPortal({ session, signOut, message, problem }) {
       <button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button>
     </header>
     <main className="content portal-content">
-      {selected ? <ProjectSheet key={selected} id={selected} client close={() => setSelected(null)} problem={problem} /> : <>
+      {selected ? <ProjectSheet key={selected} id={selected} client={!collaborator} collaborator={collaborator} close={() => setSelected(null)} problem={problem} /> : <>
       <section className="portal-intro card">
-        <p className="overline">PORTAL DEL CLIENTE</p>
+        <p className="overline">{collaborator ? 'ESPACIO DEL EQUIPO' : 'PORTAL DEL CLIENTE'}</p>
         <h1>Mis proyectos</h1>
-        <p>Hola, {session.name}. Aquí puedes revisar el estado y las fechas de tus proyectos.</p>
+        <p>Hola, {session.name}. {collaborator ? 'Aquí están los proyectos a los que te asignaron.' : 'Revisa avances, entregas, pagos y código compartido de tus proyectos.'}</p>
       </section>
       {message && <p role="alert" className="alert">{message}</p>}
       {error ? <section className="card portal-empty">
@@ -55,7 +56,7 @@ export function ClientPortal({ session, signOut, message, problem }) {
             <h2>{p.name}</h2>
             <dl><div><dt>Inicio</dt><dd>{date(p.start_date)}</dd></div>
               <div><dt>Entrega</dt><dd>{date(p.delivery_date)}</dd></div></dl>
-            <button className="button primary" onClick={() => setSelected(p.id)}>Ver seguimiento y pagos</button>
+            <button className="button primary" onClick={() => setSelected(p.id)}>{collaborator ? 'Abrir proyecto' : 'Ver seguimiento y pagos'}</button>
           </article>)}
         </section>}
       </>}

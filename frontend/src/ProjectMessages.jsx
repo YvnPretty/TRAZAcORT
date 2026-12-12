@@ -7,8 +7,8 @@ const stamp = value => {
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })
 }
 
-export function ProjectMessages({ id, client }) {
-  const path = (client ? '/portal/projects/' : '/projects/') + id + '/messages'
+export function ProjectMessages({ id, client, portal }) {
+  const path = (portal ? '/portal/projects/' : '/projects/') + id + '/messages'
   const [messages, setMessages] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
