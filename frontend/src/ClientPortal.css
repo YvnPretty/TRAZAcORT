@@ -1,0 +1,12 @@
+.client-portal { min-height: 100dvh; background: radial-gradient(ellipse at 86% 0%, #382151 0, transparent 55%); }
+.portal-top { justify-content: space-between; }
+.portal-content { max-width: 1100px; }
+.portal-intro { padding: clamp(1.35rem, 5vw, 3rem); background: linear-gradient(120deg, #2a193f, #1b1527 75%); border-color: #5b4079; }
+.portal-intro h1 { font-size: clamp(2.25rem, 7vw, 4rem); letter-spacing: -.065em; margin: .35rem 0; }
+.portal-intro > p:last-child, .portal-project dt { color: var(--muted); }
+.portal-grid { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); }
+.portal-project, .portal-empty { padding: 1.2rem; overflow-wrap: anywhere; }
+.portal-project h2 { margin: .5rem 0 1rem; }
+.portal-project dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+.portal-project dd { margin: .2rem 0 0; }
+.portal-empty .button { margin-top: .8rem; }
