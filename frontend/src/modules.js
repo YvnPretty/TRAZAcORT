@@ -9,7 +9,7 @@ export const modules = {
     cells: (r) => [r.name, r.contact_name || r.email || r.phone, activeText(r)],
     fields: [
       ['name', 'Nombre o razón social', 'text', true], ['contact_name', 'Persona de contacto'],
-      ['email', 'Correo', 'email'], ['phone', 'Teléfono', 'tel'], ['active', 'Cliente activo', 'checkbox'],
+      ['email', 'Correo', 'email'], ['phone', 'Teléfono obligatorio', 'tel', true], ['active', 'Cliente activo', 'checkbox'],
     ],
     initial: { active: true },
   },
