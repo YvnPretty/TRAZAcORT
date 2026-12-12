@@ -11,9 +11,9 @@ La tabla distingue funciones incorporadas de requisitos que siguen pendientes. L
 | Implementado | Divisas y recargos | El sistema conserva importe y tipo de cambio original, y registra porcentaje y base del recargo. |
 | Implementado | Portal y mensajes | El cliente consulta solo sus proyectos y no puede ver notas internas o costos. |
 | Implementado | Código de GitHub | Un integrante conectado elige un repositorio público; el gestor valida propuestas y controla si se comparte el código con el cliente. |
-| Implementado | Auditoría y despliegue | El historial se exporta por proyecto en JSON; el entorno desplegado persiste en PostgreSQL. |
-| Pendiente | Presupuestos versionados | Registrar un presupuesto en la base de la aplicación y conservar cada revisión aprobada. |
+| Implementado | Auditoría y despliegue | El historial se exporta por proyecto en PDF, CSV y JSON; el entorno desplegado persiste en MariaDB. |
+| Implementado | Presupuestos versionados | Conserva cortes inmutables y permite comparar sus costos y recargos. La aprobación formal queda pendiente. |
 | Pendiente | Aprobación y cierre | Aprobar horas y gastos según el flujo previsto; comprobar pendientes antes de cerrar. |
-| Pendiente | Reportes PDF y CSV | Exportar los reportes de la versión Laravel, sin depender del estimador anterior. |
+| Implementado | Exportación de auditoría | Descarga PDF, CSV o JSON desde el reporte de un proyecto. |
 
 [Ver el alcance](alcance.md) · [Volver al README](../README.md)

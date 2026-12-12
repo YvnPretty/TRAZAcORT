@@ -43,6 +43,8 @@ INSERT INTO project_messages (id,project_id,user_id,author,author_role,visibilit
  VALUES (77,73,72,'Prueba','cliente','shared','Mensaje de prueba');
 INSERT INTO project_repositories (project_id,repository,branch,client_visible) VALUES (73,'equipo/demo','main',true);
 INSERT INTO project_members (project_id,user_id) VALUES (73,72);
+INSERT INTO project_budget_versions (id,project_id,user_id,number,label,actor,totals,items,created_at)
+ VALUES (80,73,72,1,'Versión inicial','Auditoría México','{"cost":0,"surcharges":0,"total_cost":0}','[]','2026-01-02 12:00:00');
 INSERT INTO github_connections (user_id,github_id,login,token) VALUES (72,78,'demo','fixture-only');
 INSERT INTO project_repository_proposals (id,project_id,user_id,repository,branch) VALUES (79,73,72,'equipo/demo','main');
 SQL

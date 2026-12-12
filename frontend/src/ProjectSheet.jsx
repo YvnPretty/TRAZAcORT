@@ -7,6 +7,7 @@ import { CurrencyCalculator } from './CurrencyCalculator'
 import { ProjectMessages } from './ProjectMessages'
 import { ProjectCode } from './ProjectCode'
 import { ProjectTeam } from './ProjectTeam'
+import { BudgetVersions } from './BudgetVersions'
 import { day } from './tracking'
 
 export function ProjectSheet({ id, close, problem, client = false, collaborator = false, audit, openUsers, returned }) {
@@ -60,12 +61,15 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
       <nav aria-label="Ficha del proyecto" className="tracking-actions">
         <button className={'button ' + (section === 'seguimiento' ? 'primary' : '')} aria-pressed={section === 'seguimiento'} onClick={() => setSection('seguimiento')}>Seguimiento</button>
         {!collaborator && <button className={'button ' + (section === 'finanzas' ? 'primary' : '')} aria-pressed={section === 'finanzas'} onClick={() => setSection('finanzas')}>{client ? 'Facturas y pagos' : 'Costos y cobros'}</button>}
+        {!portal && <button className={'button ' + (section === 'presupuesto' ? 'primary' : '')}
+          aria-pressed={section === 'presupuesto'} onClick={() => setSection('presupuesto')}>Presupuestos</button>}
         <button className={'button ' + (section === 'mensajes' ? 'primary' : '')} aria-pressed={section === 'mensajes'} onClick={() => setSection('mensajes')}>Mensajes</button>
         {(!client || record.code) && <button className={'button ' + (section === 'codigo' ? 'primary' : '')} aria-pressed={section === 'codigo'} onClick={() => setSection('codigo')}>Código</button>}
         {openUsers && <button className={'button ' + (section === 'equipo' ? 'primary' : '')} aria-pressed={section === 'equipo'} onClick={() => setSection('equipo')}>Equipo</button>}
       </nav>
       {section === 'equipo' && openUsers ? <ProjectTeam {...{ id, openUsers }} />
         : section === 'codigo' && (!client || record.code) ? <ProjectCode {...{ id, portal, client, returned }} />
+        : section === 'presupuesto' && !portal ? <BudgetVersions key={id} id={id} totals={record.totals} problem={problem} />
         : section === 'mensajes' ? <ProjectMessages {...{ id, portal, client }} /> : section === 'seguimiento' ? <div className={client ? '' : 'split'}>
         <section className="card tracking-card"><h2>Etapas y entregas</h2><MilestoneList milestones={record.milestones} edit={client ? null : select} /></section>
         {!client && <section className="card tracking-card"><h2>{selected ? 'Editar etapa' : 'Nueva etapa'}</h2>

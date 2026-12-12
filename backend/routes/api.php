@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditExportController;
 use App\Http\Controllers\ClientPortalController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GitHubAccountController;
@@ -7,6 +8,7 @@ use App\Http\Controllers\RepositoryPickerController;
 use App\Http\Controllers\RepositoryProposalController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDashboardController;
+use App\Http\Controllers\ProjectBudgetVersionController;
 use App\Http\Controllers\ProjectDetailsController;
 use App\Http\Controllers\ProjectMessageController;
 use App\Http\Controllers\ProjectMilestoneController;
@@ -50,6 +52,8 @@ Route::middleware('web')->group(function (): void {
     Route::middleware(['auth', RequireRole::class.':administrador,gestor,auditor'])->group(function (): void {
         Route::get('/audit/projects', [ProjectDetailsController::class, 'projects']);
         Route::get('/audit/projects/{project}', [ProjectDetailsController::class, 'audit'])->whereNumber('project');
+        Route::get('/audit/projects/{project}/export/{format}', AuditExportController::class)
+            ->whereNumber('project')->whereIn('format', ['csv', 'pdf'])->middleware('throttle:15,1');
     });
 
     Route::middleware(['auth', RequireRole::class.':administrador,gestor'])->group(function (): void {
@@ -57,6 +61,11 @@ Route::middleware('web')->group(function (): void {
         Route::apiResource('projects', ProjectController::class)->except(['destroy']);
         Route::get('/project-overview', ProjectDashboardController::class);
         Route::get('/projects/{project}/details', [ProjectDetailsController::class, 'show']);
+        Route::get('/projects/{project}/budget-versions', [ProjectBudgetVersionController::class, 'index']);
+        Route::get('/projects/{project}/budget-versions/{budgetVersion}', [ProjectBudgetVersionController::class, 'show'])
+            ->whereNumber('budgetVersion');
+        Route::post('/projects/{project}/budget-versions', [ProjectBudgetVersionController::class, 'store'])
+            ->middleware('throttle:20,1');
         Route::get('/projects/{project}/repository', [ProjectRepositoryController::class, 'show']);
         Route::post('/projects/{project}/repository/pick', [RepositoryPickerController::class, 'select'])->middleware('throttle:10,1');
         Route::get('/projects/{project}/repository/proposals', [RepositoryProposalController::class, 'index']);

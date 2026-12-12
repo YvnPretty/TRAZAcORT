@@ -21,9 +21,10 @@ Sistema de gestión de proyectos de software. Reúne el avance de las entregas, 
 
 - **Seguimiento:** organiza proyectos por cliente y registra etapas, fechas de entrega y horas previstas y reales.
 - **Costos y cobros:** separa costos internos, facturación, anticipos y pagos. Calcula saldos y conserva el tipo de cambio de cada operación en otra moneda.
+- **Presupuestos:** guarda y compara versiones de costos y recargos con sus importes y tipos de cambio originales. No altera los cobros.
 - **Colaboración:** permite asignar integrantes por proyecto, publicar notas internas o compartir mensajes con el cliente.
 - **Código:** muestra commits y archivos de un repositorio público de GitHub. El equipo puede elegir el repositorio desde su cuenta conectada; los cambios de código se siguen subiendo a GitHub.
-- **Auditoría:** conserva el historial por proyecto y permite descargarlo en JSON.
+- **Auditoría:** conserva el historial por proyecto y permite descargarlo en PDF, CSV o JSON.
 
 ## Perfiles
 
@@ -40,7 +41,8 @@ Sistema de gestión de proyectos de software. Reúne el avance de las entregas, 
 1. Entra con la cuenta y el perfil que te haya asignado el administrador.
 2. Como gestor, abre **Proyectos → Abrir ficha**. Desde ahí puedes registrar una etapa, consultar **Costos y cobros** o publicar una actualización.
 3. Como cliente, entra a **Mis proyectos** y abre tu ficha para consultar entregas, facturas, pagos y mensajes.
-4. Para revisar quién hizo un cambio y cuándo, abre **Ver auditoría** en la ficha o entra con el perfil Auditor.
+4. Para revisar quién hizo un cambio y cuándo, abre **Ver auditoría** en la ficha o entra con el perfil Auditor. Descarga PDF, CSV o JSON.
+5. En **Presupuestos**, guarda una versión antes y después de modificar costos o recargos para comparar ambos totales.
 
 La instancia de Render contiene un proyecto de demostración de Café Nube. Sus facturas y pagos son simulados.
 
@@ -75,6 +77,8 @@ El entorno local guarda los registros en el volumen `mariadb_data`. No uses `doc
 
 - [Reglas de negocio](docs/reglas-de-negocio.md)
 - [Casos de uso](docs/casos-de-uso.md)
+- [Prueba de roles de punta a punta](docs/prueba-de-roles.md)
+- [Versiones del presupuesto](docs/versiones-presupuesto.md)
 - [Alcance funcional](docs/alcance.md)
 - [Ruta de implementación](docs/ruta-implementacion.md)
 - [Integrantes y responsabilidades](docs/integrantes.md)

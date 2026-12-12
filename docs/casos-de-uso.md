@@ -90,8 +90,18 @@ Cada caso describe qué hace el usuario, qué responde el sistema y cómo se com
 
 1. Selecciona el proyecto en **Auditoría** o abre **Ver auditoría** desde su ficha.
 2. Revisa autor, fecha, operación y datos anteriores o nuevos cuando corresponda.
-3. Descarga el reporte JSON para revisar o verificar registros fuera de TrazaCost.
+3. Descarga el PDF para consulta, el CSV para una hoja de cálculo o el JSON para un análisis con otras herramientas.
 
 **Alternativa:** un proyecto sin eventos muestra un historial vacío. El Auditor no puede editar los datos. **Resultado:** se obtiene un respaldo consultable de los eventos registrados.
+
+## CU-10. Guardar y comparar versiones del presupuesto
+
+**Actores:** Gestor y Administrador. **Reglas:** RN-16 y RN-17.
+
+1. Abre la ficha del proyecto y entra a **Presupuestos**.
+2. Guarda una versión con un nombre y, si hace falta, una nota del corte. El sistema conserva los costos, recargos y tipos de cambio de ese momento.
+3. Al cambiar los costos, guarda otro corte y consulta ambas versiones con su diferencia.
+
+**Resultado:** se puede explicar el aumento o disminución sin alterar el historial ni los cobros.
 
 [Volver al README](../README.md) · [Ver reglas de negocio](reglas-de-negocio.md)

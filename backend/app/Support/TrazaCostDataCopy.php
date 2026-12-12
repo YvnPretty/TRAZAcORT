@@ -12,6 +12,7 @@ final class TrazaCostDataCopy
         'project_milestones' => ['id'], 'project_movements' => ['id'],
         'project_events' => ['id'], 'project_messages' => ['id'],
         'project_repositories' => ['project_id'], 'project_members' => ['project_id', 'user_id'],
+        'project_budget_versions' => ['id'],
         'github_connections' => ['user_id'], 'project_repository_proposals' => ['id'],
     ];
 
