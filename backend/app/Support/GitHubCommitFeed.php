@@ -24,7 +24,7 @@ final class GitHubCommitFeed
                 abort(502, 'No fue posible conectar con GitHub. Vuelve a intentar.');
             }
             if (in_array($response->status(), [403, 429], true)) {
-                abort(503, 'GitHub limitó temporalmente las consultas. Vuelve a intentar más tarde.');
+                return PublicGitRepository::commits($repository, $branch);
             }
             if (in_array($response->status(), [404, 422, 301], true)) {
                 throw ValidationException::withMessages([
