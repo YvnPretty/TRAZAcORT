@@ -4,7 +4,18 @@ Sistema de gestión de proyectos de software. Reúne el avance de las entregas, 
 
 **Tecnológico Nacional de México · Instituto Tecnológico de Milpa Alta II**
 
-[Ver demostración en Render](https://trazacost-ogkt.onrender.com/) · [Reglas de negocio](docs/reglas-de-negocio.md) · [Casos de uso](docs/casos-de-uso.md)
+[Ver demostración en Render (PostgreSQL)](https://trazacost-ogkt.onrender.com/) · [Reglas de negocio](docs/reglas-de-negocio.md) · [Casos de uso](docs/casos-de-uso.md)
+
+## Entrega conforme a la consigna
+
+La versión que cumple la consigna es **TrazaCost ejecutado con Docker Compose y MariaDB**. La demostración pública de Render usa PostgreSQL; sirve para recorrer la aplicación, pero **no sustituye la entrega con MariaDB**.
+
+| Requisito | Versión de entrega |
+| --- | --- |
+| Dockerización y documentación en GitHub | [Docker Compose](docker-compose.yml) y este README |
+| Backend en Laravel | [Aplicación Laravel](backend/) |
+| Frontend en React, Angular o Vue | [React](frontend/) |
+| Base de datos MongoDB o MariaDB | MariaDB, incluida en Docker Compose |
 
 ## Qué hace el sistema
 
