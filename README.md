@@ -3,6 +3,8 @@ Sistema de gestión de proyectos de software · TecNM, Instituto Tecnológico de
 
 TrazaCost separa el presupuesto, los costos reales y lo facturado y cobrado. Esta entrega funcional cubre el acceso, el directorio y la cartera de proyectos con **React, Laravel y MariaDB**.
 
+[Desplegar TrazaCost en Render](https://render.com/deploy?repo=https://github.com/YvnPretty/TRAZAcORT) · [Configuración del despliegue](render.yaml)
+
 ## Ejecutar con Docker
 Requiere Docker Engine y Docker Compose v2. Desde la raíz:
 
