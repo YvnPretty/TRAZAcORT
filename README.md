@@ -1,128 +1,39 @@
 # TrazaCost
+Sistema de gestión de proyectos de software · TecNM, Instituto Tecnológico de Milpa Alta II.
 
-Sistema de gestión de proyectos de software desarrollado con React, Laravel, MariaDB y Docker Compose.
+TrazaCost separa el presupuesto, los costos reales y lo facturado y cobrado. Esta entrega funcional cubre el acceso, el directorio y la cartera de proyectos con **React, Laravel y MariaDB**.
 
-## Arquitectura
-
-<<<<<<< HEAD
-## Vistas y alcance actual
-
-| Vista | Qué se puede revisar |
-| --- | --- |
-| [Acceso](index.html) | Inicio de sesión local y entrada a la previsualización. |
-| [Panel](vistas/panel.html) | Proyectos activos y registros recientes al iniciar sesión. |
-| [Clientes](vistas/clientes.html) | Altas, consultas, edición, búsqueda y eliminación con la API local. |
-| [Proyectos](vistas/proyectos.html) | Gestión de proyectos, seguimiento de avance e historial de presupuestos aprobados. |
-| [Usuarios y permisos](vistas/usuarios.html) | Vista de diseño; la administración de cuentas y permisos aún no está conectada. |
-
-Abre `index.html` directamente en el navegador y selecciona **Ver pantallas de diseño** para revisar la maqueta. Para guardar clientes, proyectos y presupuestos, inicia el servidor local descrito abajo.
-
-## Iniciar sesión y gestionar registros
-
-Requiere Node.js 22.13 o superior. Desde la carpeta del proyecto, en Bash:
-
-```bash
-read -rsp 'Contraseña local (mínimo 12 caracteres): ' TRAZA_CLAVE; printf '\n'
-TRAZA_USUARIO=gestor@trazacost.test TRAZA_CLAVE="$TRAZA_CLAVE" node servidor/iniciar.cjs
-unset TRAZA_CLAVE
-```
-
-Abre http://127.0.0.1:3000 e inicia sesión con el correo indicado y la contraseña que acabas de elegir. Los clientes, proyectos y presupuestos versionados se guardan en SQLite, en `datos/trazacost.sqlite`. Los presupuestos conservan su importe, moneda, motivo y versión; un proyecto con historial de presupuestos no se puede eliminar. No se publica la contraseña ni la base en GitHub. El servidor escucha solo en la computadora local; la vista de Vercel no guarda registros.
-
-Pruebas: `node --test --test-reporter spec tests/*.test.cjs`.
-
-## Estimador de presupuesto
-Desde el panel, abre **Estimar presupuesto**. Captura horas y tarifa; los gastos y el recargo son opcionales.
-El recargo se aplica a horas × tarifa + gastos. Ingresa un tope (opcional) para ver cuánto queda disponible o cuánto se excede. Después de calcular, puedes descargar el desglose en CSV. El cálculo se hace en el navegador y no se guarda en un servidor.
-El estimador es independiente del presupuesto aprobado que se registra en Proyectos. Para la demo, abre **Ver un ejemplo de cálculo** y pulsa **Cargar y calcular ejemplo**.
-
-Prueba del cálculo: `node --test tests/presupuesto.test.cjs`.
-
-Para validar la pantalla antes de una entrega, usa la [guía de prueba del estimador](docs/pruebas-presupuesto.md).
-=======
-- `frontend/`: interfaz React creada con Vite.
-- `backend/`: API REST desarrollada con Laravel.
-- MariaDB: persistencia de clientes, proyectos y usuarios.
-- Docker Compose: orquestación de los tres servicios.
-
-## Funcionalidad disponible
-
-- Alta y eliminación de clientes.
-- Alta y eliminación de proyectos.
-- Alta y eliminación de usuarios con perfiles.
-- Panel con indicadores calculados a partir de los registros.
-- Validaciones y mensajes de error desde Laravel.
->>>>>>> 40ac839 (Agregacion de Laravel y React)
-
-La autenticación completa, los presupuestos, horas, gastos, facturas y reportes quedan para las fases siguientes descritas en `docs/alcance.md`.
-
-<<<<<<< HEAD
-```text
-index.html          Diseño de acceso
-vistas/             Panel y módulos iniciales
-assets/css/         Estilos comunes y diseño adaptable
-assets/js/          Sesión, clientes, proyectos, panel y estimador
-servidor/           Sesión, API y persistencia local en SQLite
-tests/              Pruebas del cálculo, la sesión y los registros
-docs/               Equipo, alcance, vistas y ruta de implementación
-=======
 ## Ejecutar con Docker
-
-La primera vez, prepara la configuración local de Laravel y genera una clave:
-
-```bash
-cp backend/.env.example backend/.env
-docker compose run --rm backend php artisan key:generate
->>>>>>> 40ac839 (Agregacion de Laravel y React)
-```
-
-Después inicia los servicios:
+Requiere Docker Engine y Docker Compose v2. Desde la raíz:
 
 ```bash
-docker compose up --build
+bash iniciar-docker.sh
+docker compose exec backend php artisan trazacost:admin 'tu-correo@ejemplo.com'
 ```
 
-Servicios:
+Si tu sesión usa Docker mediante sudo, antepón `sudo` al segundo comando. Solo necesitas ejecutarlo para crear tu primera cuenta. La contraseña se solicita por terminal y no se imprime. Abre **http://127.0.0.1:18990**.
 
-- Aplicación React: http://localhost:5173
-- API Laravel: http://localhost:8000/api
-- Estado de API: http://localhost:8000/api/health
-- MariaDB: localhost:3306
+- **frontend:** Nginx entrega React compilado y envía `/api` a Laravel en el mismo origen.
+- **backend:** Laravel sobre PHP/Apache instala las dependencias durante la construcción y ejecuta las migraciones al arrancar.
+- **mariadb:** guarda los registros en el volumen `mariadb_data`. No publica su puerto en el host.
 
-Al iniciar, el contenedor del backend ejecuta las migraciones automáticamente. Las dependencias de Composer se conservan en un volumen de Docker para que el montaje del código no las oculte.
+El script genera llaves y contraseñas de base de datos en el `.env` local, ignorado por Git. Conserva ese archivo junto con tus respaldos. `docker compose stop` o `docker compose down` conservan los datos; no uses `down -v` si quieres mantenerlos. Cambia `TRAZACOST_PORT` para usar otro puerto local. El acceso es solo desde esta computadora.
 
-> **Estado del proyecto:** esta entrega es una base funcional para desarrollo local. La API aún no tiene autenticación ni aplica permisos por perfil; no la expongas a Internet ni la uses con datos reales.
+## Qué puedes hacer
+- Administrador: registrar cuentas e iniciar sesión.
+- Administrador y gestor: registrar y editar clientes, crear un proyecto vinculado y actualizar sus datos y estado.
+- Desactivar un cliente conserva sus proyectos; no se puede asignar uno nuevo a un cliente inactivo.
+- El panel muestra cifras del servidor. Los perfiles colaborador, cliente y auditor aún no tienen módulos habilitados.
 
-## Ejecutar sin Docker
+`index.html`, `vistas/` y `servidor/` contienen la edición anterior (HTML y un servidor local con SQLite). Se conservan como referencia y para el estimador; no son el acceso a la nueva aplicación. Un despliegue estático no aloja Laravel ni los datos. Para producción, sirve la compilación de React y proxifica `/api` hacia Laravel en el mismo origen HTTPS, con MariaDB persistente y secretos fuera de Git.
 
-Backend:
+## Verificación y pendientes
+- [Ruta de implementación](docs/ruta-implementacion.md)
+- [Alcance y reglas](docs/alcance.md)
+- [Integrantes](docs/integrantes.md)
+- [Estimador de presupuesto anterior](docs/pruebas-presupuesto.md)
 
-```bash
-cd backend
-composer install
-php artisan migrate
-php artisan serve
-```
+Para las pruebas de Laravel, PHP necesita PDO SQLite para la base en memoria o una **base MariaDB exclusiva de pruebas** configurada mediante variables de entorno. No ejecutes la suite sobre datos reales.
 
-Frontend:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Copia `backend/.env.example` a `backend/.env` y configura las credenciales de MariaDB. La dirección pública del API puede configurarse con `frontend/.env.example`.
-
-## Documentación
-
-- [Integrantes y responsabilidades](docs/integrantes.md)
-- [Alcance y reglas de la propuesta](docs/alcance.md)
-- [Mapa de vistas y criterios de revisión](docs/vistas.md)
-<<<<<<< HEAD
-- [Qué funciona hoy y qué falta implementar](docs/ruta-implementacion.md)
-
-La arquitectura planteada en la propuesta es **React + Laravel + MariaDB + Docker Compose**. La primera conexión funcional usa Node.js y SQLite en local; la migración al esquema propuesto sigue pendiente.
-La autenticación disponible usa una sola cuenta configurada por variables de entorno; la administración de usuarios y los permisos por perfil aún no están conectados.
-=======
->>>>>>> 40ac839 (Agregacion de Laravel y React)
+## Demo en Render
+Esta rama sirve React y Laravel en un mismo origen y usa PostgreSQL. La base gratuita caduca en 30 días. Para la primera sesión usa admin@trazacost.local y consulta INITIAL_ADMIN_PASSWORD en Environment del servicio. Render genera ambos secretos. La cuenta se crea solo si no hay usuarios. El servicio no importa datos de la computadora.

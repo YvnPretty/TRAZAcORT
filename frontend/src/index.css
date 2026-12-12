@@ -1,11 +1,21 @@
 :root {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #17242e;
-  background: #f4f6f5;
+  color-scheme: dark;
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #f4edf9;
+  background: #100e1a;
+  --muted: #b4abc5;
+  --border: #302841;
+  --surface: #191525;
+  --accent: #c5a0ff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
-
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .62; cursor: wait; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #d0b1ff; outline-offset: 3px; }
+h1, h2, p { margin: 0; }
+svg { width: 19px; height: 19px; flex: none; }
