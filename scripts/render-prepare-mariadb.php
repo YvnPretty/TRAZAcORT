@@ -1,5 +1,7 @@
 <?php
 
+require '/var/www/html/app/Support/MariaDbCutover.php';
+
 $stage = 'configuración';
 try {
     $url = parse_url(getenv('TRAZACOST_MARIADB_URL') ?: '');
@@ -19,11 +21,7 @@ try {
             Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT => true,
         ]);
     $stage = 'motor y cifrado';
-    $version = $db->query('SELECT VERSION()')->fetchColumn();
-    $status = $db->query("SHOW SESSION STATUS LIKE 'Ssl_cipher'")->fetch(PDO::FETCH_NUM);
-    if (stripos((string) $version, 'mariadb') === false || empty($status[1])) {
-        throw new RuntimeException('TLS and MariaDB are required.');
-    }
+    App\Support\MariaDbCutover::verifyPdo($db, true);
     $stage = 'creación del esquema';
     $db->exec('CREATE DATABASE IF NOT EXISTS trazacost CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
     echo "Esquema de MariaDB preparado con TLS.\n";
@@ -34,7 +32,7 @@ try {
         1045 => 'credencial rechazada',
         2002, 2003 => 'no se pudo abrir la conexión',
         2026 => 'certificado TLS rechazado',
-        default => get_class($failure),
+        default => get_class($failure) === RuntimeException::class ? $failure->getMessage() : get_class($failure),
     };
     fwrite(STDERR, "MariaDB: fallo en $stage ($code: $hint).\n");
     exit(1);
