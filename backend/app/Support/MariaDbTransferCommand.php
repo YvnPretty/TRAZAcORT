@@ -20,7 +20,7 @@ final class MariaDbTransferCommand
             return 1;
         }
         $isTest = app()->environment('testing');
-        $privateRender = env('RENDER') === 'true' && env('TRAZACOST_CUTOVER') === 'copy'
+        $privateRender = filter_var(env('RENDER', false), FILTER_VALIDATE_BOOLEAN) && env('TRAZACOST_CUTOVER') === 'copy'
             && preg_match('/^dpg-[a-z0-9]+-[a-z]$/D', (string) parse_url($sourceUrl, PHP_URL_HOST));
         $sslMode = $isTest ? 'prefer' : ($privateRender ? 'require' : 'verify-full');
         config(['database.connections.trazacost_source' => array_replace(
