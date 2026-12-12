@@ -1,13 +1,19 @@
 # Ruta de implementación
 
+La tabla distingue funciones incorporadas de requisitos que siguen pendientes. Los criterios sirven para repetir la revisión en el entorno de entrega.
+
 | Estado | Entregable | Criterio de aceptación |
 | --- | --- | --- |
-| Implementado | Acceso, administrador y gestor | Una cuenta activa inicia sesión; el servidor rechaza accesos sin sesión o perfil válido. |
-| Implementado | Alta y edición de clientes y proyectos | Registrar, vincular, editar y conservar los registros tras recargar. Las fechas incoherentes se rechazan. |
-| Prioridad siguiente | Presupuestos versionados | Guardar el presupuesto en un proyecto y conservar cada revisión aprobada sin sobrescribirla. |
-| Pendiente | Seguimiento de horas y gastos | Solo lo aprobado afecta el costo real. |
-| Pendiente | Facturas, cobros, anticipos y conversiones | Facturado y cobrado se reportan por separado. Aplicar un anticipo no duplica el ingreso. |
-| Pendiente | Permisos por proyecto, historial y cierre | Cada usuario solo consulta lo autorizado; los cambios importantes conservan autor y fecha. |
-| Pendiente | Despliegue persistente | React, Laravel y MariaDB operan tras un reinicio con el mismo historial. |
+| Implementado | Acceso y permisos | Una cuenta activa entra con su perfil; una cuenta sin permiso no puede abrir el recurso. |
+| Implementado | Clientes, proyectos y equipos | Un proyecto queda asociado a su cliente y un colaborador solo entra a proyectos asignados. |
+| Implementado | Seguimiento | Al registrar una entrega, el avance y la fecha se actualizan en la ficha. |
+| Implementado | Costos, facturas y pagos | Anticipos y pagos se suman una vez; la facturación es independiente; una anulación se excluye del saldo. |
+| Implementado | Divisas y recargos | El sistema conserva importe y tipo de cambio original, y registra porcentaje y base del recargo. |
+| Implementado | Portal y mensajes | El cliente consulta solo sus proyectos y no puede ver notas internas o costos. |
+| Implementado | Código de GitHub | Un integrante conectado elige un repositorio público; el gestor valida propuestas y controla si se comparte el código con el cliente. |
+| Implementado | Auditoría y despliegue | El historial se exporta por proyecto en JSON; el entorno desplegado persiste en PostgreSQL. |
+| Pendiente | Presupuestos versionados | Registrar un presupuesto en la base de la aplicación y conservar cada revisión aprobada. |
+| Pendiente | Aprobación y cierre | Aprobar horas y gastos según el flujo previsto; comprobar pendientes antes de cerrar. |
+| Pendiente | Reportes PDF y CSV | Exportar los reportes de la versión Laravel, sin depender del estimador anterior. |
 
-El estimador HTML anterior calcula y exporta CSV; no registra presupuestos en MariaDB. El siguiente paso es conectar el cálculo al proyecto, no abrir un segundo sistema.
+[Ver el alcance](alcance.md) · [Volver al README](../README.md)
