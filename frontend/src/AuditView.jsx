@@ -3,6 +3,7 @@ import { api } from './api'
 import { Brand } from './Brand'
 import { auditQuery, getAudit, money } from './tracking'
 import { AuditDownloads } from './AuditDownloads'
+import { AuditEventList } from './AuditEventList'
 import { AuditFilters } from './AuditFilters'
 import './Tracking.css'
 
@@ -66,10 +67,6 @@ export function AuditView({ initial, close, signOut }) {
       </strong></p>}
       {!selected.events.length && <p>{query ? 'No hay eventos que coincidan. Cambia o limpia los filtros.' :
         'No hay eventos registrados desde que se habilitó la auditoría.'}</p>}
-      {selected.events.map(e => <details key={e.id} className="tracking-event">
-        <summary>{labels[e.action] || e.action} · {e.actor} · {e.created_at} UTC</summary>
-        {e.before && <><strong>Antes</strong><pre>{JSON.stringify(e.before, null, 2)}</pre></>}
-        <strong>Después</strong><pre>{JSON.stringify(e.after, null, 2)}</pre>
-      </details>)}</section>}
+      <AuditEventList key={key} events={selected.events} labels={labels} /></section>}
   </main></>
 }
