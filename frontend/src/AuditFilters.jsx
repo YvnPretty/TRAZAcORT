@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { recentAuditDates } from './auditDates'
 
 const EMPTY = { from: '', to: '', actor: '', action: '' }
 
@@ -18,6 +19,12 @@ export function AuditFilters({ options, loading, apply, clear }) {
     <fieldset disabled={loading}>
       <legend>Filtrar historial</legend>
       <p className="tracking-muted">La fecha es la del registro del evento en UTC; se incluyen los dos días seleccionados.</p>
+      <div className="tracking-actions" aria-label="Rangos rápidos de auditoría">
+        {[7, 30].map(days => <button className="button" type="button" key={days}
+          onClick={() => setFields(previous => ({ ...previous, ...recentAuditDates(days) }))}>
+          Últimos {days} días
+        </button>)}
+      </div>
       <div className="audit-filter-grid">
         <label>Desde (UTC)<input type="date" min="1000-01-01" max={fields.to || '9999-12-30'}
           {...bind('from')} /></label>
