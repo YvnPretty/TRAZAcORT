@@ -9,6 +9,7 @@ use App\Http\Controllers\RepositoryProposalController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDashboardController;
 use App\Http\Controllers\ProjectBudgetVersionController;
+use App\Http\Controllers\ProjectBudgetComparisonController;
 use App\Http\Controllers\ProjectDetailsController;
 use App\Http\Controllers\ProjectMessageController;
 use App\Http\Controllers\ProjectMilestoneController;
@@ -66,6 +67,8 @@ Route::middleware('web')->group(function (): void {
             ->whereNumber('budgetVersion');
         Route::post('/projects/{project}/budget-versions', [ProjectBudgetVersionController::class, 'store'])
             ->middleware('throttle:20,1');
+        Route::get('/projects/{project}/budget-versions/{budgetVersion}/comparison.csv', ProjectBudgetComparisonController::class)
+            ->whereNumber('budgetVersion')->middleware('throttle:20,1');
         Route::get('/projects/{project}/repository', [ProjectRepositoryController::class, 'show']);
         Route::post('/projects/{project}/repository/pick', [RepositoryPickerController::class, 'select'])->middleware('throttle:10,1');
         Route::get('/projects/{project}/repository/proposals', [RepositoryProposalController::class, 'index']);

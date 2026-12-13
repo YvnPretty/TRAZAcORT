@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api'
 import { money } from './tracking'
 import { BudgetItems } from './BudgetItems'
+import { BudgetCsvDownload } from './BudgetCsvDownload'
 import './BudgetVersions.css'
 
 const fields = [['cost', 'Costos base'], ['surcharges', 'Recargos'], ['total_cost', 'Costo total']]
@@ -90,6 +91,7 @@ export function BudgetVersions({ id, totals, problem }) {
             <td>{money(target[key])}</td><td>{delta > 0 ? '+' : ''}{money(delta)}</td></tr>
         })}</tbody>
       </table></div>}
+      {target && <BudgetCsvDownload endpoint={endpoint + '/' + selected + '/comparison.csv'} compare={compare} />}
       {detailError ? <p className="alert" role="alert">{detailError}</p>
         : shown ? <BudgetItems rows={shown.items} /> : <p role="status">Cargando partidas de la versión…</p>}
     </>}
