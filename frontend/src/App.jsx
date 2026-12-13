@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import { useSessionRevocation } from './useSessionRevocation'
 import { Access } from './Access'
 import { ClientPortal } from './ClientPortal'
 import { ProjectSheet } from './ProjectSheet'
@@ -25,6 +26,14 @@ export default function App() {
   useEffect(() => {
     if (returning) window.history.replaceState(null, '', window.location.pathname)
   }, [returning])
+  useSessionRevocation(session, notice => {
+    setSession(null)
+    setReady(false)
+    setRecords({ customers: [], projects: [], users: [] })
+    setProject(null)
+    setAudit(null)
+    setMessage(notice)
+  })
   async function readSession() {
     try { setSession((await api('/session')).user) }
     catch (error) { setSession(null); setMessage(error.message) }
