@@ -19,6 +19,15 @@ export function BudgetVersions({ id, totals, problem }) {
   const [detail, setDetail] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [targetDetail, setTargetDetail] = useState(null)
+  const [targetError, setTargetError] = useState(null)
+  useEffect(() => {
+    if (compare === 'current') return
+    let active = true
+    api(endpoint + '/' + compare).then(row => { if (active) setTargetDetail(row) })
+      .catch(e => { if (active) setTargetError({ id: compare, message: e.message }) })
+    return () => { active = false }
+  }, [compare, endpoint])
   const [detailError, setDetailError] = useState('')
   const [saved, setSaved] = useState('')
   const baseline = versions?.find(row => String(row.id) === selected)
@@ -99,6 +108,10 @@ export function BudgetVersions({ id, totals, problem }) {
       {target && <BudgetCsvDownload endpoint={endpoint + '/' + selected + '/comparison.csv'} compare={compare} />}
       {detailError ? <p className="alert" role="alert">{detailError}</p>
         : shown ? <BudgetItems rows={shown.items} /> : <p role="status">Cargando partidas de la versión…</p>}
+      {other && (String(targetDetail?.id) === compare
+        ? <BudgetItems rows={targetDetail.items} label={'Partidas de V' + other.number} />
+        : targetError?.id === compare ? <p role="alert">{targetError.message}</p>
+          : <p role="status">Cargando partidas de la comparación…</p>)}
     </>}
   </section>
 }
