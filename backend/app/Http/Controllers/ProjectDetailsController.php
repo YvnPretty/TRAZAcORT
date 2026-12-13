@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Support\AuditFilters;
 use App\Support\ProjectAccess;
 use App\Support\ProjectTracking as Tracking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 
 class ProjectDetailsController extends Controller
 {
@@ -45,9 +45,10 @@ class ProjectDetailsController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function audit(Project $project): JsonResponse
+    public function audit(Request $request, Project $project): JsonResponse
     {
-        $events = DB::table('project_events')->where('project_id', $project->id)->orderByDesc('id')->get()
+        $filters = AuditFilters::from($request);
+        $events = $filters->events($project)->get()
             ->map(function ($row) {
                 $row->before = $row->before === null ? null : json_decode($row->before, true, flags: JSON_THROW_ON_ERROR);
                 $row->after = json_decode($row->after, true, flags: JSON_THROW_ON_ERROR);
@@ -55,10 +56,17 @@ class ProjectDetailsController extends Controller
                 return $row;
             });
 
-        return response()->json([
+        $report = [
             'project' => ['id' => $project->id, 'name' => $project->name],
             'exported_at' => now()->toIso8601String(), 'events' => $events,
-        ])->header('Cache-Control', 'no-store');
+        ];
+        if ($filters->values()) {
+            $report['filters'] = $filters->values();
+            $report['current_project_balance_mxn_cents'] = Tracking::totals(Tracking::movements($project))['balance'];
+        }
+        if ($request->boolean('include_options')) $report['filter_options'] = AuditFilters::options($project);
+
+        return response()->json($report)->header('Cache-Control', 'no-store');
     }
 
     public function projects(): JsonResponse

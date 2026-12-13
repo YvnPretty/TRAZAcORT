@@ -3,6 +3,8 @@ import { api } from './api'
 import { Brand, Icon } from './Brand'
 import { statuses } from './modules'
 import { ProjectSheet } from './ProjectSheet'
+import { PortalFilters } from './PortalFilters'
+import { filterPortalProjects } from './portalFilters'
 import './ClientPortal.css'
 
 const date = (value) => value ? new Intl.DateTimeFormat('es-MX', {
@@ -15,6 +17,9 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
   const [selected, setSelected] = useState(collaborator ? returning?.id ?? null : null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  const [status, setStatus] = useState('all')
+  const [due, setDue] = useState('all')
+  const visible = projects ? filterPortalProjects(projects, status, due) : []
 
   useEffect(() => {
     let current = true
@@ -38,6 +43,8 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
         <h1>Mis proyectos</h1>
         <p>Hola, {session.name}. {collaborator ? 'Aquí están los proyectos a los que te asignaron.' : 'Revisa avances, entregas, pagos y código compartido de tus proyectos.'}</p>
       </section>
+      {projects?.length > 0 && <PortalFilters {...{ status, setStatus, due, setDue }}
+        count={visible.length} total={projects.length} />}
       {message && <p role="alert" className="alert">{message}</p>}
       {error ? <section className="card portal-empty">
         <p role="alert">No se pudieron cargar tus proyectos.</p>
@@ -50,8 +57,11 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
           <span className="tile-icon"><Icon name="projects" /></span>
           <h2>Aún no tienes proyectos asignados</h2>
           <p>Contacta al equipo de TrazaCost si esperabas ver un proyecto aquí.</p>
+        </section> : visible.length === 0 ? <section className="card empty">
+          <h2>No hay proyectos con esos filtros</h2>
+          <p>Prueba otro estado o rango de fechas.</p>
         </section> : <section className="portal-grid" aria-label="Proyectos asignados">
-          {projects.map((p) => <article key={p.id} className="card portal-project">
+          {visible.map((p) => <article key={p.id} className="card portal-project">
             <span className={'badge badge-' + p.status}>{statuses[p.status] || 'Sin estado'}</span>
             <h2>{p.name}</h2>
             <dl><div><dt>Inicio</dt><dd>{date(p.start_date)}</dd></div>

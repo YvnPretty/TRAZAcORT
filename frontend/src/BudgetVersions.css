@@ -2,3 +2,4 @@
 .budget-card caption { text-align: left; margin-bottom: .55rem; color: var(--muted); }
 .budget-card td { font-variant-numeric: tabular-nums; }
 .budget-items { margin: 1rem 0 0; }
+.budget-export { margin: .8rem 0; }

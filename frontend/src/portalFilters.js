@@ -1,0 +1,28 @@
+const DAY = 86400000
+const timeZone = 'America/Mexico_City'
+const dayFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+})
+
+export function localProjectDay(now = new Date()) {
+  const values = Object.fromEntries(dayFormat.formatToParts(now).map(({ type, value }) => [type, value]))
+  return [values.year, values.month, values.day].join('-')
+}
+
+export function filterPortalProjects(projects, status, due, today = localProjectDay()) {
+  const base = Date.parse(today + 'T00:00:00Z')
+  return projects.filter(project => {
+    if (status !== 'all' && project.status !== status) return false
+    if (due === 'all') return true
+    const date = String(project.delivery_date || '').slice(0, 10)
+    if (due === 'undated') return !date
+    if (!date || ['completed', 'cancelled'].includes(project.status)) return false
+    const days = (Date.parse(date + 'T00:00:00Z') - base) / DAY
+    if (due === 'overdue') return days < 0
+    const limit = due === 'next7' ? 7 : due === 'next30' ? 30 : -1
+    return days >= 0 && days <= limit
+  }).sort((a, b) => {
+    if (!['next7', 'next30', 'overdue'].includes(due)) return 0
+    return String(a.delivery_date).localeCompare(String(b.delivery_date))
+  })
+}
