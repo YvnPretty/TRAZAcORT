@@ -1,3 +1,5 @@
+const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim()
+
 const DAY = 86400000
 const timeZone = 'America/Mexico_City'
 const dayFormat = new Intl.DateTimeFormat('en-CA', {
@@ -9,9 +11,10 @@ export function localProjectDay(now = new Date()) {
   return [values.year, values.month, values.day].join('-')
 }
 
-export function filterPortalProjects(projects, status, due, today = localProjectDay()) {
+export function filterPortalProjects(projects, status, due, today = localProjectDay(), search = "") {
   const base = Date.parse(today + 'T00:00:00Z')
   return projects.filter(project => {
+    if (search && !normalize(project.name).includes(normalize(search))) return false
     if (status !== 'all' && project.status !== status) return false
     if (due === 'all') return true
     const date = String(project.delivery_date || '').slice(0, 10)

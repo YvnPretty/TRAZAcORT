@@ -19,7 +19,8 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
   const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState('all')
   const [due, setDue] = useState('all')
-  const visible = projects ? filterPortalProjects(projects, status, due) : []
+  const [search, setSearch] = useState('')
+  const visible = projects ? filterPortalProjects(projects, status, due, undefined, search) : []
 
   useEffect(() => {
     let current = true
@@ -43,7 +44,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
         <h1>Mis proyectos</h1>
         <p>Hola, {session.name}. {collaborator ? 'Aquí están los proyectos a los que te asignaron.' : 'Revisa avances, entregas, pagos y código compartido de tus proyectos.'}</p>
       </section>
-      {projects?.length > 0 && <PortalFilters {...{ status, setStatus, due, setDue }}
+      {projects?.length > 0 && <PortalFilters {...{ status, setStatus, due, setDue, search, setSearch }}
         count={visible.length} total={projects.length} />}
       {message && <p role="alert" className="alert">{message}</p>}
       {error ? <section className="card portal-empty">
