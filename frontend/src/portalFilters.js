@@ -11,7 +11,7 @@ export function localProjectDay(now = new Date()) {
   return [values.year, values.month, values.day].join('-')
 }
 
-export function filterPortalProjects(projects, status, due, today = localProjectDay(), search = "") {
+export function filterPortalProjects(projects, status, due, today = localProjectDay(), search = "", order = "default") {
   const base = Date.parse(today + 'T00:00:00Z')
   return projects.filter(project => {
     if (search && !normalize(project.name).includes(normalize(search))) return false
@@ -25,7 +25,8 @@ export function filterPortalProjects(projects, status, due, today = localProject
     const limit = due === 'next7' ? 7 : due === 'next30' ? 30 : -1
     return days >= 0 && days <= limit
   }).sort((a, b) => {
-    if (!['next7', 'next30', 'overdue'].includes(due)) return 0
-    return String(a.delivery_date).localeCompare(String(b.delivery_date))
+    if (order === 'name') return String(a.name).localeCompare(String(b.name), 'es-MX')
+    if (order !== 'delivery' && !['next7', 'next30', 'overdue'].includes(due)) return 0
+    return String(a.delivery_date || '9999').localeCompare(String(b.delivery_date || '9999'))
   })
 }
