@@ -12,6 +12,6 @@
 | Vanegas Villar Lizeth Sinaí | — | Pruebas y documentación técnica | Casos de prueba, evidencias y revisión de manuales. |
 | César Meza Corella | — | Base de datos, Docker e infraestructura | Modelo de datos, migraciones, entorno de ejecución y respaldos. |
 
-La tabla describe responsabilidades y entregables previstos, no certifica entregas ya realizadas. Los perfiles de la aplicación (administrador, gestor, colaborador, cliente y auditor) son distintos de los roles de trabajo del equipo.
+La tabla describe responsabilidades y entregables previstos, no certifica entregas ya realizadas. Los perfiles de la aplicación (administrador, gestor, Programador, Usuario, cliente y auditor) son distintos de los roles de trabajo del equipo.
 
 [Volver al proyecto](../README.md)

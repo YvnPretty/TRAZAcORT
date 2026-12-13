@@ -28,7 +28,7 @@ class ProjectDetailsController extends Controller
         $own = ProjectAccess::allowed($user)->whereKey($project)
             ->firstOrFail(['id', 'name', 'status', 'start_date', 'delivery_date', 'technologies']);
         $code = ProjectAccess::repository($user, $project) !== null;
-        if ($user->role === 'colaborador') {
+        if (in_array($user->role, ['colaborador', 'usuario'], true)) {
             return response()->json([
                 'project' => $own, 'milestones' => Tracking::milestones($own), 'code' => $code,
             ])->header('Cache-Control', 'no-store');

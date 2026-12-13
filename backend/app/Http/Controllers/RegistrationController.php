@@ -22,7 +22,7 @@ class RegistrationController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
-            'role' => 'colaborador',
+            'role' => 'usuario',
             'active' => true,
         ]);
 

@@ -102,7 +102,7 @@ export default function App() {
   }
   if (session === undefined) return <main className="access" role="status">Verificando sesión…</main>
   if (!session) return <Access authenticate={authenticate} register={register} recover={readSession} notice={message} />
-  if (['cliente', 'colaborador'].includes(session.role)) return <ClientPortal key={session.id} {...{ session, signOut, message, problem, returning }} />
+  if (['cliente', 'colaborador', 'usuario'].includes(session.role)) return <ClientPortal key={session.id} {...{ session, signOut, message, problem, returning }} />
   if (session.role === 'auditor' || (allowed && auditing)) return <AuditView initial={auditing} signOut={signOut} close={auditing ? () => setAudit(null) : undefined} />
   if (!allowed) return <main className="access"><section className="card">
     <h1>Acceso limitado</h1><p>Este perfil aún no tiene un módulo habilitado.</p>

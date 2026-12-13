@@ -32,7 +32,7 @@ export function Access({ authenticate, register, recover, notice }) {
       <div className="mobile-brand"><Brand /></div>
       <p className="overline">ACCESO AL EQUIPO</p>
       <h2>{creating ? 'Crea tu cuenta' : 'Bienvenido a TrazaCost'}</h2>
-      <p>{creating ? 'Regístrate como colaborador para acceder a tus proyectos asignados.' : 'Usa tu cuenta para abrir el panel.'}</p>
+      <p>{creating ? 'Regístrate como usuario para acceder a tus proyectos asignados.' : 'Usa tu cuenta para abrir el panel.'}</p>
       <form className="form-grid" onSubmit={enter}>
         {creating && <label>Nombre<input name="name" required autoComplete="name" /></label>}
         <label>Correo<input name="email" type="email" required autoComplete="email" /></label>

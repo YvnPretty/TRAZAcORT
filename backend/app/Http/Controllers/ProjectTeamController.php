@@ -14,7 +14,7 @@ class ProjectTeamController extends Controller
 {
     public function index(Project $project): JsonResponse
     {
-        $users = User::where('role', 'colaborador')->where('active', true)->orderBy('name')
+        $users = User::whereIn('role', ['colaborador', 'usuario'])->where('active', true)->orderBy('name')
             ->get(['id', 'name', 'email']);
         $members = DB::table('project_members')->where('project_id', $project->id)->pluck('user_id');
 
@@ -25,7 +25,7 @@ class ProjectTeamController extends Controller
     public function store(Request $request, Project $project): JsonResponse
     {
         $data = $request->validate(['user_id' => ['required', 'integer',
-            Rule::exists('users', 'id')->where('role', 'colaborador')->where('active', true),
+            Rule::exists('users', 'id')->whereIn('role', ['colaborador', 'usuario'])->where('active', true),
         ]]);
         DB::transaction(function () use ($request, $project, $data) {
             if (DB::table('project_members')->insertOrIgnore([

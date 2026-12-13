@@ -1,5 +1,5 @@
 export const statuses = { planning: 'Planeación', active: 'Activo', paused: 'Pausado', completed: 'Completado', cancelled: 'Cancelado' }
-export const roles = { administrador: 'Administrador', gestor: 'Gestor', colaborador: 'Colaborador', cliente: 'Cliente', auditor: 'Auditor' }
+export const roles = { administrador: 'Administrador', gestor: 'Gestor', colaborador: 'Programador', cliente: 'Cliente', auditor: 'Auditor', usuario: 'Usuario' }
 const activeText = (record) => record.active ? 'Activo' : 'Inactivo'
 
 export const modules = {

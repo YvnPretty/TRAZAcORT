@@ -67,6 +67,25 @@ class ProjectTeamTest extends TestCase
         $this->actingAs($member)->getJson($root)->assertNotFound();
     }
 
+    public function test_usuario_uses_programmer_view_and_only_sees_assigned_projects(): void
+    {
+        [$own] = $this->project('Usuario asignado');
+        [$other] = $this->project('Usuario sin acceso');
+        $admin = $this->user('administrador');
+        $member = $this->user('usuario');
+        $root = "/api/portal/projects/{$own->id}";
+        $team = "/api/projects/{$own->id}/team";
+
+        $this->actingAs($member)->getJson('/api/portal/projects')->assertOk()->assertJsonCount(0, 'projects');
+        $this->actingAs($admin)->postJson($team, ['user_id' => $member->id])->assertOk()
+            ->assertJsonFragment(['id' => $member->id, 'name' => $member->name, 'email' => $member->email]);
+        $this->actingAs($member)->getJson('/api/portal/projects')->assertOk()->assertJsonCount(1, 'projects');
+        $this->getJson($root)->assertOk()->assertJsonMissingPath('totals');
+        $this->postJson("$root/milestones", ['title' => 'Etapa usuario', 'status' => 'active'])->assertCreated();
+        $this->getJson("/api/portal/projects/{$other->id}")->assertNotFound();
+        $this->getJson("/api/projects/{$own->id}/details")->assertForbidden();
+    }
+
     private function project(string $name): array
     {
         $owner = Customer::create(['name' => $name, 'phone' => '5550100200', 'active' => true]);
