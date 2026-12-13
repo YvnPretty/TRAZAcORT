@@ -91,7 +91,9 @@ export function BudgetVersions({ id, totals, problem }) {
         <tbody>{fields.map(([key, label]) => {
           const delta = target[key] - baseline.totals[key]
           return <tr key={key}><th scope="row">{label}</th><td>{money(baseline.totals[key])}</td>
-            <td>{money(target[key])}</td><td>{delta > 0 ? '+' : ''}{money(delta)}</td></tr>
+            <td>{money(target[key])}</td><td>{delta === 0 ? 'Sin cambio' : <>
+              {delta > 0 ? 'Aumento: ' : 'Reducción: '}{money(Math.abs(delta))}
+            </>}</td></tr>
         })}</tbody>
       </table></div>}
       {target && <BudgetCsvDownload endpoint={endpoint + '/' + selected + '/comparison.csv'} compare={compare} />}
