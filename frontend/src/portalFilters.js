@@ -30,3 +30,17 @@ export function filterPortalProjects(projects, status, due, today = localProject
     return String(a.delivery_date || '9999').localeCompare(String(b.delivery_date || '9999'))
   })
 }
+
+export function deliveryHint(project, today = localProjectDay()) {
+  if (!project.delivery_date || ['completed', 'cancelled'].includes(project.status)) return null
+  const date = String(project.delivery_date).slice(0, 10)
+  const distance = (Date.parse(date + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / DAY
+  if (!Number.isFinite(distance)) return null
+  if (distance === 0) return { text: 'Entrega hoy', tone: 'soon' }
+  if (distance < 0) {
+    const days = -distance
+    return { text: days === 1 ? '1 día de atraso' : days + ' días de atraso', tone: 'late' }
+  }
+  if (distance <= 7) return { text: distance === 1 ? 'Entrega mañana' : 'Entrega en ' + distance + ' días', tone: 'soon' }
+  return null
+}

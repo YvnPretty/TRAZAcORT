@@ -3,6 +3,7 @@ import { api } from './api'
 import { Brand, Icon } from './Brand'
 import { statuses } from './modules'
 import { ProjectSheet } from './ProjectSheet'
+import { DeliveryHint } from './DeliveryHint'
 import { PortalFilters } from './PortalFilters'
 import { filterPortalProjects } from './portalFilters'
 import './ClientPortal.css'
@@ -68,6 +69,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
             <h2>{p.name}</h2>
             <dl><div><dt>Inicio</dt><dd>{date(p.start_date)}</dd></div>
               <div><dt>Entrega</dt><dd>{date(p.delivery_date)}</dd></div></dl>
+            <DeliveryHint project={p} />
             <button className="button primary" onClick={() => setSelected(p.id)}>{collaborator ? 'Abrir proyecto' : 'Ver seguimiento y pagos'}</button>
           </article>)}
         </section>}
