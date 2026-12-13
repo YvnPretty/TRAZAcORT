@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api'
 import { money } from './tracking'
 import { BudgetItems } from './BudgetItems'
+import { BudgetCopySummary } from './BudgetCopySummary'
 import { BudgetCsvDownload } from './BudgetCsvDownload'
 import './BudgetVersions.css'
 
@@ -107,6 +108,8 @@ export function BudgetVersions({ id, totals, problem }) {
             </>}</td></tr>
         })}</tbody>
       </table></div>}
+      {target && <BudgetCopySummary key={selected + ':' + compare} base={baseline} target={target}
+        targetLabel={other ? versionName(other) : 'Presupuesto actual'} />}
       {target && <BudgetCsvDownload endpoint={endpoint + '/' + selected + '/comparison.csv'} compare={compare} />}
       {detailError ? <p className="alert" role="alert">{detailError}</p>
         : shown ? <BudgetItems rows={shown.items} /> : <p role="status">Cargando partidas de la versión…</p>}
