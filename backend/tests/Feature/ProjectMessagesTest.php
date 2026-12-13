@@ -43,4 +43,28 @@ class ProjectMessagesTest extends TestCase
         $this->getJson("/api/audit/projects/$id")->assertOk()->assertJsonPath('events.0.action', 'message.created')
             ->assertJsonMissingPath('events.0.after.body');
     }
+
+    public function test_usuario_can_use_group_chat_only_in_assigned_projects(): void
+    {
+        $customer = Customer::create(['name' => 'Equipo', 'phone' => '5550100200', 'active' => true]);
+        $project = Project::create(['name' => 'Proyecto asignado', 'customer_id' => $customer->id, 'status' => 'active']);
+        $other = Project::create(['name' => 'Proyecto ajeno', 'customer_id' => $customer->id, 'status' => 'active']);
+        $admin = User::factory()->create(['role' => 'administrador', 'active' => true]);
+        $gestor = User::factory()->create(['role' => 'gestor', 'active' => true]);
+        $user = User::factory()->create(['role' => 'usuario', 'active' => true]);
+        $teamPath = "/api/projects/{$project->id}/team";
+        $chatPath = "/api/portal/projects/{$project->id}/messages";
+
+        $this->actingAs($admin)->postJson($teamPath, ['user_id' => $user->id])->assertOk();
+        $this->actingAs($gestor)->postJson("/api/projects/{$project->id}/messages", [
+            'body' => 'Nota interna', 'visibility' => 'internal',
+        ])->assertCreated();
+        $this->actingAs($user)->getJson($chatPath)->assertOk()->assertJsonCount(1)
+            ->assertJsonPath('0.body', 'Nota interna');
+        $this->postJson($chatPath, ['body' => 'Actualización del usuario', 'visibility' => 'internal'])
+            ->assertCreated()->assertJsonPath('author_role', 'usuario')->assertJsonPath('visibility', 'internal');
+        $this->getJson("/api/portal/projects/{$other->id}/messages")->assertNotFound();
+        $this->postJson("/api/portal/projects/{$other->id}/messages", ['body' => 'No autorizado'])->assertNotFound();
+        $this->getJson("/api/projects/{$project->id}/messages")->assertForbidden();
+    }
 }

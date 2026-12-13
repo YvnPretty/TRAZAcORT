@@ -44,7 +44,7 @@ Route::middleware('web')->group(function (): void {
         Route::get('/portal/projects/{project}/repository/commits', [ProjectRepositoryController::class, 'commits'])->middleware('throttle:30,1');
         Route::get('/portal/projects/{project}/repository/source', ProjectSourceController::class)->middleware('throttle:60,1');
     });
-    Route::middleware(['auth', RequireRole::class.':cliente,colaborador'])->group(function (): void {
+    Route::middleware(['auth', RequireRole::class.':cliente,colaborador,usuario'])->group(function (): void {
         Route::get('/portal/projects/{project}/messages', [ProjectMessageController::class, 'index'])->whereNumber('project');
         Route::post('/portal/projects/{project}/messages', [ProjectMessageController::class, 'store'])->whereNumber('project')->middleware('throttle:30,1');
     });

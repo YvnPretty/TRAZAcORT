@@ -31,7 +31,7 @@ Este documento describe el comportamiento de la aplicación vigente. Los requisi
 
 | ID | Regla |
 | --- | --- |
-| RN-12 | El equipo decide si un mensaje es interno o compartido. El cliente solo lee mensajes compartidos de sus proyectos y sus respuestas quedan visibles para el equipo. No se envían correos ni mensajes externos. |
+| RN-12 | Cada proyecto tiene un chat grupal. Programadores y Usuarios asignados pueden leer y publicar mensajes internos o compartidos solo en sus proyectos; el cliente solo lee mensajes compartidos de los suyos y sus respuestas quedan visibles para el equipo. No se envían correos ni mensajes externos. |
 | RN-13 | La ficha muestra una rama de un repositorio público de GitHub. Un colaborador asignado puede proponer un repositorio desde su cuenta conectada. Administrador o Gestor deciden si lo vinculan; la propuesta no reemplaza el vínculo existente por sí sola. |
 | RN-14 | El código es de solo lectura. El cliente puede verlo solo si se comparte expresamente en su proyecto. Vincular GitHub no concede permiso para subir cambios a un repositorio. |
 | RN-15 | La auditoría registra autor, fecha y operación en cambios de proyecto, etapas y movimientos, así como en asignaciones, mensajes y vínculos de repositorio. Las ediciones contempladas conservan los valores anteriores y nuevos. Los mensajes se registran como evento sin copiar su contenido al reporte. Administrador, Gestor y Auditor pueden exportar PDF, CSV o JSON. El Auditor solo consulta. |

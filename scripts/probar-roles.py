@@ -74,6 +74,9 @@ def run():
     user.send('POST', staff+'/movements', {}, 403)
     user.get(staff+'/details', 403)
     assert [p["id"] for p in user.get("/portal/projects")["projects"]] == [first]
+    chat = user.send('POST', portal+'/messages', {'body': 'Nota de Usuario QA', 'visibility': 'internal'}, 201)
+    assert chat['author_role'] == 'usuario'
+    user.get(f'/portal/projects/{second}/messages', 404)
     assert 'totals' not in member.get(portal)
     assert [p['id'] for p in client.get('/portal/projects')['projects']] == [first]
     data = client.get(portal)
