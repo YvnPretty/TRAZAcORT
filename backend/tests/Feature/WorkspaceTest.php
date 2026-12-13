@@ -71,4 +71,40 @@ class WorkspaceTest extends TestCase
         $this->deleteJson('/api/session')->assertOk()->assertJsonPath('user', null);
         $this->assertGuest();
     }
+
+    public function test_public_registration_creates_a_limited_account_and_signs_in(): void
+    {
+        $response = $this->postJson('/api/register', [
+            'name' => 'Nuevo colaborador',
+            'email' => 'nuevo@example.test',
+            'password' => 'strong-password',
+            'password_confirmation' => 'strong-password',
+            'role' => 'administrador',
+        ]);
+
+        $response->assertCreated()->assertJsonPath('user.role', 'colaborador')
+            ->assertJsonMissingPath('user.password');
+        $this->assertDatabaseHas('users', [
+            'email' => 'nuevo@example.test',
+            'role' => 'colaborador',
+            'active' => true,
+        ]);
+        $this->assertAuthenticated();
+        $this->assertNotSame('strong-password', User::where('email', 'nuevo@example.test')->value('password'));
+        $this->getJson('/api/users')->assertForbidden();
+    }
+
+    public function test_public_registration_validates_password_and_unique_email(): void
+    {
+        User::factory()->create(['email' => 'existing@example.test']);
+
+        $this->postJson('/api/register', [
+            'name' => 'Nuevo usuario',
+            'email' => 'existing@example.test',
+            'password' => 'short',
+            'password_confirmation' => 'different',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['email', 'password']);
+
+        $this->assertDatabaseCount('users', 1);
+    }
 }

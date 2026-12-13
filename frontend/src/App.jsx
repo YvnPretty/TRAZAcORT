@@ -62,6 +62,13 @@ export default function App() {
     setMessage('')
     setSession(result.user)
   }
+  async function register(credentials) {
+    const result = await api('/register', { method: 'POST', data: credentials })
+    navigate('panel')
+    setAudit(null)
+    setMessage('')
+    setSession(result.user)
+  }
   async function signOut() {
     try {
       await api('/session', { method: 'DELETE' })
@@ -85,7 +92,7 @@ export default function App() {
     return true
   }
   if (session === undefined) return <main className="access" role="status">Verificando sesión…</main>
-  if (!session) return <Access authenticate={authenticate} recover={readSession} notice={message} />
+  if (!session) return <Access authenticate={authenticate} register={register} recover={readSession} notice={message} />
   if (['cliente', 'colaborador'].includes(session.role)) return <ClientPortal key={session.id} {...{ session, signOut, message, problem, returning }} />
   if (session.role === 'auditor' || (allowed && auditing)) return <AuditView initial={auditing} signOut={signOut} close={auditing ? () => setAudit(null) : undefined} />
   if (!allowed) return <main className="access"><section className="card">
