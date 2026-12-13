@@ -34,3 +34,7 @@
   color: var(--muted, #c9bfd4);
   font-size: .9rem;
 }
+
+.delivery-hint { font-size: .85rem; font-weight: 650; margin: 0 0 .8rem; }
+.delivery-soon { color: #ffd899; }
+.delivery-late { color: #ffacb7; }

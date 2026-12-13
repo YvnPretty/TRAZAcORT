@@ -3,8 +3,10 @@ import { api } from './api'
 import { Brand, Icon } from './Brand'
 import { statuses } from './modules'
 import { ProjectSheet } from './ProjectSheet'
+import { DeliveryHint } from './DeliveryHint'
 import { PortalFilters } from './PortalFilters'
 import { filterPortalProjects } from './portalFilters'
+import { readPortalPreference, writePortalPreferences } from './portalPreferences'
 import './ClientPortal.css'
 
 const date = (value) => value ? new Intl.DateTimeFormat('es-MX', {
@@ -17,9 +19,13 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
   const [selected, setSelected] = useState(collaborator ? returning?.id ?? null : null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
-  const [status, setStatus] = useState('all')
-  const [due, setDue] = useState('all')
-  const visible = projects ? filterPortalProjects(projects, status, due) : []
+  const [status, setStatus] = useState(() => readPortalPreference(session.id, 'status'))
+  const [due, setDue] = useState(() => readPortalPreference(session.id, 'due'))
+  const [search, setSearch] = useState('')
+  const [order, setOrder] = useState(() => readPortalPreference(session.id, 'order'))
+  const visible = projects ? filterPortalProjects(projects, status, due, undefined, search, order) : []
+
+  useEffect(() => { writePortalPreferences(session.id, { status, due, order }) }, [session.id, status, due, order])
 
   useEffect(() => {
     let current = true
@@ -43,7 +49,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
         <h1>Mis proyectos</h1>
         <p>Hola, {session.name}. {collaborator ? 'Aquí están los proyectos a los que te asignaron.' : 'Revisa avances, entregas, pagos y código compartido de tus proyectos.'}</p>
       </section>
-      {projects?.length > 0 && <PortalFilters {...{ status, setStatus, due, setDue }}
+      {projects?.length > 0 && <PortalFilters {...{ status, setStatus, due, setDue, search, setSearch, order, setOrder }}
         count={visible.length} total={projects.length} />}
       {message && <p role="alert" className="alert">{message}</p>}
       {error ? <section className="card portal-empty">
@@ -66,6 +72,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
             <h2>{p.name}</h2>
             <dl><div><dt>Inicio</dt><dd>{date(p.start_date)}</dd></div>
               <div><dt>Entrega</dt><dd>{date(p.delivery_date)}</dd></div></dl>
+            <DeliveryHint project={p} />
             <button className="button primary" onClick={() => setSelected(p.id)}>{collaborator ? 'Abrir proyecto' : 'Ver seguimiento y pagos'}</button>
           </article>)}
         </section>}
