@@ -33,13 +33,13 @@ Sistema de gestión de proyectos de software. Reúne el avance de las entregas, 
 | Administrador | Crear cuentas, asignar programadores y usuarios a proyectos y usar las funciones de gestión. |
 | Gestor | Gestionar clientes, proyectos, entregas y movimientos financieros; aprobar repositorios propuestos. |
 | Programador | Las cuentas existentes con perfil Colaborador conservan sus permisos y se muestran como Programador. Puede actualizar etapas, participar en el chat grupal y consultar o proponer repositorios en sus proyectos asignados; no accede a finanzas. |
-| Usuario | Las cuentas públicas nuevas usan este perfil. Un administrador puede asignarlas a proyectos; tienen la vista del equipo, el chat grupal y acceso solo a sus proyectos asignados, sin acceso a finanzas. |
-| Cliente | Consultar sus entregas, facturas y cobros, y responder mensajes compartidos. Ve el código solo cuando se habilita para su proyecto. |
+| Usuario | Un administrador puede asignar este perfil a proyectos; tiene la vista del equipo, el chat grupal y acceso solo a sus proyectos asignados, sin acceso a finanzas. |
+| Cliente | Puede elegir este perfil al crear una cuenta. Consulta las entregas, facturas y cobros de los proyectos asociados a su cuenta, y responde mensajes compartidos. Ve el código solo cuando se habilita para su proyecto. |
 | Auditor | Consultar y exportar el historial de proyectos sin modificar registros. |
 
 ## Probar el flujo
 
-1. Entra con la cuenta y el perfil que te haya asignado el administrador.
+1. Al crear una cuenta, elige **Programador** o **Cliente**; el administrador asigna las cuentas a sus proyectos.
 2. Como gestor, abre **Proyectos → Abrir ficha**. Desde ahí puedes registrar una etapa, consultar **Costos y cobros** o publicar una actualización.
 3. Como cliente, entra a **Mis proyectos** y abre tu ficha para consultar entregas, facturas, pagos y mensajes.
 4. Para revisar quién hizo un cambio y cuándo, abre **Ver auditoría** en la ficha o entra con el perfil Auditor. Descarga PDF, CSV o JSON.

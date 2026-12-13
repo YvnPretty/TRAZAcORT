@@ -72,14 +72,13 @@ class WorkspaceTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_public_registration_creates_a_limited_account_and_signs_in(): void
+    public function test_public_registration_defaults_to_usuario_when_no_role_is_provided(): void
     {
         $response = $this->postJson('/api/register', [
             'name' => 'Nuevo colaborador',
             'email' => 'nuevo@example.test',
             'password' => 'strong-password',
             'password_confirmation' => 'strong-password',
-            'role' => 'administrador',
         ]);
 
         $response->assertCreated()->assertJsonPath('user.role', 'usuario')
@@ -92,6 +91,36 @@ class WorkspaceTest extends TestCase
         $this->assertAuthenticated();
         $this->assertNotSame('strong-password', User::where('email', 'nuevo@example.test')->value('password'));
         $this->getJson('/api/users')->assertForbidden();
+    }
+
+    public function test_public_registration_allows_only_programmer_or_client_roles(): void
+    {
+        foreach (['colaborador', 'cliente'] as $role) {
+            $email = $role.'@example.test';
+            $this->postJson('/api/register', [
+                'name' => 'Nuevo '.$role,
+                'email' => $email,
+                'password' => 'strong-password',
+                'password_confirmation' => 'strong-password',
+                'role' => $role,
+            ])->assertCreated()->assertJsonPath('user.role', $role);
+
+            $this->assertDatabaseHas('users', [
+                'email' => $email,
+                'role' => $role,
+                'active' => true,
+            ]);
+        }
+
+        $this->postJson('/api/register', [
+            'name' => 'Cuenta elevada',
+            'email' => 'elevated@example.test',
+            'password' => 'strong-password',
+            'password_confirmation' => 'strong-password',
+            'role' => 'administrador',
+        ])->assertUnprocessable()->assertJsonValidationErrors('role');
+
+        $this->assertDatabaseMissing('users', ['email' => 'elevated@example.test']);
     }
 
     public function test_public_registration_validates_password_and_unique_email(): void
