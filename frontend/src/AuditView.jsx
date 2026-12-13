@@ -10,6 +10,7 @@ export function AuditView({ initial, close, signOut }) {
   const [projects, setProjects] = useState(initial ? [initial] : [])
   const [id, setId] = useState(initial?.id || '')
   const [filters, setFilters] = useState({})
+  const [draft, setDraft] = useState(false)
   const [request, setRequest] = useState(0)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
@@ -34,6 +35,7 @@ export function AuditView({ initial, close, signOut }) {
   const labels = Object.fromEntries((options?.actions ?? []).map(option => [option.value, option.label]))
   function apply(values) {
     setError('')
+    setDraft(false)
     setFilters(values)
     setRequest(previous => previous + 1)
   }
@@ -50,8 +52,9 @@ export function AuditView({ initial, close, signOut }) {
         <option value="">Selecciona un proyecto</option>
         {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
       </select></label>}
-      {id && <AuditFilters key={id} options={options} loading={loading} apply={apply} clear={() => apply({})} />}
-      {selected && <AuditDownloads key={key} report={selected} query={query} />}
+      {id && <AuditFilters key={id} options={options} loading={loading} apply={apply} pending={setDraft} clear={() => apply({})} />}
+      {draft && <p role="status">Aplica los filtros nuevos antes de descargar.</p>}
+      {selected && !draft && <AuditDownloads key={key} report={selected} query={query} />}
     </section>
     {error && <p className="alert" role="alert">{error}</p>}
     {loading && <p role="status">Cargando historial…</p>}
