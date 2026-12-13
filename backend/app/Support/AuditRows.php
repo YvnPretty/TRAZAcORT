@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\Project;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
 
 final class AuditRows
@@ -25,10 +24,14 @@ final class AuditRows
         'planned_hours' => 'Horas previstas', 'actual_hours' => 'Horas reales',
     ];
 
-    public static function for(Project $project): LazyCollection
+    public static function for(Project $project, AuditFilters $filters): LazyCollection
     {
-        return DB::table('project_events')->where('project_id', $project->id)->orderByDesc('id')
-            ->cursor()->map(self::map(...));
+        return $filters->events($project)->cursor()->map(self::map(...));
+    }
+
+    public static function actionLabel(string $action, string $fallback = 'Otro cambio'): string
+    {
+        return self::ACTIONS[$action] ?? $fallback;
     }
 
     public static function decimal(int $value, int $places = 2): string
@@ -47,7 +50,7 @@ final class AuditRows
 
         return [
             'id' => (int) $row->id, 'date' => (string) $row->created_at, 'actor' => $row->actor,
-            'action' => self::ACTIONS[$row->action] ?? 'Otro cambio',
+            'action' => self::actionLabel($row->action),
             'kind' => $finance ? (self::KINDS[$after['kind'] ?? ''] ?? '') : '',
             'currency' => $finance ? (string) ($after['currency'] ?? '') : '',
             'original' => $finance ? self::decimal((int) $after['original_cents']) : '',

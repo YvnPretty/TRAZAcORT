@@ -11,11 +11,12 @@ final class AuditPdf
     private string $body = '';
     private int $cursor = 0;
 
-    private function __construct(private string $project, private string $date, private array $totals) {}
+    private function __construct(private string $project, private string $date, private array $totals,
+        private array $filters) {}
 
-    public static function render(string $project, string $date, array $totals, iterable $rows): string
+    public static function render(string $project, string $date, array $totals, iterable $rows, array $filters = []): string
     {
-        $pdf = new self($project, $date, $totals);
+        $pdf = new self($project, $date, $totals, $filters);
         $pdf->beginPage();
         $count = 0;
         foreach ($rows as $row) {
@@ -24,7 +25,7 @@ final class AuditPdf
                 array_unshift($lines, self::encode($row['kind']."  |  {$row['currency']} {$row['original']}"
                     ."  ×  {$row['rate']}  =  MXN {$row['mxn']}"));
             }
-            $pdf->record($row, array_slice($lines, 0, 32));
+            $pdf->record($row, array_slice($lines, 0, 30));
             $count++;
         }
         if ($count === 0) $pdf->text(40, $pdf->cursor, 11, 'No hay eventos registrados.', self::MUTED);
@@ -41,12 +42,24 @@ final class AuditPdf
         $this->text(40, 729, 13, mb_strimwidth($this->project, 0, 64, '…'), '1 1 1');
         $this->text(40, 701, 10, 'Exportado: '.$this->date, '0.88 0.83 0.98');
         $this->body .= "0.95 0.93 0.98 rg 40 590 515 51 re f\n";
-        $this->text(54, 621, 10, 'Resumen de movimientos activos · MXN', self::PURPLE);
+        $this->text(54, 621, 10, 'Resumen actual del proyecto · MXN', self::PURPLE);
         $this->text(54, 603, 9, 'Facturado '.AuditRows::decimal($this->totals['invoiced'])
             .'    Cobrado '.AuditRows::decimal($this->totals['collected'])
             .'    Saldo '.AuditRows::decimal($this->totals['balance']), self::INK);
         $this->text(40, 560, 14, 'Historial de cambios', self::PURPLE);
         $this->cursor = 533;
+        if ($this->filters) $this->describeFilters();
+    }
+
+    private function describeFilters(): void
+    {
+        $date = 'Desde '.($this->filters['from'] ?? 'sin límite').' · Hasta '.($this->filters['to'] ?? 'sin límite').' (UTC)';
+        $actor = 'Responsable: '.mb_strimwidth($this->filters['actor'] ?? 'todos', 0, 53, '…');
+        $action = isset($this->filters['action']) ? AuditRows::actionLabel($this->filters['action'], $this->filters['action']) : 'todos';
+        $this->text(40, 535, 10, 'Eventos filtrados · '.$date, self::MUTED);
+        $this->text(40, 520, 9, $actor, self::MUTED);
+        $this->text(40, 505, 9, 'Tipo: '.$action, self::MUTED);
+        $this->cursor = 474;
     }
 
     private function record(array $row, array $lines): void

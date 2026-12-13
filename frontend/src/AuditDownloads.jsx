@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { downloadAudit } from './tracking'
 import './AuditDownloads.css'
 
-export function AuditDownloads({ report }) {
+export function AuditDownloads({ report, query = '' }) {
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const id = report.project.id
@@ -12,7 +12,7 @@ export function AuditDownloads({ report }) {
     if (format === 'json') return downloadAudit(report)
     setStatus(format)
     try {
-      const response = await fetch('/api/audit/projects/' + id + '/export/' + format, {
+      const response = await fetch('/api/audit/projects/' + id + '/export/' + format + (query ? '?' + query : ''), {
         credentials: 'same-origin',
         headers: { Accept: 'application/json' },
         cache: 'no-store',
@@ -38,7 +38,8 @@ export function AuditDownloads({ report }) {
   }
 
   return <div className="audit-downloads">
-    <div><strong>Exportar auditoría</strong><p>PDF para presentar, CSV para analizar y JSON para conservar el detalle técnico.</p></div>
+    <div><strong>Exportar auditoría</strong><p>{query ? 'Los archivos respetan los filtros aplicados. El saldo corresponde al proyecto completo.' :
+      'PDF para presentar, CSV para analizar y JSON para conservar el detalle técnico.'}</p></div>
     <div className="tracking-actions" aria-label="Formatos de exportación">
       {['pdf', 'csv', 'json'].map(format => <button type="button" key={format}
         className={format === 'pdf' ? 'button primary' : 'button'} disabled={Boolean(status)}

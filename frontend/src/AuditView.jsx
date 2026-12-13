@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { Brand } from './Brand'
-import { getAudit } from './tracking'
+import { auditQuery, getAudit, money } from './tracking'
 import { AuditDownloads } from './AuditDownloads'
+import { AuditFilters } from './AuditFilters'
 import './Tracking.css'
-
-const actions = { 'project.created': 'Proyecto creado', 'project.updated': 'Proyecto editado',
-  'milestone.created': 'Etapa creada', 'milestone.updated': 'Etapa editada', 'movement.created': 'Movimiento registrado', 'movement.voided': 'Movimiento anulado', 'message.created': 'Mensaje publicado', 'repository.linked': 'Acceso a código actualizado', 'team.assigned': 'Colaborador asignado', 'team.removed': 'Acceso de colaborador retirado', 'repository.proposed': 'Repositorio propuesto', 'budget.version_saved': 'Versión de presupuesto guardada' }
 
 export function AuditView({ initial, close, signOut }) {
   const [projects, setProjects] = useState(initial ? [initial] : [])
   const [id, setId] = useState(initial?.id || '')
-  const [report, setReport] = useState(null)
+  const [filters, setFilters] = useState({})
+  const [request, setRequest] = useState(0)
+  const [result, setResult] = useState(null)
   const [error, setError] = useState('')
+  const query = auditQuery(filters)
+  const key = [id, query, request].join('|')
   useEffect(() => {
     let current = true
     if (!initial) api('/audit/projects').then(data => { if (current) setProjects(data) })
@@ -21,27 +23,48 @@ export function AuditView({ initial, close, signOut }) {
   }, [initial])
   useEffect(() => {
     let current = true
-    if (id) getAudit(id).then(data => { if (current) setReport(data) })
+    if (id) getAudit(id, query).then(data => { if (current) setResult({ key, data }) })
       .catch(e => { if (current) setError(e.message) })
     return () => { current = false }
-  }, [id])
-  const selected = report && String(report.project.id) === String(id) ? report : null
+  }, [id, key, query])
+
+  const selected = result?.key === key ? result.data : null
+  const options = String(result?.data.project.id) === String(id) ? result.data.filter_options : null
+  const loading = Boolean(id && !selected && !error)
+  const labels = Object.fromEntries((options?.actions ?? []).map(option => [option.value, option.label]))
+  function apply(values) {
+    setError('')
+    setFilters(values)
+    setRequest(previous => previous + 1)
+  }
+  function switchProject(value) {
+    setId(value)
+    apply({})
+  }
+
   return <><header className="topline portal-top"><Brand />
     <button className="button" onClick={close || signOut}>{close ? 'Volver a la ficha' : 'Cerrar sesión'}</button>
   </header><main className="content tracking">
     <section className="card tracking-card"><p className="overline">TRAZABILIDAD · SOLO CONSULTA</p><h1>Auditoría de proyectos</h1>
-      {initial ? <p>{initial.name}</p> : <label>Proyecto <select value={id} onChange={e => { setError(''); setId(e.target.value) }}>
+      {initial ? <p>{initial.name}</p> : <label>Proyecto <select value={id} onChange={e => switchProject(e.target.value)}>
         <option value="">Selecciona un proyecto</option>
         {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
       </select></label>}
-      {selected && <AuditDownloads key={selected.project.id} report={selected} />}
+      {id && <AuditFilters key={id} options={options} loading={loading} apply={apply} clear={() => apply({})} />}
+      {selected && <AuditDownloads key={key} report={selected} query={query} />}
     </section>
     {error && <p className="alert" role="alert">{error}</p>}
-    {id && !selected && !error && <p role="status">Cargando historial…</p>}
+    {loading && <p role="status">Cargando historial…</p>}
     {selected && <section className="card tracking-card"><h2>Historial de cambios</h2>
-      {!selected.events.length && <p>No hay eventos registrados desde que se habilitó la auditoría.</p>}
+      <p role="status" className="tracking-muted">{selected.events.length} {selected.events.length === 1 ? 'evento' : 'eventos'}
+        {query ? ' con los filtros aplicados' : ' en total'}.</p>
+      {query && <p className="tracking-muted">Saldo actual del proyecto (sin filtrar): <strong>
+        {money(selected.current_project_balance_mxn_cents)}
+      </strong></p>}
+      {!selected.events.length && <p>{query ? 'No hay eventos que coincidan. Cambia o limpia los filtros.' :
+        'No hay eventos registrados desde que se habilitó la auditoría.'}</p>}
       {selected.events.map(e => <details key={e.id} className="tracking-event">
-        <summary>{actions[e.action] || e.action} · {e.actor} · {e.created_at}</summary>
+        <summary>{labels[e.action] || e.action} · {e.actor} · {e.created_at} UTC</summary>
         {e.before && <><strong>Antes</strong><pre>{JSON.stringify(e.before, null, 2)}</pre></>}
         <strong>Después</strong><pre>{JSON.stringify(e.after, null, 2)}</pre>
       </details>)}</section>}
