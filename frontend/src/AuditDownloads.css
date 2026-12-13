@@ -9,3 +9,22 @@
 }
 .audit-downloads p { margin: .22rem 0 0; color: var(--muted); }
 .audit-downloads .tracking-actions { margin-top: .15rem; }
+
+.audit-filters fieldset {
+  min-width: 0;
+  margin: .95rem 0 0;
+  padding: .85rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.audit-filters legend { padding: 0 .4rem; font-weight: 650; }
+.audit-filters p { margin: 0 0 .65rem; }
+.audit-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: .65rem;
+  margin-bottom: .85rem;
+}
+.audit-filter-grid label, .audit-filter-grid input, .audit-filter-grid select { min-width: 0; }
+.audit-filter-grid input, .audit-filter-grid select { width: 100%; }
+.audit-filter-grid [type=date] { color-scheme: dark; }
