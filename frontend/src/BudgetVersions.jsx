@@ -80,6 +80,9 @@ export function BudgetVersions({ id, totals, problem }) {
           {versions.filter(row => String(row.id) !== selected)
             .map(row => <option key={row.id} value={row.id}>{versionName(row)}</option>)}
         </select></label>
+        {other && <button className="button" type="button" onClick={() => {
+          setSelected(compare); setCompare(selected); setDetailError('')
+        }}>Intercambiar las versiones</button>}
       </div>
       <p className="tracking-muted">Versión {baseline.number} guardada por {baseline.actor} · {dateTime(baseline.created_at)}</p>
       {shown?.note && <p>{shown.note}</p>}
