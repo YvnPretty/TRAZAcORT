@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api'
 import { money } from './tracking'
 import { BudgetItems } from './BudgetItems'
+import { BudgetCopySummary } from './BudgetCopySummary'
 import { BudgetCsvDownload } from './BudgetCsvDownload'
 import './BudgetVersions.css'
 
@@ -19,6 +20,15 @@ export function BudgetVersions({ id, totals, problem }) {
   const [detail, setDetail] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [targetDetail, setTargetDetail] = useState(null)
+  const [targetError, setTargetError] = useState(null)
+  useEffect(() => {
+    if (compare === 'current') return
+    let active = true
+    api(endpoint + '/' + compare).then(row => { if (active) setTargetDetail(row) })
+      .catch(e => { if (active) setTargetError({ id: compare, message: e.message }) })
+    return () => { active = false }
+  }, [compare, endpoint])
   const [detailError, setDetailError] = useState('')
   const [saved, setSaved] = useState('')
   const baseline = versions?.find(row => String(row.id) === selected)
@@ -80,20 +90,33 @@ export function BudgetVersions({ id, totals, problem }) {
           {versions.filter(row => String(row.id) !== selected)
             .map(row => <option key={row.id} value={row.id}>{versionName(row)}</option>)}
         </select></label>
+        {other && <button className="button" type="button" onClick={() => {
+          setSelected(compare); setCompare(selected); setDetailError('')
+        }}>Intercambiar las versiones</button>}
       </div>
       <p className="tracking-muted">Versión {baseline.number} guardada por {baseline.actor} · {dateTime(baseline.created_at)}</p>
+      {other && <p className="tracking-muted">Comparada con V{other.number} · {other.label} · por {other.actor}
+        {' · '}{dateTime(other.created_at)}</p>}
       {shown?.note && <p>{shown.note}</p>}
       {target && <div className="table-wrap"><table><caption>Comparación de totales en pesos mexicanos</caption>
         <thead><tr><th>Concepto</th><th>Versión base</th><th>Comparación</th><th>Variación</th></tr></thead>
         <tbody>{fields.map(([key, label]) => {
           const delta = target[key] - baseline.totals[key]
           return <tr key={key}><th scope="row">{label}</th><td>{money(baseline.totals[key])}</td>
-            <td>{money(target[key])}</td><td>{delta > 0 ? '+' : ''}{money(delta)}</td></tr>
+            <td>{money(target[key])}</td><td>{delta === 0 ? 'Sin cambio' : <>
+              {delta > 0 ? 'Aumento: ' : 'Reducción: '}{money(Math.abs(delta))}
+            </>}</td></tr>
         })}</tbody>
       </table></div>}
+      {target && <BudgetCopySummary key={selected + ':' + compare} base={baseline} target={target}
+        targetLabel={other ? versionName(other) : 'Presupuesto actual'} />}
       {target && <BudgetCsvDownload endpoint={endpoint + '/' + selected + '/comparison.csv'} compare={compare} />}
       {detailError ? <p className="alert" role="alert">{detailError}</p>
         : shown ? <BudgetItems rows={shown.items} /> : <p role="status">Cargando partidas de la versión…</p>}
+      {other && (String(targetDetail?.id) === compare
+        ? <BudgetItems rows={targetDetail.items} label={'Partidas de V' + other.number} />
+        : targetError?.id === compare ? <p role="alert">{targetError.message}</p>
+          : <p role="status">Cargando partidas de la comparación…</p>)}
     </>}
   </section>
 }

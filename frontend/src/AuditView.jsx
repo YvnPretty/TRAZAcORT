@@ -3,6 +3,7 @@ import { api } from './api'
 import { Brand } from './Brand'
 import { auditQuery, getAudit, money } from './tracking'
 import { AuditDownloads } from './AuditDownloads'
+import { AuditEventList } from './AuditEventList'
 import { AuditFilters } from './AuditFilters'
 import './Tracking.css'
 
@@ -10,6 +11,7 @@ export function AuditView({ initial, close, signOut }) {
   const [projects, setProjects] = useState(initial ? [initial] : [])
   const [id, setId] = useState(initial?.id || '')
   const [filters, setFilters] = useState({})
+  const [draft, setDraft] = useState(false)
   const [request, setRequest] = useState(0)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
@@ -34,6 +36,7 @@ export function AuditView({ initial, close, signOut }) {
   const labels = Object.fromEntries((options?.actions ?? []).map(option => [option.value, option.label]))
   function apply(values) {
     setError('')
+    setDraft(false)
     setFilters(values)
     setRequest(previous => previous + 1)
   }
@@ -50,8 +53,9 @@ export function AuditView({ initial, close, signOut }) {
         <option value="">Selecciona un proyecto</option>
         {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
       </select></label>}
-      {id && <AuditFilters key={id} options={options} loading={loading} apply={apply} clear={() => apply({})} />}
-      {selected && <AuditDownloads key={key} report={selected} query={query} />}
+      {id && <AuditFilters key={id} options={options} loading={loading} apply={apply} pending={setDraft} clear={() => apply({})} />}
+      {draft && <p role="status">Aplica los filtros nuevos antes de descargar.</p>}
+      {selected && !draft && <AuditDownloads key={key} report={selected} query={query} />}
     </section>
     {error && <p className="alert" role="alert">{error}</p>}
     {loading && <p role="status">Cargando historial…</p>}
@@ -63,10 +67,6 @@ export function AuditView({ initial, close, signOut }) {
       </strong></p>}
       {!selected.events.length && <p>{query ? 'No hay eventos que coincidan. Cambia o limpia los filtros.' :
         'No hay eventos registrados desde que se habilitó la auditoría.'}</p>}
-      {selected.events.map(e => <details key={e.id} className="tracking-event">
-        <summary>{labels[e.action] || e.action} · {e.actor} · {e.created_at} UTC</summary>
-        {e.before && <><strong>Antes</strong><pre>{JSON.stringify(e.before, null, 2)}</pre></>}
-        <strong>Después</strong><pre>{JSON.stringify(e.after, null, 2)}</pre>
-      </details>)}</section>}
+      <AuditEventList key={key} events={selected.events} labels={labels} /></section>}
   </main></>
 }
