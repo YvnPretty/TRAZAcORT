@@ -17,6 +17,7 @@ use App\Http\Controllers\ProjectMovementController;
 use App\Http\Controllers\ProjectRepositoryController;
 use App\Http\Controllers\ProjectSourceController;
 use App\Http\Controllers\ProjectTeamController;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\RequireRole;
@@ -27,6 +28,7 @@ Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 
 Route::middleware('web')->group(function (): void {
     Route::get('/session', [SessionController::class, 'show']);
     Route::post('/session', [SessionController::class, 'store'])->middleware('throttle:8,1');
+    Route::post('/register', RegistrationController::class)->middleware('throttle:5,1');
     Route::delete('/session', [SessionController::class, 'destroy']);
     Route::get('/github/callback', [GitHubAccountController::class, 'callback'])->middleware('throttle:15,1');
     Route::middleware(['auth', RequireRole::class.':administrador,gestor,colaborador'])->group(function (): void {
