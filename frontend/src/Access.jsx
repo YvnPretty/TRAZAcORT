@@ -38,7 +38,7 @@ export function Access({ authenticate, register, recover, notice }) {
         {creating && <label>Perfil<select name="role" required defaultValue="">
           <option value="" disabled>Selecciona tu perfil</option>
           <option value="colaborador">Programador</option>
-          <option value="cliente">Cliente</option>
+          <option value="usuario">Usuario</option>
         </select></label>}
         <label>Correo<input name="email" type="email" required autoComplete="email" /></label>
         <div className="password-field"><label>Contraseña<input name="password" type={visible ? 'text' : 'password'} required minLength={creating ? 8 : undefined} autoComplete={creating ? 'new-password' : 'current-password'} /></label><button className="reveal" type="button" aria-pressed={visible} onClick={() => setVisible((v) => !v)}>{visible ? 'Ocultar' : 'Ver'}</button></div>

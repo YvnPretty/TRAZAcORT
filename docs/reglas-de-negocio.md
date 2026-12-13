@@ -9,7 +9,7 @@ Este documento describe el comportamiento de la aplicación vigente. Los requisi
 | ID | Regla |
 | --- | --- |
 | RN-01 | El acceso requiere una cuenta activa. El administrador registra usuarios y asigna el perfil. Los permisos se comprueban en el servidor, no solo en la interfaz. |
-| RN-02 | Administrador y Gestor gestionan la cartera. El registro público permite elegir Programador o Cliente; solo Administrador da de alta cuentas de Usuario y asigna o retira Programadores y Usuarios. Programadores y Usuarios trabajan únicamente en los proyectos a los que están asignados y no acceden a finanzas. Las cuentas existentes de Colaborador conservan sus permisos y se muestran como Programador. |
+| RN-02 | Administrador y Gestor gestionan la cartera. El registro público permite elegir Programador o Usuario. El Administrador asigna o retira Programadores y Usuarios de los proyectos; ambos perfiles trabajan únicamente en los proyectos asignados y no acceden a finanzas. Las cuentas existentes de Colaborador conservan sus permisos y se muestran como Programador. |
 | RN-03 | Cada proyecto se vincula a un cliente. Para una asignación nueva o un cambio de cliente, el cliente de destino debe estar activo. Desactivar un cliente conserva sus proyectos, pero impide que el portal muestre los proyectos de ese cliente. |
 | RN-04 | El cliente solo puede consultar proyectos asociados a su cuenta. Puede consultar etapas, facturas, anticipos y pagos, pero no costos internos, horas internas, notas internas ni auditoría. |
 | RN-05 | Cuando hay fecha de inicio y fecha de entrega del proyecto, la segunda no puede ser anterior a la primera. Cada etapa puede registrar una fecha prevista y horas previstas y reales. Una etapa marcada como entregada requiere fecha real. |

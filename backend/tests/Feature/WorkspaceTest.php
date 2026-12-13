@@ -93,9 +93,9 @@ class WorkspaceTest extends TestCase
         $this->getJson('/api/users')->assertForbidden();
     }
 
-    public function test_public_registration_allows_only_programmer_or_client_roles(): void
+    public function test_public_registration_allows_only_programmer_or_usuario_roles(): void
     {
-        foreach (['colaborador', 'cliente'] as $role) {
+        foreach (['colaborador', 'usuario'] as $role) {
             $email = $role.'@example.test';
             $this->postJson('/api/register', [
                 'name' => 'Nuevo '.$role,
@@ -112,15 +112,18 @@ class WorkspaceTest extends TestCase
             ]);
         }
 
-        $this->postJson('/api/register', [
-            'name' => 'Cuenta elevada',
-            'email' => 'elevated@example.test',
-            'password' => 'strong-password',
-            'password_confirmation' => 'strong-password',
-            'role' => 'administrador',
-        ])->assertUnprocessable()->assertJsonValidationErrors('role');
+        foreach (['cliente', 'administrador'] as $role) {
+            $email = $role.'@example.test';
+            $this->postJson('/api/register', [
+                'name' => 'Cuenta no permitida',
+                'email' => $email,
+                'password' => 'strong-password',
+                'password_confirmation' => 'strong-password',
+                'role' => $role,
+            ])->assertUnprocessable()->assertJsonValidationErrors('role');
 
-        $this->assertDatabaseMissing('users', ['email' => 'elevated@example.test']);
+            $this->assertDatabaseMissing('users', ['email' => $email]);
+        }
     }
 
     public function test_public_registration_validates_password_and_unique_email(): void
