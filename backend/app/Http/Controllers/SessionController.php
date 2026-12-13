@@ -25,11 +25,14 @@ class SessionController extends Controller
             'password' => ['required', 'string', 'max:255'],
         ]);
 
-        if (!Auth::attempt($data + ['active' => true])) {
+        if (! Auth::attempt($data + ['active' => true])) {
             return response()->json(['message' => 'Correo o contraseña incorrectos.'], 422);
         }
 
         $request->session()->regenerate();
+        $login = bin2hex(random_bytes(32));
+        $request->user()->forceFill(['active_login_hash' => hash('sha256', $login)])->save();
+        $request->session()->put('active_login', $login);
 
         return $this->show($request);
     }
