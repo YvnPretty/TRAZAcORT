@@ -17,12 +17,15 @@ export async function api(path, { method = 'GET', data } = {}) {
     throw new Error('No hay conexión con TrazaCost.')
   }
   const body = await response.json().catch(() => ({}))
+  if (body.csrf) csrf = body.csrf
   if (!response.ok) {
+    if (response.status === 401 && body.code === 'SESSION_REPLACED') {
+      window.dispatchEvent(new CustomEvent('trazacost:session-replaced', { detail: body.message }))
+    }
     const message = Object.values(body.errors || {})[0]?.[0] || body.message
     throw Object.assign(new Error(response.status === 419
       ? 'La sesión venció. Vuelve a iniciar sesión.'
       : message || 'No fue posible completar la operación.'), { status: response.status })
   }
-  if (body.csrf) csrf = body.csrf
   return body
 }
