@@ -6,7 +6,7 @@ Cada caso describe qué hace el usuario, qué responde el sistema y cómo se com
 
 ## CU-01. Iniciar sesión
 
-**Actores:** Administrador, Gestor, Colaborador, Cliente y Auditor. **Regla:** [RN-01](reglas-de-negocio.md#acceso-y-proyectos).
+**Actores:** Administrador, Gestor, Programador, Usuario, Cliente y Auditor. **Regla:** [RN-01](reglas-de-negocio.md#acceso-y-proyectos).
 
 1. La persona ingresa su correo y contraseña.
 2. El sistema verifica las credenciales y el estado de la cuenta.
@@ -18,7 +18,7 @@ Cada caso describe qué hace el usuario, qué responde el sistema y cómo se com
 
 **Actor:** Administrador. **Reglas:** RN-01 y RN-02.
 
-1. Registra la cuenta en **Usuarios** con el perfil **Colaborador**.
+1. Registra la cuenta en **Usuarios** como **Programador** o **Usuario**; las cuentas públicas nuevas reciben el perfil **Usuario**.
 2. Abre un proyecto y agrega la cuenta en **Equipo**.
 3. La persona inicia sesión con su propia cuenta y encuentra el proyecto en **Mis proyectos**.
 
@@ -36,7 +36,7 @@ Cada caso describe qué hace el usuario, qué responde el sistema y cómo se com
 
 ## CU-04. Registrar el avance de una entrega
 
-**Actores:** Gestor, Administrador y Colaborador asignado. **Reglas:** RN-02, RN-05 y RN-06.
+**Actores:** Gestor, Administrador, Programador y Usuario asignados. **Reglas:** RN-02, RN-05 y RN-06.
 
 1. Abre **Seguimiento** y crea o actualiza una etapa.
 2. Indica fecha prevista, horas y estado; si marca **Entregado**, registra la fecha real.
@@ -76,10 +76,10 @@ Cada caso describe qué hace el usuario, qué responde el sistema y cómo se com
 
 ## CU-08. Proponer o vincular un repositorio
 
-**Actores:** Colaborador asignado, Gestor y Administrador. **Reglas:** RN-13 y RN-14.
+**Actores:** Programador o Usuario asignado, Gestor y Administrador. **Reglas:** RN-13 y RN-14.
 
 1. En **Código**, conecta tu cuenta de GitHub y selecciona un repositorio público disponible.
-2. Si eres Colaborador, envía la propuesta. El Gestor o Administrador revisa y decide si vincula ese repositorio.
+2. Si eres Programador o Usuario, envía la propuesta. El Gestor o Administrador revisa y decide si vincula ese repositorio.
 3. Abre un commit y navega sus archivos. La subida de código se sigue haciendo en GitHub.
 
 **Alternativa:** si no se aprueba la propuesta, el repositorio vigente no cambia. El cliente solo ve el código si se habilita para su proyecto. **Resultado:** se consulta una versión real sin modificar su autoría.

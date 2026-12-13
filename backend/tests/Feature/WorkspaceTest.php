@@ -82,11 +82,11 @@ class WorkspaceTest extends TestCase
             'role' => 'administrador',
         ]);
 
-        $response->assertCreated()->assertJsonPath('user.role', 'colaborador')
+        $response->assertCreated()->assertJsonPath('user.role', 'usuario')
             ->assertJsonMissingPath('user.password');
         $this->assertDatabaseHas('users', [
             'email' => 'nuevo@example.test',
-            'role' => 'colaborador',
+            'role' => 'usuario',
             'active' => true,
         ]);
         $this->assertAuthenticated();

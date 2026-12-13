@@ -14,7 +14,8 @@ const date = (value) => value ? new Intl.DateTimeFormat('es-MX', {
 }).format(new Date(value)) : 'Por definir'
 
 export function ClientPortal({ session, signOut, message, problem, returning }) {
-  const collaborator = session.role === 'colaborador'
+  const collaborator = ['colaborador', 'usuario'].includes(session.role)
+  const userSpace = session.role === 'usuario'
   const [projects, setProjects] = useState(null)
   const [selected, setSelected] = useState(collaborator ? returning?.id ?? null : null)
   const [error, setError] = useState(null)
@@ -43,9 +44,9 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
       <button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button>
     </header>
     <main className="content portal-content">
-      {selected ? <ProjectSheet key={selected} id={selected} client={!collaborator} collaborator={collaborator} returned={collaborator && selected === returning?.id ? returning.status : undefined} close={() => setSelected(null)} problem={problem} /> : <>
+      {selected ? <ProjectSheet key={selected} id={selected} client={!collaborator} collaborator={collaborator} memberRole={session.role} returned={collaborator && selected === returning?.id ? returning.status : undefined} close={() => setSelected(null)} problem={problem} /> : <>
       <section className="portal-intro card">
-        <p className="overline">{collaborator ? 'ESPACIO DEL EQUIPO' : 'PORTAL DEL CLIENTE'}</p>
+        <p className="overline">{userSpace ? 'ESPACIO DEL USUARIO' : collaborator ? 'ESPACIO DEL EQUIPO' : 'PORTAL DEL CLIENTE'}</p>
         <h1>Mis proyectos</h1>
         <p>Hola, {session.name}. {collaborator ? 'Aquí están los proyectos a los que te asignaron.' : 'Revisa avances, entregas, pagos y código compartido de tus proyectos.'}</p>
       </section>

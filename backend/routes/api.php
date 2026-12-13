@@ -31,22 +31,24 @@ Route::middleware('web')->group(function (): void {
     Route::post('/register', RegistrationController::class)->middleware('throttle:5,1');
     Route::delete('/session', [SessionController::class, 'destroy']);
     Route::get('/github/callback', [GitHubAccountController::class, 'callback'])->middleware('throttle:15,1');
-    Route::middleware(['auth', RequireRole::class.':administrador,gestor,colaborador'])->group(function (): void {
+    Route::middleware(['auth', RequireRole::class.':administrador,gestor,colaborador,usuario'])->group(function (): void {
         Route::post('/github/connect', [GitHubAccountController::class, 'start'])->middleware('throttle:8,1');
         Route::get('/github/repositories', [RepositoryPickerController::class, 'index'])->middleware('throttle:30,1');
         Route::delete('/github/connection', [GitHubAccountController::class, 'disconnect']);
     });
 
-    Route::middleware(['auth', RequireRole::class.':cliente,colaborador'])->group(function (): void {
+    Route::middleware(['auth', RequireRole::class.':cliente,colaborador,usuario'])->group(function (): void {
         Route::get('/portal/projects', ClientPortalController::class);
         Route::get('/portal/projects/{project}', [ProjectDetailsController::class, 'client'])->whereNumber('project');
-        Route::get('/portal/projects/{project}/messages', [ProjectMessageController::class, 'index'])->whereNumber('project');
-        Route::post('/portal/projects/{project}/messages', [ProjectMessageController::class, 'store'])->whereNumber('project')->middleware('throttle:30,1');
         Route::get('/portal/projects/{project}/repository', [ProjectRepositoryController::class, 'show']);
         Route::get('/portal/projects/{project}/repository/commits', [ProjectRepositoryController::class, 'commits'])->middleware('throttle:30,1');
         Route::get('/portal/projects/{project}/repository/source', ProjectSourceController::class)->middleware('throttle:60,1');
     });
-    Route::middleware(['auth', RequireRole::class.':colaborador'])->group(function (): void {
+    Route::middleware(['auth', RequireRole::class.':cliente,colaborador'])->group(function (): void {
+        Route::get('/portal/projects/{project}/messages', [ProjectMessageController::class, 'index'])->whereNumber('project');
+        Route::post('/portal/projects/{project}/messages', [ProjectMessageController::class, 'store'])->whereNumber('project')->middleware('throttle:30,1');
+    });
+    Route::middleware(['auth', RequireRole::class.':colaborador,usuario'])->group(function (): void {
         Route::post('/portal/projects/{project}/repository/pick', [RepositoryPickerController::class, 'select'])->middleware('throttle:10,1');
         Route::post('/portal/projects/{project}/milestones', [ProjectMilestoneController::class, 'save']);
         Route::patch('/portal/projects/{project}/milestones/{milestone}', [ProjectMilestoneController::class, 'save'])->whereNumber('milestone');

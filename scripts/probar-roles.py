@@ -1,4 +1,4 @@
-"""Prueba HTTP de los cinco roles; solo contra un Docker local y vacío."""
+"""Prueba HTTP de los seis roles; solo contra un Docker local y vacío."""
 import http.cookiejar
 import json
 import os
@@ -48,16 +48,17 @@ def run():
     assert admin.get('/projects') == [] and admin.get('/customers') == [], 'Usa una base QA vacía.'
     own, other = contacts(admin)
     sessions, users = {}, {}
-    roles = ('gestor', 'cliente', 'colaborador', 'auditor')
+    roles = ('gestor', 'cliente', 'colaborador', 'usuario', 'auditor')
     for role in roles:
         email = role + '@trazacost.qa'
         users[role] = admin.send('POST', '/users', {'name': role.title()+' QA', 'email': email,
             'password': ROLE_PASSWORD, 'role': role, 'customer_id': own}, 201)['id']
         sessions[role] = Session(email, ROLE_PASSWORD, role)
-    gestor, client, member, audit = (sessions[role] for role in roles)
+    gestor, client, member, user, audit = (sessions[role] for role in roles)
     first, second = project(gestor, 'Portal de Pedidos QA', own), project(gestor, 'Proyecto ajeno QA', other)
     staff, portal = f'/projects/{first}', f'/portal/projects/{first}'
     admin.send('POST', staff+'/team', {'user_id': users['colaborador']})
+    admin.send('POST', staff+'/team', {'user_id': users['usuario']})
     gestor.get('/users', 403)
     movement(gestor, staff, 'cost', '500.00', 'MXN')
     movement(gestor, staff, 'invoice', '3500.00', 'MXN')
@@ -68,6 +69,11 @@ def run():
     member.send('POST', staff+'/movements', {}, 403)
     member.get(staff+'/details', 403)
     assert [p["id"] for p in member.get("/portal/projects")["projects"]] == [first]
+    user.send('POST', portal+'/milestones', milestone, 201)
+    user.send('POST', f'/portal/projects/{second}/milestones', milestone, 404)
+    user.send('POST', staff+'/movements', {}, 403)
+    user.get(staff+'/details', 403)
+    assert [p["id"] for p in user.get("/portal/projects")["projects"]] == [first]
     assert 'totals' not in member.get(portal)
     assert [p['id'] for p in client.get('/portal/projects')['projects']] == [first]
     data = client.get(portal)
@@ -85,6 +91,6 @@ def run():
     audit.get('/customers', 403)
     assert client.send('DELETE', '/session')['user'] is None
     client.get('/portal/projects', 401)
-    print(f'5 perfiles verificados. Proyecto {first}. Pago 100 USD = 1,800 MXN; saldo 1,700 MXN.')
+    print(f'6 perfiles verificados. Proyecto {first}. Pago 100 USD = 1,800 MXN; saldo 1,700 MXN.')
 if __name__ == '__main__':
     run()

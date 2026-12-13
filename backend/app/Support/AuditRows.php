@@ -12,7 +12,7 @@ final class AuditRows
         'milestone.created' => 'Etapa creada', 'milestone.updated' => 'Etapa editada',
         'movement.created' => 'Movimiento registrado', 'movement.voided' => 'Movimiento anulado',
         'message.created' => 'Mensaje publicado', 'repository.linked' => 'Acceso a código actualizado',
-        'team.assigned' => 'Colaborador asignado', 'team.removed' => 'Acceso de colaborador retirado',
+        'team.assigned' => 'Integrante asignado', 'team.removed' => 'Acceso al proyecto retirado',
         'repository.proposed' => 'Repositorio propuesto', 'budget.version_saved' => 'Versión de presupuesto guardada',
     ];
     private const KINDS = ['cost' => 'Costo interno', 'invoice' => 'Factura', 'advance' => 'Anticipo',

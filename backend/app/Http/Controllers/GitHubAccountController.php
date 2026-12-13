@@ -36,7 +36,7 @@ class GitHubAccountController extends Controller
 
     public function callback(Request $request): RedirectResponse
     {
-        if (!$request->user()?->active || !in_array($request->user()->role, ['administrador', 'gestor', 'colaborador'], true)) {
+        if (!$request->user()?->active || !in_array($request->user()->role, ['administrador', 'gestor', 'colaborador', 'usuario'], true)) {
             return redirect('/?github=expired');
         }
         $flow = $request->session()->pull('github.connect');

@@ -15,7 +15,7 @@ final class ProjectAccess
             'administrador', 'gestor' => $projects,
             'cliente' => $projects->whereNotNull('customer_id')->where('customer_id', $user->customer_id)
                 ->whereHas('customer', fn ($q) => $q->where('active', true)),
-            'colaborador' => $projects->whereIn('projects.id', fn ($q) =>
+            'colaborador', 'usuario' => $projects->whereIn('projects.id', fn ($q) =>
                 $q->select('project_id')->from('project_members')->where('user_id', $user->id)),
             default => $projects->whereRaw('1 = 0'),
         };

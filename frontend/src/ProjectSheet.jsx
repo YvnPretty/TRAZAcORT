@@ -10,7 +10,7 @@ import { ProjectTeam } from './ProjectTeam'
 import { BudgetVersions } from './BudgetVersions'
 import { day } from './tracking'
 
-export function ProjectSheet({ id, close, problem, client = false, collaborator = false, audit, openUsers, returned }) {
+export function ProjectSheet({ id, close, problem, client = false, collaborator = false, memberRole, audit, openUsers, returned }) {
   const portal = client || collaborator
   const root = (portal ? '/portal/projects/' : '/projects/') + id
   const details = portal ? root : root + '/details'
@@ -53,7 +53,7 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
     {error && <p className="alert" role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {record ? <>
-      <header className="card tracking-card"><p className="overline">{client ? 'PORTAL DEL CLIENTE' : collaborator ? 'ESPACIO DEL EQUIPO' : 'FICHA DEL PROYECTO'}</p>
+      <header className="card tracking-card"><p className="overline">{client ? 'PORTAL DEL CLIENTE' : memberRole === 'usuario' ? 'ESPACIO DEL USUARIO' : collaborator ? 'ESPACIO DEL EQUIPO' : 'FICHA DEL PROYECTO'}</p>
         <h1>{record.project.name}</h1>
         <p>{statuses[record.project.status]} · Inicio: {day(record.project.start_date)} · Entrega: {day(record.project.delivery_date)}</p>
         {record.project.technologies && <p>Tecnologías: {record.project.technologies}</p>}

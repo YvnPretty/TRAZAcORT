@@ -55,7 +55,7 @@ class RepositoryPickerController extends Controller
             'Elige un repositorio público propio o al que tengas permiso de escritura en GitHub.');
         $repo = ['repository' => $result->json('full_name'), 'branch' => $result->json('default_branch')];
         abort_unless(is_string($repo['repository']) && is_string($repo['branch']), 502, 'No se pudo leer la rama.');
-        if ($request->user()->role !== 'colaborador') {
+        if (!in_array($request->user()->role, ['colaborador', 'usuario'], true)) {
             $request->merge($repo + ['client_visible' => false]);
 
             return app(ProjectRepositoryController::class)->update($request, $project);

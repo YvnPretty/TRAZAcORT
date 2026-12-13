@@ -4,7 +4,7 @@ TrazaCost centraliza la gestión de proyectos de software, su avance, los costos
 
 ## Implementado
 
-- Acceso por perfil, alta de clientes y proyectos, asignación de colaboradores y portal del cliente.
+- Acceso por perfil, alta de clientes y proyectos, asignación de Programadores y Usuarios y portal del cliente.
 - Seguimiento de etapas con fechas, horas previstas y reales, y consulta de próxima entrega.
 - Costos, recargos, facturas, anticipos, pagos, anulación y conversión de divisas con tipo de cambio manual.
 - Mensajes internos y compartidos, repositorio público con commits y vista de código, y auditoría por proyecto con exportación PDF, CSV y JSON.

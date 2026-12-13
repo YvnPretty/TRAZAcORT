@@ -4,9 +4,10 @@ La prueba se ejecuta en un Docker Compose separado, con cuentas desechables y un
 
 | Perfil | Comprobación |
 | --- | --- |
-| Administrador | Crea clientes y cuentas; asigna un colaborador al proyecto. |
+| Administrador | Crea clientes y cuentas; asigna programadores y usuarios al proyecto. |
 | Gestor | Crea dos proyectos para clientes distintos y registra costo, factura y pago. No puede administrar cuentas. |
-| Colaborador | Solo ve su proyecto asignado; registra una etapa sin acceso a costos. |
+| Programador | Solo ve su proyecto asignado; registra una etapa sin acceso a costos. |
+| Usuario | Solo ve los proyectos asignados; registra una etapa sin acceso a costos. |
 | Cliente | Solo ve su proyecto y sus cobros; no ve el costo ni las horas internas y no puede editar etapas. |
 | Auditor | Consulta quién registró el pago, el importe y la moneda. No registra movimientos. |
 

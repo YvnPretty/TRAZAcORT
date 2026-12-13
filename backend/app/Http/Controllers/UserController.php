@@ -21,7 +21,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
-            'role' => ['required', 'in:administrador,gestor,colaborador,cliente,auditor'],
+            'role' => ['required', 'in:administrador,gestor,colaborador,cliente,auditor,usuario'],
             'customer_id' => [
                 Rule::excludeIf($request->input('role') !== 'cliente'),
                 'nullable', 'integer', Rule::exists('customers', 'id')->where('active', true),
