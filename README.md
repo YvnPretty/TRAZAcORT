@@ -32,8 +32,8 @@ Sistema de gestión de proyectos de software. Reúne el avance de las entregas, 
 | --- | --- |
 | Administrador | Crear cuentas, asignar programadores y usuarios a proyectos y usar las funciones de gestión. |
 | Gestor | Gestionar clientes, proyectos, entregas y movimientos financieros; aprobar repositorios propuestos. |
-| Programador | Las cuentas existentes con perfil Colaborador conservan sus permisos y se muestran como Programador. Puede actualizar etapas, enviar mensajes y consultar o proponer repositorios en sus proyectos asignados; no accede a finanzas. |
-| Usuario | Las cuentas públicas nuevas usan este perfil. Un administrador puede asignarlas a proyectos; tienen la vista del equipo y solo acceden a los proyectos asignados, sin acceso a finanzas. |
+| Programador | Las cuentas existentes con perfil Colaborador conservan sus permisos y se muestran como Programador. Puede actualizar etapas, participar en el chat grupal y consultar o proponer repositorios en sus proyectos asignados; no accede a finanzas. |
+| Usuario | Las cuentas públicas nuevas usan este perfil. Un administrador puede asignarlas a proyectos; tienen la vista del equipo, el chat grupal y acceso solo a sus proyectos asignados, sin acceso a finanzas. |
 | Cliente | Consultar sus entregas, facturas y cobros, y responder mensajes compartidos. Ve el código solo cuando se habilita para su proyecto. |
 | Auditor | Consultar y exportar el historial de proyectos sin modificar registros. |
 

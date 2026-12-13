@@ -66,13 +66,13 @@ Cada caso describe qué hace el usuario, qué responde el sistema y cómo se com
 
 ## CU-07. Consultar un proyecto y responder al equipo
 
-**Actor:** Cliente. **Reglas:** RN-04 y RN-12.
+**Actores:** Cliente, Programador o Usuario asignado. **Reglas:** RN-02, RN-04 y RN-12.
 
-1. Abre un proyecto de **Mis proyectos** y consulta sus etapas, fechas y movimientos de cobro.
-2. En **Mensajes**, lee las actualizaciones compartidas y, si corresponde, responde dentro de la ficha.
-3. El equipo puede ver la respuesta.
+1. Abre un proyecto de **Mis proyectos** y entra a su chat grupal desde la ficha.
+2. Programadores y Usuarios asignados pueden leer y publicar mensajes internos o compartidos.
+3. El Cliente solo lee mensajes compartidos y sus respuestas quedan visibles para el equipo.
 
-**Alternativa:** un proyecto ajeno, una nota interna o el costo del equipo no se muestran. **Resultado:** la comunicación queda en el proyecto correcto.
+**Alternativa:** un proyecto ajeno y sus mensajes no se muestran; el Usuario y el Programador no acceden a finanzas. **Resultado:** la comunicación queda limitada al grupo del proyecto asignado.
 
 ## CU-08. Proponer o vincular un repositorio
 
