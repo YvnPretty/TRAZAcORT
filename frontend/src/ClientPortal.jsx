@@ -6,6 +6,7 @@ import { ProjectSheet } from './ProjectSheet'
 import { DeliveryHint } from './DeliveryHint'
 import { PortalFilters } from './PortalFilters'
 import { filterPortalProjects } from './portalFilters'
+import { readPortalPreference, writePortalPreferences } from './portalPreferences'
 import './ClientPortal.css'
 
 const date = (value) => value ? new Intl.DateTimeFormat('es-MX', {
@@ -18,11 +19,13 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
   const [selected, setSelected] = useState(collaborator ? returning?.id ?? null : null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
-  const [status, setStatus] = useState('all')
-  const [due, setDue] = useState('all')
+  const [status, setStatus] = useState(() => readPortalPreference(session.id, 'status'))
+  const [due, setDue] = useState(() => readPortalPreference(session.id, 'due'))
   const [search, setSearch] = useState('')
-  const [order, setOrder] = useState('default')
+  const [order, setOrder] = useState(() => readPortalPreference(session.id, 'order'))
   const visible = projects ? filterPortalProjects(projects, status, due, undefined, search, order) : []
+
+  useEffect(() => { writePortalPreferences(session.id, { status, due, order }) }, [session.id, status, due, order])
 
   useEffect(() => {
     let current = true
