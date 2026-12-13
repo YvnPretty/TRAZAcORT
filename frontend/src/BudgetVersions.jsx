@@ -94,6 +94,8 @@ export function BudgetVersions({ id, totals, problem }) {
         }}>Intercambiar las versiones</button>}
       </div>
       <p className="tracking-muted">Versión {baseline.number} guardada por {baseline.actor} · {dateTime(baseline.created_at)}</p>
+      {other && <p className="tracking-muted">Comparada con V{other.number} · {other.label} · por {other.actor}
+        {' · '}{dateTime(other.created_at)}</p>}
       {shown?.note && <p>{shown.note}</p>}
       {target && <div className="table-wrap"><table><caption>Comparación de totales en pesos mexicanos</caption>
         <thead><tr><th>Concepto</th><th>Versión base</th><th>Comparación</th><th>Variación</th></tr></thead>
