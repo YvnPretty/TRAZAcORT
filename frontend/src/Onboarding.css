@@ -1,0 +1,85 @@
+.onboarding-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(8, 6, 13, .78);
+  backdrop-filter: blur(10px);
+}
+.onboarding {
+  width: min(720px, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  border: 1px solid #5b4075;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #241936, #171323);
+  box-shadow: 0 24px 80px rgba(5, 3, 10, .58);
+}
+.onboarding-head,
+.onboarding-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--border);
+}
+.onboarding-head h2 { font-size: 1.35rem; margin-top: .2rem; }
+.onboarding-close {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: #d8c5e8;
+  background: #1b1527;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.onboarding-progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .55rem;
+  list-style: none;
+  margin: 0;
+  padding: 1rem 1.15rem 0;
+}
+.onboarding-progress li {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--muted);
+  font-size: .74rem;
+}
+.onboarding-progress li span {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid #514160;
+  border-radius: 50%;
+  background: #171323;
+}
+.onboarding-progress li.current { color: #f1e7fb; }
+.onboarding-progress li.current span { border-color: #c7a4ff; background: #3e2958; color: #ead8ff; }
+.onboarding-progress li.done span { border-color: #85bea9; background: #1c3d35; color: #bfe8d7; }
+.onboarding-body {
+  display: grid;
+  grid-template-columns: minmax(150px, .7fr) minmax(280px, 1.3fr);
+  gap: 1.25rem;
+  padding: 1.15rem;
+}
+.onboarding-copy { align-self: start; padding: .75rem; }
+.onboarding-copy h3 { margin: .75rem 0 .35rem; font-size: 1.2rem; }
+.onboarding-copy p { color: var(--muted); line-height: 1.5; font-size: .86rem; }
+.onboarding-body .form-grid { margin-top: 0; }
+.onboarding-footer { border-top: 1px solid var(--border); border-bottom: 0; }
+.onboarding-footer span { color: var(--muted); font-size: .72rem; }
+@media (max-width: 620px) {
+  .onboarding-progress li b { display: none; }
+  .onboarding-progress li { justify-content: center; }
+  .onboarding-body { grid-template-columns: 1fr; }
+  .onboarding-copy { display: none; }
+}

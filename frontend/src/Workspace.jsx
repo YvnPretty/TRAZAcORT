@@ -3,9 +3,10 @@ import { modules } from './modules'
 import { Field } from './Field'
 import { Brand, Icon } from './Brand'
 import { Dashboard } from './Dashboard'
+import { Onboarding } from './Onboarding'
 
 
-export function Workspace({ section, setSection, records, message, ready, signOut, session, openProject, children }) {
+export function Workspace({ section, setSection, records, message, ready, signOut, session, openProject, refresh, children }) {
   const menu = Object.values(modules).filter((m) => m.key !== 'users' || session.role === 'administrador')
   return <div className="app-shell">
     <aside className="rail">
@@ -22,6 +23,8 @@ export function Workspace({ section, setSection, records, message, ready, signOu
       </header>
       <div className="content">
         {message && <div className="alert" role="alert">{message}</div>}
+        {section === 'panel' && ready && records.projects.length === 0 &&
+          <Onboarding userId={session.id} customers={records.customers} refresh={refresh} openProject={openProject} />}
         {!ready ? <p role="status">Registros aún no disponibles.</p> : section === 'panel' ? <Dashboard records={records} setSection={setSection} openProject={openProject}>
           <Records config={modules.projects} records={records.projects.slice(0, 5)} />
         </Dashboard> : children}
