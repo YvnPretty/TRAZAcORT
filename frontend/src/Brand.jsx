@@ -3,6 +3,7 @@ const paths = {
   customers: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M16 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-4 M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
   projects: 'M3 7V5h6l2 2h10v12H3z M3 10h18',
   users: 'M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10z M9 12l2 2 4-4',
+  calendar: 'M3 5h18v16H3z M7 3v4 M17 3v4 M3 9h18 M7 13h2 M12 13h2 M17 13h2 M7 17h2 M12 17h2',
   arrow: 'M5 19 19 5 M8 5h11v11',
   logout: 'M10 17l5-5-5-5 M15 12H3 M14 3h6v18h-6',
 }

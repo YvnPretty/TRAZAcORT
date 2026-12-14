@@ -25,6 +25,9 @@ export const modules = {
     ],
     initial: { status: 'planning' },
   },
+  calendar: {
+    title: 'Calendario', record: 'entrega', key: 'calendar', editable: false,
+  },
   users: {
     title: 'Usuarios', record: 'usuario', key: 'users',
     headers: ['Nombre', 'Correo', 'Perfil', 'Estado'],

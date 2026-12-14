@@ -38,6 +38,31 @@ class ProjectMessagesTest extends TestCase
             ->assertJsonPath('0.next_delivery.due_on', '2099-01-15');
     }
 
+    public function test_calendar_returns_project_and_milestone_dates_with_filters(): void
+    {
+        $customer = Customer::create(['name' => 'Calendario', 'phone' => '5550100200', 'active' => true]);
+        $project = Project::create([
+            'name' => 'Proyecto calendario',
+            'customer_id' => $customer->id,
+            'responsible' => 'Ana',
+            'status' => 'active',
+            'delivery_date' => '2026-12-20',
+        ]);
+        $gestor = User::factory()->create(['role' => 'gestor', 'active' => true]);
+        $this->actingAs($gestor);
+        $this->postJson("/api/projects/{$project->id}/milestones", [
+            'title' => 'Diseño mensual',
+            'status' => 'planning',
+            'due_on' => '2026-12-14',
+        ])->assertCreated();
+
+        $this->getJson('/api/calendar')
+            ->assertOk()
+            ->assertJsonPath('responsibles.0', 'Ana')
+            ->assertJsonFragment(['title' => 'Proyecto calendario', 'date' => '2026-12-20', 'responsible' => 'Ana'])
+            ->assertJsonFragment(['title' => 'Diseño mensual', 'date' => '2026-12-14', 'responsible' => 'Ana']);
+    }
+
     public function test_messages_are_scoped_to_project_and_visibility(): void
     {
         $one = Customer::create(['name' => 'Primero', 'phone' => '5550100200', 'active' => true]);
