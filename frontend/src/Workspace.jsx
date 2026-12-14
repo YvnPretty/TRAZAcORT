@@ -4,6 +4,7 @@ import { Field } from './Field'
 import { Brand, Icon } from './Brand'
 import { Dashboard } from './Dashboard'
 import { Onboarding } from './Onboarding'
+import { DeliveryCalendar } from './DeliveryCalendar'
 
 
 export function Workspace({ section, setSection, records, message, ready, signOut, session, openProject, refresh, children }) {
@@ -27,7 +28,7 @@ export function Workspace({ section, setSection, records, message, ready, signOu
           <Onboarding userId={session.id} customers={records.customers} refresh={refresh} openProject={openProject} />}
         {!ready ? <p role="status">Registros aún no disponibles.</p> : section === 'panel' ? <Dashboard records={records} setSection={setSection} openProject={openProject}>
           <Records config={modules.projects} records={records.projects.slice(0, 5)} />
-        </Dashboard> : children}
+        </Dashboard> : section === 'calendar' ? <DeliveryCalendar openProject={openProject} /> : children}
       </div>
     </main>
   </div>

@@ -68,4 +68,51 @@ class ProjectDashboardController extends Controller
             ];
         }))->header('Cache-Control', 'no-store');
     }
+
+    public function calendar(): JsonResponse
+    {
+        $projects = Project::query()->with('customer')->get([
+            'id', 'customer_id', 'name', 'responsible', 'delivery_date', 'status',
+        ]);
+        $milestones = DB::table('project_milestones')
+            ->whereIn('project_id', $projects->pluck('id'))
+            ->whereNotNull('due_on')
+            ->where('status', '<>', 'cancelled')
+            ->get(['id', 'project_id', 'title', 'status', 'due_on', 'completed_on']);
+
+        $entries = collect();
+        foreach ($projects as $project) {
+            if ($project->delivery_date) {
+                $entries->push([
+                    'id' => 'project-'.$project->id,
+                    'type' => 'project',
+                    'title' => $project->name,
+                    'date' => $project->delivery_date->toDateString(),
+                    'project_id' => $project->id,
+                    'project_name' => $project->name,
+                    'customer_name' => $project->customer?->name,
+                    'responsible' => $project->responsible ?: 'Sin asignar',
+                    'status' => $project->status,
+                ]);
+            }
+            foreach ($milestones->where('project_id', $project->id) as $milestone) {
+                $entries->push([
+                    'id' => 'milestone-'.$milestone->id,
+                    'type' => 'milestone',
+                    'title' => $milestone->title,
+                    'date' => $milestone->due_on,
+                    'project_id' => $project->id,
+                    'project_name' => $project->name,
+                    'customer_name' => $project->customer?->name,
+                    'responsible' => $project->responsible ?: 'Sin asignar',
+                    'status' => $milestone->status,
+                ]);
+            }
+        }
+
+        return response()->json([
+            'entries' => $entries->sortBy('date')->values(),
+            'responsibles' => $entries->pluck('responsible')->filter()->unique()->sort()->values(),
+        ])->header('Cache-Control', 'no-store');
+    }
 }
