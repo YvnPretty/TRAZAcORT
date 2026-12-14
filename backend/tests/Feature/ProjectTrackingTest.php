@@ -16,6 +16,7 @@ class ProjectTrackingTest extends TestCase
     {
         [$project] = $this->project('Own');
         $manager = $this->account('gestor');
+        $project->forceFill(['manager_id' => $manager->id])->save();
         $this->actingAs($manager);
         $root = "/api/projects/{$project->id}";
         $payload = ['concept' => 'Referencia', 'occurred_on' => '2025-01-01'];
@@ -47,7 +48,9 @@ class ProjectTrackingTest extends TestCase
         [$own, $customer] = $this->project('Own');
         [$other] = $this->project('Other');
         $root = "/api/projects/{$own->id}";
-        $this->actingAs($this->account('gestor'));
+        $manager = $this->account('gestor');
+        $own->forceFill(['manager_id' => $manager->id])->save();
+        $this->actingAs($manager);
         $stage = ['title' => 'Entrega del diseño', 'status' => 'active', 'planned_hours' => 15];
         $id = $this->postJson("$root/milestones", $stage)->assertCreated()->json('id');
         $this->patchJson("/api/projects/{$other->id}/milestones/$id", $stage)->assertNotFound();

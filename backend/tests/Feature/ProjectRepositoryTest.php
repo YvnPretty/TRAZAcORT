@@ -35,7 +35,9 @@ class ProjectRepositoryTest extends TestCase
         $project = Project::create(['name' => 'Proyecto', 'customer_id' => $owner->id, 'status' => 'active']);
         $path = "/api/projects/{$project->id}/repository";
         $this->getJson($path)->assertUnauthorized();
-        $this->actingAs(User::factory()->create(['role' => 'gestor', 'active' => true]));
+        $manager = User::factory()->create(['role' => 'gestor', 'active' => true]);
+        $project->forceFill(['manager_id' => $manager->id])->save();
+        $this->actingAs($manager);
         $this->putJson($path, ['repository' => 'https://example.test/Equipo/Proyecto', 'branch' => 'main'])->assertUnprocessable();
         $this->putJson($path, ['repository' => 'https://github.com/Equipo/Proyecto.git', 'branch' => 'feature/login'])
             ->assertOk()->assertJsonPath('link.repository', 'Equipo/Proyecto')->assertJsonPath('link.branch', 'feature/login');

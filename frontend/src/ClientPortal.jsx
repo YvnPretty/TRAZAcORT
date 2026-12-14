@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api'
 import { Brand, Icon } from './Brand'
 import { statuses } from './modules'
+import { ProjectIntake } from './ProjectIntake'
 import { ProjectSheet } from './ProjectSheet'
 import { DeliveryHint } from './DeliveryHint'
 import { PortalFilters } from './PortalFilters'
@@ -16,6 +17,7 @@ const date = (value) => value ? new Intl.DateTimeFormat('es-MX', {
 export function ClientPortal({ session, signOut, message, problem, returning }) {
   const collaborator = ['colaborador', 'usuario'].includes(session.role)
   const userSpace = session.role === 'usuario'
+  const [showRequests, setShowRequests] = useState(false)
   const [projects, setProjects] = useState(null)
   const [selected, setSelected] = useState(collaborator ? returning?.id ?? null : null)
   const [error, setError] = useState(null)
@@ -44,7 +46,11 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
       <button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button>
     </header>
     <main className="content portal-content">
-      {selected ? <ProjectSheet key={selected} id={selected} client={!collaborator} collaborator={collaborator} memberRole={session.role} returned={collaborator && selected === returning?.id ? returning.status : undefined} close={() => setSelected(null)} problem={problem} /> : <>
+      {!collaborator && !selected && <nav className="tracking-actions" aria-label="Portal del cliente">
+        <button className={'button ' + (!showRequests ? 'primary' : '')} aria-pressed={!showRequests} onClick={() => setShowRequests(false)}>Mis proyectos</button>
+        <button className={'button ' + (showRequests ? 'primary' : '')} aria-pressed={showRequests} onClick={() => setShowRequests(true)}>Solicitudes y cotizaciones</button>
+      </nav>}
+      {showRequests && !collaborator ? <ProjectIntake onChange={() => setAttempt(n => n + 1)} /> : selected ? <ProjectSheet key={selected} id={selected} client={!collaborator} collaborator={collaborator} memberRole={session.role} returned={collaborator && selected === returning?.id ? returning.status : undefined} close={() => setSelected(null)} problem={problem} /> : <>
       <section className="portal-intro card">
         <p className="overline">{userSpace ? 'ESPACIO DEL USUARIO' : collaborator ? 'ESPACIO DEL EQUIPO' : 'PORTAL DEL CLIENTE'}</p>
         <h1>Mis proyectos</h1>

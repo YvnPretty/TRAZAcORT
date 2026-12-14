@@ -19,12 +19,14 @@ final class AuditExportTest extends TestCase
         $project = Project::create(['customer_id' => $customer->id, 'name' => '=Café Ñube', 'status' => 'active']);
         $other = Project::create(['customer_id' => $customer->id, 'name' => 'Otro', 'status' => 'active']);
         $manager = User::factory()->create(['role' => 'gestor', 'active' => true, 'name' => '@César López']);
+        $project->forceFill(['manager_id' => $manager->id])->save();
         $this->actingAs($manager);
         $date = '2025-01-01';
         $this->postJson("/api/projects/{$project->id}/movements", [
             'kind' => 'invoice', 'concept' => "Facturación (diseño) \\ final",
             'currency' => 'USD', 'amount' => '100.25', 'exchange_rate' => '19.125000', 'occurred_on' => $date,
         ])->assertCreated();
+        $this->actingAs(User::factory()->create(['role' => 'administrador', 'active' => true]));
         $this->postJson("/api/projects/{$other->id}/movements", [
             'kind' => 'invoice', 'concept' => 'NO_REVELAR_OTRO_PROYECTO',
             'currency' => 'MXN', 'amount' => '20', 'occurred_on' => $date,

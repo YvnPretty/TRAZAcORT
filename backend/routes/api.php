@@ -20,7 +20,10 @@ use App\Http\Controllers\ProjectTeamController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ProjectIntakeController;
+use App\Http\Controllers\ProjectManagerController;
 use App\Http\Middleware\RequireRole;
+use App\Http\Middleware\ScopeManagedProject;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'TrazaCost API']));
@@ -54,16 +57,18 @@ Route::middleware('web')->group(function (): void {
         Route::patch('/portal/projects/{project}/milestones/{milestone}', [ProjectMilestoneController::class, 'save'])->whereNumber('milestone');
     });
 
-    Route::middleware(['auth', RequireRole::class.':administrador,gestor,auditor'])->group(function (): void {
+    Route::middleware(['auth', RequireRole::class.':administrador,gestor,auditor', ScopeManagedProject::class])->group(function (): void {
         Route::get('/audit/projects', [ProjectDetailsController::class, 'projects']);
         Route::get('/audit/projects/{project}', [ProjectDetailsController::class, 'audit'])->whereNumber('project');
         Route::get('/audit/projects/{project}/export/{format}', AuditExportController::class)
             ->whereNumber('project')->whereIn('format', ['csv', 'pdf'])->middleware('throttle:15,1');
     });
 
-    Route::middleware(['auth', RequireRole::class.':administrador,gestor'])->group(function (): void {
-        Route::apiResource('customers', CustomerController::class)->except(['destroy']);
-        Route::apiResource('projects', ProjectController::class)->except(['destroy']);
+    Route::middleware(['auth', RequireRole::class.':administrador,gestor', ScopeManagedProject::class])->group(function (): void {
+        Route::apiResource('projects', ProjectController::class)->only(['index', 'show']);
+        Route::get('/projects/{project}/team', [ProjectTeamController::class, 'index']);
+        Route::post('/projects/{project}/team', [ProjectTeamController::class, 'store']);
+        Route::delete('/projects/{project}/team/{member}', [ProjectTeamController::class, 'destroy'])->whereNumber('member');
         Route::get('/project-overview', ProjectDashboardController::class);
         Route::get('/projects/{project}/details', [ProjectDetailsController::class, 'show']);
         Route::get('/projects/{project}/budget-versions', [ProjectBudgetVersionController::class, 'index']);
@@ -88,10 +93,19 @@ Route::middleware('web')->group(function (): void {
         Route::patch('/projects/{project}/milestones/{milestone}', [ProjectMilestoneController::class, 'save'])->whereNumber('milestone');
     });
 
+    Route::middleware(['auth', RequireRole::class.':cliente'])->group(function (): void {
+        Route::get('/project-requests', [ProjectIntakeController::class, 'index']);
+        Route::post('/project-requests', [ProjectIntakeController::class, 'store'])->middleware('throttle:15,1');
+        Route::post('/project-requests/{intake}/decision', [ProjectIntakeController::class, 'decide'])
+            ->whereNumber('intake')->middleware('throttle:20,1');
+    });
     Route::middleware(['auth', RequireRole::class.':administrador'])->group(function (): void {
+        Route::apiResource('customers', CustomerController::class)->except(['destroy']);
+        Route::apiResource('projects', ProjectController::class)->only(['store', 'update']);
+        Route::get('/admin/project-requests', [ProjectIntakeController::class, 'index']);
+        Route::post('/admin/project-requests/{intake}/quote', [ProjectIntakeController::class, 'quote'])
+            ->whereNumber('intake')->middleware('throttle:20,1');
+        Route::put('/projects/{project}/manager', ProjectManagerController::class);
         Route::apiResource('users', UserController::class)->only(['index', 'store']);
-        Route::get('/projects/{project}/team', [ProjectTeamController::class, 'index']);
-        Route::post('/projects/{project}/team', [ProjectTeamController::class, 'store']);
-        Route::delete('/projects/{project}/team/{member}', [ProjectTeamController::class, 'destroy'])->whereNumber('member');
     });
 });

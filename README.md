@@ -85,3 +85,5 @@ El entorno local guarda los registros en el volumen `mariadb_data`. No uses `doc
 - [Integrantes y responsabilidades](docs/integrantes.md)
 
 El código en `index.html`, `vistas/` y `servidor/` corresponde a una edición anterior. Su [estimador de presupuesto](docs/pruebas-presupuesto.md) no alimenta el sistema actual de Laravel.
+
+- [Flujo de solicitudes, cotización y gestores por proyecto](docs/solicitudes-y-gestores.md)

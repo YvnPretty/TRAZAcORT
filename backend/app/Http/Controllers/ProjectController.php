@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Support\ProjectAccess;
 use App\Support\ProjectTracking as Tracking;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\JsonResponse;
@@ -12,9 +13,9 @@ use Illuminate\Validation\ValidationException;
 
 class ProjectController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(Project::with('customer')->latest()->get());
+        return response()->json(ProjectAccess::allowed($request->user())->with('customer')->latest()->get());
     }
 
     public function store(Request $request): JsonResponse

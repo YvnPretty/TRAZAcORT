@@ -19,6 +19,7 @@ final class AuditFiltersTest extends TestCase
         $project = Project::create(['customer_id' => $customer->id, 'name' => 'Nube', 'status' => 'active']);
         $other = Project::create(['customer_id' => $customer->id, 'name' => 'Otro', 'status' => 'active']);
         $manager = User::factory()->create(['role' => 'gestor', 'active' => true]);
+        $project->forceFill(['manager_id' => $manager->id])->save();
         $this->actingAs($manager);
         $this->postJson("/api/projects/{$project->id}/movements", [
             'kind' => 'invoice', 'concept' => 'Saldo del proyecto', 'currency' => 'MXN',

@@ -6,11 +6,13 @@ import { MilestoneForm, MovementForm, VoidForm } from './TrackingForms'
 import { CurrencyCalculator } from './CurrencyCalculator'
 import { ProjectMessages } from './ProjectMessages'
 import { ProjectCode } from './ProjectCode'
+import { Agreement } from './IntakeForms'
+import { ManagerAssignment } from './ManagerAssignment'
 import { ProjectTeam } from './ProjectTeam'
 import { BudgetVersions } from './BudgetVersions'
 import { day } from './tracking'
 
-export function ProjectSheet({ id, close, problem, client = false, collaborator = false, memberRole, audit, openUsers, returned }) {
+export function ProjectSheet({ id, close, problem, client = false, collaborator = false, memberRole, audit, openUsers, canManageTeam, managers, returned }) {
   const portal = client || collaborator
   const root = (portal ? '/portal/projects/' : '/projects/') + id
   const details = portal ? root : root + '/details'
@@ -65,9 +67,12 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
           aria-pressed={section === 'presupuesto'} onClick={() => setSection('presupuesto')}>Presupuestos</button>}
         <button className={'button ' + (section === 'mensajes' ? 'primary' : '')} aria-pressed={section === 'mensajes'} onClick={() => setSection('mensajes')}>Mensajes</button>
         {(!client || record.code) && <button className={'button ' + (section === 'codigo' ? 'primary' : '')} aria-pressed={section === 'codigo'} onClick={() => setSection('codigo')}>Código</button>}
-        {openUsers && <button className={'button ' + (section === 'equipo' ? 'primary' : '')} aria-pressed={section === 'equipo'} onClick={() => setSection('equipo')}>Equipo</button>}
+        {canManageTeam && <button className={'button ' + (section === 'equipo' ? 'primary' : '')} aria-pressed={section === 'equipo'} onClick={() => setSection('equipo')}>Equipo</button>}
       </nav>
-      {section === 'equipo' && openUsers ? <ProjectTeam {...{ id, openUsers }} />
+      {section === 'equipo' && canManageTeam ? <>
+          {managers && <ManagerAssignment project={record.project} users={managers} {...{ save, busy }} />}
+          <ProjectTeam {...{ id, openUsers }} />
+        </>
         : section === 'codigo' && (!client || record.code) ? <ProjectCode {...{ id, portal, client, returned }} />
         : section === 'presupuesto' && !portal ? <BudgetVersions key={id} id={id} totals={record.totals} problem={problem} />
         : section === 'mensajes' ? <ProjectMessages {...{ id, portal, client }} /> : section === 'seguimiento' ? <div className={client ? '' : 'split'}>
@@ -75,6 +80,7 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
         {!client && <section className="card tracking-card"><h2>{selected ? 'Editar etapa' : 'Nueva etapa'}</h2>
           <MilestoneForm key={version} milestone={selected} {...{save, busy}} cancel={() => select(null)} /></section>}
       </div> : <>
+        {record.agreement && <Agreement value={record.agreement} />}
         <section className="card tracking-card"><h2>Resumen en pesos mexicanos</h2><Totals totals={record.totals} internal={!client} /></section>
         <div className={client ? '' : 'split'}>
           <section className="card tracking-card"><h2>Movimientos</h2><Movements rows={record.movements} internal={!client} selectVoid={setVoiding} /></section>

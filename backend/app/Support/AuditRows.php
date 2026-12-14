@@ -12,6 +12,7 @@ final class AuditRows
         'milestone.created' => 'Etapa creada', 'milestone.updated' => 'Etapa editada',
         'movement.created' => 'Movimiento registrado', 'movement.voided' => 'Movimiento anulado',
         'message.created' => 'Mensaje publicado', 'repository.linked' => 'Acceso a código actualizado',
+        'quote.accepted' => 'Cotización aceptada', 'manager.changed' => 'Gestor actualizado',
         'team.assigned' => 'Integrante asignado', 'team.removed' => 'Acceso al proyecto retirado',
         'repository.proposed' => 'Repositorio propuesto', 'budget.version_saved' => 'Versión de presupuesto guardada',
     ];
@@ -75,6 +76,13 @@ final class AuditRows
         if ($action === 'budget.version_saved') {
             return 'Versión '.($after['number'] ?? '—').' · '.($after['label'] ?? '')
                 .(isset($after['totals']['total_cost']) ? ' · Total MXN '.self::decimal((int) $after['totals']['total_cost']) : '');
+        }
+        if ($action === 'quote.accepted') {
+            return 'Versión '.($after['version'] ?? '—').' · Total MXN '.self::decimal((int) $after['total_cents'])
+                .' · Anticipo acordado MXN '.self::decimal((int) $after['advance_cents']).' · No es un cobro';
+        }
+        if ($action === 'manager.changed') {
+            return 'Gestor (ID): '.($before['manager_id'] ?? 'Sin asignar').' → '.($after['manager_id'] ?? 'Sin asignar');
         }
         if ($action === 'message.created') {
             return 'Visibilidad: '.(($after['visibility'] ?? '') === 'shared' ? 'Cliente y equipo' : 'Equipo');

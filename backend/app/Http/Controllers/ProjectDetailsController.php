@@ -19,6 +19,7 @@ class ProjectDetailsController extends Controller
         return response()->json([
             'project' => $project->load('customer'), 'milestones' => Tracking::milestones($project),
             'movements' => $rows, 'totals' => Tracking::totals($rows),
+            'agreement' => $this->agreement($project->id),
         ])->header('Cache-Control', 'no-store');
     }
 
@@ -36,13 +37,19 @@ class ProjectDetailsController extends Controller
         $rows = Tracking::movements($own)->whereIn('kind', ['invoice', 'advance', 'payment'])->whereNull('voided_at')->values();
 
         return response()->json([
-            'project' => $own, 'code' => $code,
+            'project' => $own, 'code' => $code, 'agreement' => $this->agreement($own->id),
             'milestones' => Tracking::milestones($own)->map(fn ($row) => Arr::only((array) $row,
                 ['id', 'title', 'status', 'due_on', 'completed_on'])),
             'totals' => Arr::only(Tracking::totals($rows), ['invoiced', 'advances', 'payments', 'collected', 'balance', 'credit']),
             'movements' => $rows->map(fn ($row) => Arr::only((array) $row,
                 ['id', 'kind', 'occurred_on', 'currency', 'original_cents', 'rate_units', 'mxn_cents'])),
         ])->header('Cache-Control', 'no-store');
+    }
+
+    private function agreement(int $id): ?object
+    {
+        return \Illuminate\Support\Facades\DB::table('project_requests')->where('project_id', $id)
+            ->first(['quote_version', 'quote_cents', 'advance_cents', 'scope', 'payment_terms']);
     }
 
     public function audit(Request $request, Project $project): JsonResponse
@@ -69,8 +76,8 @@ class ProjectDetailsController extends Controller
         return response()->json($report)->header('Cache-Control', 'no-store');
     }
 
-    public function projects(): JsonResponse
+    public function projects(Request $request): JsonResponse
     {
-        return response()->json(Project::orderBy('name')->get(['id', 'name']));
+        return response()->json(ProjectAccess::allowed($request->user())->orderBy('name')->get(['id', 'name']));
     }
 }

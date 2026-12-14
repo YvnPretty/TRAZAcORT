@@ -21,7 +21,8 @@ class WorkspaceTest extends TestCase
     public function test_staff_access_is_enforced_server_side(): void
     {
         $gestor = User::factory()->create(['role' => 'gestor', 'active' => true]);
-        $this->actingAs($gestor)->getJson('/api/customers')->assertOk();
+        $this->actingAs($gestor)->getJson('/api/customers')->assertForbidden();
+        $this->getJson('/api/projects')->assertOk()->assertJsonCount(0);
         $this->getJson('/api/users')->assertForbidden();
         $cliente = User::factory()->create(['role' => 'cliente', 'active' => true]);
         $this->actingAs($cliente)->getJson('/api/projects')->assertForbidden();
@@ -51,7 +52,7 @@ class WorkspaceTest extends TestCase
 
     public function test_phone_is_required_and_cannot_be_erased(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'gestor', 'active' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrador', 'active' => true]));
         foreach ([[], ['phone' => null], ['phone' => '  '], ['phone' => '123'], ['phone' => '123456789a'], ['phone' => '+1234567890123456']] as $input) {
             $this->postJson('/api/customers', ['name' => 'Demo'] + $input)
                 ->assertUnprocessable()->assertJsonValidationErrors('phone');

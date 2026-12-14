@@ -15,7 +15,9 @@ final class ProjectBudgetComparisonTest extends TestCase
     public function test_exports_selected_versions_and_current_budget_with_exact_deltas(): void
     {
         $project = $this->project();
-        $this->actingAs($this->user('gestor'));
+        $manager = $this->user('gestor');
+        $project->forceFill(['manager_id' => $manager->id])->save();
+        $this->actingAs($manager);
         $root = "/api/projects/{$project->id}";
         $base = $this->postJson("$root/budget-versions", [
             'label' => '=Presupuesto aprobado', 'note' => "＠Revisión, \"México\"\nsegunda línea",
@@ -54,9 +56,13 @@ final class ProjectBudgetComparisonTest extends TestCase
     {
         $project = $this->project();
         $other = $this->project();
-        $this->actingAs($this->user('gestor'));
+        $manager = $this->user('gestor');
+        $project->forceFill(['manager_id' => $manager->id])->save();
+        $this->actingAs($manager);
         $base = $this->postJson("/api/projects/$project->id/budget-versions", ['label' => 'Base'])->assertCreated()->json('id');
+        $this->actingAs($this->user('administrador'));
         $elsewhere = $this->postJson("/api/projects/$other->id/budget-versions", ['label' => 'Otra'])->assertCreated()->json('id');
+        $this->actingAs($manager);
         $export = "/api/projects/$project->id/budget-versions/$base/comparison.csv";
         $this->getJson("$export?against=$elsewhere")->assertNotFound();
         $this->getJson("/api/projects/$project->id/budget-versions/$elsewhere/comparison.csv?against=current")->assertNotFound();

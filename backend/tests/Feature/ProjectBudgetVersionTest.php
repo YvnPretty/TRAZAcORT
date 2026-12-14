@@ -17,6 +17,7 @@ class ProjectBudgetVersionTest extends TestCase
         $project = $this->project();
         $root = "/api/projects/{$project->id}";
         $gestor = $this->user('gestor');
+        $project->forceFill(['manager_id' => $gestor->id])->save();
         $this->actingAs($gestor);
         $cost = $this->move($root, 'cost', ['currency' => 'USD', 'amount' => '100.50', 'exchange_rate' => '18.200000'])
             ->assertJsonPath('mxn_cents', 182910)->json('id');
@@ -53,7 +54,9 @@ class ProjectBudgetVersionTest extends TestCase
         $other = $this->project();
         $root = "/api/projects/{$project->id}/budget-versions";
         $this->getJson($root)->assertUnauthorized();
-        $this->actingAs($this->user('gestor'));
+        $manager = $this->user('gestor');
+        $project->forceFill(['manager_id' => $manager->id])->save();
+        $this->actingAs($manager);
         $this->postJson($root, ['label' => ''])->assertUnprocessable()->assertJsonValidationErrors('label');
         $id = $this->postJson($root, ['label' => 'Inicial'])->assertCreated()->json('id');
         $this->getJson("/api/projects/{$other->id}/budget-versions/$id")->assertNotFound();
