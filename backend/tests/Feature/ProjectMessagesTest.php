@@ -12,6 +12,32 @@ class ProjectMessagesTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_project_overview_reports_overdue_and_next_delivery(): void
+    {
+        $customer = Customer::create(['name' => 'Operación', 'phone' => '5550100200', 'active' => true]);
+        $project = Project::create([
+            'name' => 'Proyecto vencido',
+            'customer_id' => $customer->id,
+            'status' => 'active',
+            'start_date' => '2026-01-01',
+            'delivery_date' => '2026-01-31',
+        ]);
+        $gestor = User::factory()->create(['role' => 'gestor', 'active' => true]);
+        $this->actingAs($gestor);
+
+        $this->postJson("/api/projects/{$project->id}/milestones", [
+            'title' => 'Entrega próxima',
+            'status' => 'planning',
+            'due_on' => '2099-01-15',
+        ])->assertCreated();
+
+        $this->getJson('/api/project-overview')
+            ->assertOk()
+            ->assertJsonPath('0.overdue', true)
+            ->assertJsonPath('0.next_delivery.title', 'Entrega próxima')
+            ->assertJsonPath('0.next_delivery.due_on', '2099-01-15');
+    }
+
     public function test_messages_are_scoped_to_project_and_visibility(): void
     {
         $one = Customer::create(['name' => 'Primero', 'phone' => '5550100200', 'active' => true]);

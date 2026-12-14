@@ -32,17 +32,12 @@ export function Access({ authenticate, register, recover, notice }) {
       <div className="mobile-brand"><Brand /></div>
       <p className="overline">ACCESO AL EQUIPO</p>
       <h2>{creating ? 'Crea tu cuenta' : 'Bienvenido a TrazaCost'}</h2>
-      <p>{creating ? 'Elige tu perfil para acceder a tus proyectos.' : 'Usa tu cuenta para abrir el panel.'}</p>
+      <p>{creating ? 'Regístrate como usuario para acceder a tus proyectos asignados.' : 'Usa tu cuenta para abrir el panel.'}</p>
       <form className="form-grid" onSubmit={enter}>
         {creating && <label>Nombre<input name="name" required autoComplete="name" /></label>}
         <label>Correo<input name="email" type="email" required autoComplete="email" /></label>
         <div className="password-field"><label>Contraseña<input name="password" type={visible ? 'text' : 'password'} required minLength={creating ? 8 : undefined} autoComplete={creating ? 'new-password' : 'current-password'} /></label><button className="reveal" type="button" aria-pressed={visible} onClick={() => setVisible((v) => !v)}>{visible ? 'Ocultar' : 'Ver'}</button></div>
         {creating && <label>Confirmar contraseña<input name="password_confirmation" type={visible ? 'text' : 'password'} required minLength={8} autoComplete="new-password" /></label>}
-        {creating && <label>Perfil<select name="role" required defaultValue="">
-          <option value="" disabled>Selecciona tu perfil</option>
-          <option value="colaborador">Programador</option>
-          <option value="usuario">Usuario</option>
-        </select></label>}
         <button className="button primary" disabled={busy}>{busy ? (creating ? 'Creando cuenta…' : 'Verificando…') : (creating ? 'Crear cuenta' : 'Iniciar sesión')}</button>
       </form>
       {(error || notice) && <p className="alert" role="alert">{error || notice}</p>}

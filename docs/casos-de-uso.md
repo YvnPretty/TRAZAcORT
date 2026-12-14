@@ -18,7 +18,7 @@ Cada caso describe qué hace el usuario, qué responde el sistema y cómo se com
 
 **Actor:** Administrador. **Reglas:** RN-01 y RN-02.
 
-1. La persona puede crear su cuenta y elegir el perfil **Programador** o **Usuario**.
+1. Registra la cuenta en **Usuarios** como **Programador** o **Usuario**; las cuentas públicas nuevas reciben el perfil **Usuario**.
 2. Abre un proyecto y agrega la cuenta en **Equipo**.
 3. La persona inicia sesión con su propia cuenta y encuentra el proyecto en **Mis proyectos**.
 

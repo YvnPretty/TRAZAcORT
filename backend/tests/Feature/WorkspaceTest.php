@@ -93,36 +93,23 @@ class WorkspaceTest extends TestCase
         $this->getJson('/api/users')->assertForbidden();
     }
 
-    public function test_public_registration_allows_only_programmer_or_usuario_roles(): void
+    public function test_public_registration_always_creates_usuario_role(): void
     {
-        foreach (['colaborador', 'usuario'] as $role) {
-            $email = $role.'@example.test';
+        foreach (['colaborador', 'usuario', 'cliente', 'administrador'] as $requestedRole) {
+            $email = $requestedRole.'@example.test';
             $this->postJson('/api/register', [
-                'name' => 'Nuevo '.$role,
+                'name' => 'Nuevo usuario',
                 'email' => $email,
                 'password' => 'strong-password',
                 'password_confirmation' => 'strong-password',
-                'role' => $role,
-            ])->assertCreated()->assertJsonPath('user.role', $role);
+                'role' => $requestedRole,
+            ])->assertCreated()->assertJsonPath('user.role', 'usuario');
 
             $this->assertDatabaseHas('users', [
                 'email' => $email,
-                'role' => $role,
+                'role' => 'usuario',
                 'active' => true,
             ]);
-        }
-
-        foreach (['cliente', 'administrador'] as $role) {
-            $email = $role.'@example.test';
-            $this->postJson('/api/register', [
-                'name' => 'Cuenta no permitida',
-                'email' => $email,
-                'password' => 'strong-password',
-                'password_confirmation' => 'strong-password',
-                'role' => $role,
-            ])->assertUnprocessable()->assertJsonValidationErrors('role');
-
-            $this->assertDatabaseMissing('users', ['email' => $email]);
         }
     }
 

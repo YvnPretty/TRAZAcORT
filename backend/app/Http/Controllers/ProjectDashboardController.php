@@ -5,30 +5,52 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class ProjectDashboardController extends Controller
 {
     public function __invoke(): JsonResponse
     {
         $projects = Project::query()->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
-            ->latest('updated_at')->limit(8)->get(['id', 'name', 'status']);
+            ->latest('updated_at')->get(['id', 'name', 'status', 'delivery_date', 'start_date']);
         $ids = $projects->pluck('id');
         $money = DB::table('project_movements')->whereIn('project_id', $ids)->whereNull('voided_at')
             ->selectRaw('project_id, kind, SUM(mxn_cents) AS amount')
             ->groupBy('project_id', 'kind')->get()->groupBy('project_id');
-        $stages = DB::table('project_milestones')->whereIn('project_id', $ids)->where('status', '<>', 'cancelled')
-            ->selectRaw('project_id, status, COUNT(*) AS amount')
-            ->groupBy('project_id', 'status')->get()->groupBy('project_id');
+        $milestones = DB::table('project_milestones')->whereIn('project_id', $ids)->where('status', '<>', 'cancelled')
+            ->orderBy('due_on')->get(['project_id', 'title', 'status', 'due_on', 'completed_on']);
+        $stages = $milestones->groupBy('project_id')->map(function ($rows) {
+            return $rows->groupBy('status')->map->count();
+        });
         $latestIds = DB::table('project_messages')->whereIn('project_id', $ids)
             ->selectRaw('MAX(id)')->groupBy('project_id');
         $latest = DB::table('project_messages')->whereIn('id', $latestIds)
             ->get(['project_id', 'author', 'visibility', 'created_at'])->keyBy('project_id');
 
-        return response()->json($projects->map(function ($p) use ($money, $stages, $latest) {
+        $today = Carbon::today()->toDateString();
+        return response()->json($projects->map(function ($p) use ($money, $stages, $latest, $milestones, $today) {
             $amounts = ($money[$p->id] ?? collect())->pluck('amount', 'kind');
-            $counts = ($stages[$p->id] ?? collect())->pluck('amount', 'status');
+            $counts = $stages[$p->id] ?? collect();
             $invoiced = (int) ($amounts['invoice'] ?? 0);
             $collected = (int) ($amounts['advance'] ?? 0) + (int) ($amounts['payment'] ?? 0);
+            $projectMilestones = $milestones->where('project_id', $p->id);
+            $next = $projectMilestones
+                ->whereNotIn('status', ['completed', 'cancelled'])
+                ->whereNotNull('due_on')
+                ->filter(fn ($milestone) => $milestone->due_on >= $today)
+                ->sortBy('due_on')
+                ->first();
+            $overdueMilestone = $projectMilestones
+                ->whereNotIn('status', ['completed', 'cancelled'])
+                ->whereNotNull('due_on')
+                ->filter(fn ($milestone) => $milestone->due_on < $today)
+                ->sortBy('due_on')
+                ->first();
+            $projectOverdue = in_array($p->status, ['planning', 'active', 'paused'], true)
+                && (
+                    ($p->delivery_date !== null && $p->delivery_date->toDateString() < $today)
+                    || $overdueMilestone !== null
+                );
 
             return [
                 'id' => $p->id, 'name' => $p->name, 'status' => $p->status,
@@ -36,6 +58,13 @@ class ProjectDashboardController extends Controller
                 'cost' => (int) ($amounts['cost'] ?? 0) + (int) ($amounts['surcharge'] ?? 0),
                 'invoiced' => $invoiced, 'collected' => $collected,
                 'balance' => max(0, $invoiced - $collected), 'latest' => $latest[$p->id] ?? null,
+                'delivery_date' => $p->delivery_date?->toDateString(),
+                'next_delivery' => $next ? [
+                    'title' => $next->title,
+                    'due_on' => $next->due_on,
+                    'status' => $next->status,
+                ] : null,
+                'overdue' => $projectOverdue,
             ];
         }))->header('Cache-Control', 'no-store');
     }

@@ -110,7 +110,7 @@ export default function App() {
     {message && <p role="alert">{message}</p>}
   </section></main>
 
-  return <Workspace {...{ section, records, message, ready, signOut, session }} setSection={navigate}
+  return <Workspace {...{ section, records, message, ready, signOut, session }} setSection={navigate} refresh={() => refresh(session)}
     openProject={id => { setSection('projects'); setProject(id) }}>
     {section === 'projects' && project ? <ProjectSheet key={project} id={project} close={() => setProject(null)} problem={problem} audit={setAudit} returned={project === returning?.id ? returning.status : undefined}
       openUsers={session.role === 'administrador' ? () => navigate('users') : undefined} />
