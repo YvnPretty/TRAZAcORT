@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Project;
+use App\Support\ProjectAccess;
+use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
 class ProjectDashboardController extends Controller
 {
-    public function __invoke(): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
-        $projects = Project::query()->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
+        $projects = ProjectAccess::allowed($request->user())->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
             ->latest('updated_at')->limit(8)->get(['id', 'name', 'status']);
         $ids = $projects->pluck('id');
         $money = DB::table('project_movements')->whereIn('project_id', $ids)->whereNull('voided_at')

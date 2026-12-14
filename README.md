@@ -34,7 +34,7 @@ Sistema de gestión de proyectos de software. Reúne el avance de las entregas, 
 | Gestor | Gestionar clientes, proyectos, entregas y movimientos financieros; aprobar repositorios propuestos. |
 | Programador | Puede elegir este perfil al crear una cuenta. Las cuentas existentes con perfil Colaborador conservan sus permisos y se muestran como Programador. Puede actualizar etapas, participar en el chat grupal y consultar o proponer repositorios en sus proyectos asignados; no accede a finanzas. |
 | Usuario | También puede elegir este perfil al crear una cuenta. Un administrador puede asignar usuarios a proyectos; tienen la vista del equipo, el chat grupal y acceso solo a sus proyectos asignados, sin acceso a finanzas. |
-| Cliente | Puede elegir este perfil al crear una cuenta. Consulta las entregas, facturas y cobros de los proyectos asociados a su cuenta, y responde mensajes compartidos. Ve el código solo cuando se habilita para su proyecto. |
+| Cliente | El acceso lo asigna un administrador; no se ofrece en el registro público. Consulta las entregas, facturas y cobros de los proyectos asociados a su cuenta, y responde mensajes compartidos. Ve el código solo cuando se habilita para su proyecto. |
 | Auditor | Consultar y exportar el historial de proyectos sin modificar registros. |
 
 ## Probar el flujo
@@ -85,3 +85,5 @@ El entorno local guarda los registros en el volumen `mariadb_data`. No uses `doc
 - [Integrantes y responsabilidades](docs/integrantes.md)
 
 El código en `index.html`, `vistas/` y `servidor/` corresponde a una edición anterior. Su [estimador de presupuesto](docs/pruebas-presupuesto.md) no alimenta el sistema actual de Laravel.
+
+- [Flujo de solicitudes, cotización y gestores por proyecto](docs/solicitudes-y-gestores.md)

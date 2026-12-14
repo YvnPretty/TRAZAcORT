@@ -18,6 +18,7 @@ class ProjectMessagesTest extends TestCase
         $two = Customer::create(['name' => 'Segundo', 'phone' => '5550100201', 'active' => true]);
         $project = Project::create(['name' => 'Demo', 'customer_id' => $one->id, 'status' => 'active']);
         $team = User::factory()->create(['role' => 'gestor', 'active' => true]);
+        $project->forceFill(['manager_id' => $team->id])->save();
         $client = User::factory()->create(['role' => 'cliente', 'active' => true, 'customer_id' => $one->id]);
         $other = User::factory()->create(['role' => 'cliente', 'active' => true, 'customer_id' => $two->id]);
         $id = $project->id;
@@ -51,6 +52,7 @@ class ProjectMessagesTest extends TestCase
         $other = Project::create(['name' => 'Proyecto ajeno', 'customer_id' => $customer->id, 'status' => 'active']);
         $admin = User::factory()->create(['role' => 'administrador', 'active' => true]);
         $gestor = User::factory()->create(['role' => 'gestor', 'active' => true]);
+        $project->forceFill(['manager_id' => $gestor->id])->save();
         $user = User::factory()->create(['role' => 'usuario', 'active' => true]);
         $teamPath = "/api/projects/{$project->id}/team";
         $chatPath = "/api/portal/projects/{$project->id}/messages";

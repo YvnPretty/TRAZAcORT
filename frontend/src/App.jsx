@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { useSessionRevocation } from './useSessionRevocation'
+import { ProjectIntake } from './ProjectIntake'
 import { Access } from './Access'
 import { ClientPortal } from './ClientPortal'
 import { ProjectSheet } from './ProjectSheet'
@@ -56,6 +57,7 @@ export default function App() {
     }
     setMessage(error.message)
   }
+  const admin = session?.role === 'administrador'
   const allowed = session && ['administrador', 'gestor'].includes(session.role)
   useEffect(() => {
     let disposed = false
@@ -113,14 +115,16 @@ export default function App() {
   return <Workspace {...{ section, records, message, ready, signOut, session }} setSection={navigate}
     openProject={id => { setSection('projects'); setProject(id) }}>
     {section === 'projects' && project ? <ProjectSheet key={project} id={project} close={() => setProject(null)} problem={problem} audit={setAudit} returned={project === returning?.id ? returning.status : undefined}
-      openUsers={session.role === 'administrador' ? () => navigate('users') : undefined} />
-      : section !== 'panel' && <Forms key={section} config={modules[section]} records={records} save={save}
+      canManageTeam managers={admin ? records.users : null} openUsers={admin ? () => navigate('users') : undefined} />
+      : section === 'requests' && admin ? <ProjectIntake admin onChange={() => refresh(session)}
+        onProject={id => { setSection('projects'); setProject(id) }} />
+      : section !== 'panel' && modules[section] && <Forms readOnly={!admin} key={section} config={modules[section]} records={records} save={save}
         open={section === 'projects' ? setProject : undefined} />}
   </Workspace>
 }
 async function loadRecords(user) {
   const [customers, projects, users] = await Promise.all([
-    api('/customers'), api('/projects'), user.role === 'administrador' ? api('/users') : [],
+    user.role === 'administrador' ? api('/customers') : [], api('/projects'), user.role === 'administrador' ? api('/users') : [],
   ])
   return { customers, projects, users }
 }

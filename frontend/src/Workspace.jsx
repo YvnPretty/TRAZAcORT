@@ -6,7 +6,8 @@ import { Dashboard } from './Dashboard'
 
 
 export function Workspace({ section, setSection, records, message, ready, signOut, session, openProject, children }) {
-  const menu = Object.values(modules).filter((m) => m.key !== 'users' || session.role === 'administrador')
+  const admin = session.role === 'administrador'
+  const menu = admin ? [{ key: 'requests', title: 'Solicitudes' }, ...Object.values(modules)] : [modules.projects]
   return <div className="app-shell">
     <aside className="rail">
       <Brand onClick={() => setSection('panel')} />
@@ -16,13 +17,13 @@ export function Workspace({ section, setSection, records, message, ready, signOu
       </nav><div className="rail-footer"><span className="live" /> TrazaCost Workspace</div>
     </aside>
     <main className="main">
-      <header className="topline"><div className="crumb">ESPACIO DE TRABAJO <span>/</span> <b>{modules[section]?.title || 'Panel'}</b></div>
+      <header className="topline"><div className="crumb">ESPACIO DE TRABAJO <span>/</span> <b>{menu.find(m => m.key === section)?.title || 'Panel'}</b></div>
         <div className="profile"><span className="avatar">{session.name.charAt(0).toUpperCase()}</span><b>{session.name}</b>
           <button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button></div>
       </header>
       <div className="content">
         {message && <div className="alert" role="alert">{message}</div>}
-        {!ready ? <p role="status">Registros aún no disponibles.</p> : section === 'panel' ? <Dashboard records={records} setSection={setSection} openProject={openProject}>
+        {!ready ? <p role="status">Registros aún no disponibles.</p> : section === 'panel' ? <Dashboard admin={admin} records={records} setSection={setSection} openProject={openProject}>
           <Records config={modules.projects} records={records.projects.slice(0, 5)} />
         </Dashboard> : children}
       </div>
@@ -45,7 +46,7 @@ function Records({ config, records, edit, open }) {
   </table></div>
 }
 
-export function Forms({ config, records, save, open }) {
+export function Forms({ config, records, save, open, readOnly }) {
   const [selected, select] = useState(null)
   const [busy, setBusy] = useState(false)
   const [version, setVersion] = useState(0)
@@ -64,10 +65,10 @@ export function Forms({ config, records, save, open }) {
     } finally { setBusy(false) }
   }
   return <><div className="intro module-intro"><span className="tile-icon"><Icon name={config.key} /></span>
-    <div><p className="overline">OPERACIÓN / {config.title.toUpperCase()}</p><h1>{config.title}</h1></div></div><div className="split">
+    <div><p className="overline">OPERACIÓN / {config.title.toUpperCase()}</p><h1>{config.title}</h1></div></div><div className={readOnly ? '' : 'split'}>
     <section className="card main-card"><header className="card-head"><h2>Registros</h2><span className="tag">{records[config.key].length} en total</span></header><Records config={config} records={records[config.key]} open={open}
-      edit={config.editable ? (r) => { if (!busy) { select(r); setNotice(''); setVersion((n) => n + 1) } } : null} /></section>
-    <section className="card form-card"><p className="overline">{selected ? 'ACTUALIZACIÓN' : 'ALTA DE REGISTRO'}</p><h2>{selected ? 'Editar' : 'Registrar'} {config.record}</h2>
+      edit={!readOnly && config.editable ? (r) => { if (!busy) { select(r); setNotice(''); setVersion((n) => n + 1) } } : null} /></section>
+    {!readOnly && <section className="card form-card"><p className="overline">{selected ? 'ACTUALIZACIÓN' : 'ALTA DE REGISTRO'}</p><h2>{selected ? 'Editar' : 'Registrar'} {config.record}</h2>
       {config.key === 'projects' && !selected && !records.customers.some((r) => r.active) && <p>Primero registra o activa un cliente.</p>}
       <form className="form-grid" key={version} onSubmit={submit}>
         {config.fields.map((field) => <Field key={field[0]} field={field} record={selected} defaults={config.initial} customers={records.customers} onChange={field[0] === 'role' ? setUserRole : undefined} />)}
@@ -76,6 +77,6 @@ export function Forms({ config, records, save, open }) {
         {selected && <button className="button" type="button" disabled={busy} onClick={() => { select(null); setVersion((n) => n + 1) }}>Cancelar edición</button>}
       </form>
       {notice && <p role="status">{notice}</p>}
-    </section>
+    </section>}
   </div></>
 }

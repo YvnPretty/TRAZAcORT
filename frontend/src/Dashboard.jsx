@@ -1,14 +1,14 @@
 import { Icon, TraceArt } from './Brand'
 import { DashboardTracking } from './DashboardTracking'
 
-export function Dashboard({ records, setSection, openProject, children }) {
+export function Dashboard({ records, setSection, openProject, children, admin }) {
   const active = records.projects.filter((r) => r.status === 'active').length
   const clients = records.customers.filter((r) => r.active).length
   const closed = records.projects.filter((r) => r.status === 'completed').length
   const total = records.projects.length
   const metrics = [
     ['projects', 'Proyectos activos', active, total + ' en cartera'],
-    ['customers', 'Clientes activos', clients, records.customers.length + ' en el directorio'],
+    ...(admin ? [['customers', 'Clientes activos', clients, records.customers.length + ' en el directorio']] : []),
     ['panel', 'Proyectos completados', closed, 'Del total registrado'],
   ]
   return <>

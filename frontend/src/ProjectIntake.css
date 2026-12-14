@@ -1,0 +1,6 @@
+.intake-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .65rem 1.5rem; padding-inline-start: 1.4rem; }
+.intake-record { overflow-wrap: anywhere; }
+.intake-record p { white-space: pre-wrap; }
+.intake-quote { margin-block: .9rem; padding: .75rem 1rem; border-inline-start: 3px solid #ae92ff; background: rgb(153 110 255 / .08); }
+.intake-actions { display: grid; justify-items: start; gap: .8rem; }
+.intake-actions .form-grid { width: min(100%, 32rem); }

@@ -18,6 +18,7 @@ class GitHubPickerTest extends TestCase
     {
         $project = $this->project();
         $user = User::factory()->create(['role' => 'gestor', 'active' => true]);
+        $project->forceFill(['manager_id' => $user->id])->save();
         config(['services.github_repositories' => [
             'id' => 'demo-client', 'secret' => 'example-secret', 'callback' => 'https://local.test/api/github/callback',
         ]]);
@@ -45,6 +46,7 @@ class GitHubPickerTest extends TestCase
         $project = $this->project();
         $member = User::factory()->create(['role' => 'colaborador', 'active' => true]);
         $manager = User::factory()->create(['role' => 'gestor', 'active' => true]);
+        $project->forceFill(['manager_id' => $manager->id])->save();
         DB::table('github_connections')->insert(['user_id' => $member->id, 'github_id' => 25,
             'login' => 'original', 'token' => \Illuminate\Support\Facades\Crypt::encryptString('test-token')]);
         DB::table('project_repositories')->insert(['project_id' => $project->id,
