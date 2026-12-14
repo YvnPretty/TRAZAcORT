@@ -65,6 +65,7 @@ Route::middleware('web')->group(function (): void {
         Route::apiResource('customers', CustomerController::class)->except(['destroy']);
         Route::apiResource('projects', ProjectController::class)->except(['destroy']);
         Route::get('/project-overview', ProjectDashboardController::class);
+        Route::get('/calendar', [ProjectDashboardController::class, 'calendar']);
         Route::get('/projects/{project}/details', [ProjectDetailsController::class, 'show']);
         Route::get('/projects/{project}/budget-versions', [ProjectBudgetVersionController::class, 'index']);
         Route::get('/projects/{project}/budget-versions/{budgetVersion}', [ProjectBudgetVersionController::class, 'show'])
