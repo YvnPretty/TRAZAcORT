@@ -42,7 +42,8 @@
 :root[data-theme=light] .source-code code { color:#182346; }
 :root[data-theme=light] :is(.calendar-event,.onboarding-progress li.current span) { background:#e7e0fb; color:#36277d; border-color:#a99cda; }
 :root[data-theme=light] :is(.onboarding-progress li.current,.calendar-event small) { color:var(--ink); }
-:root[data-theme=light] .onboarding-modal { background:#f5f7ff; color:var(--ink); }
+:root[data-theme=light] :is(.onboarding,.audit-downloads) { background:#f5f7ff; color:var(--ink); border-color:var(--border); }
+:root[data-theme=light] :is(.onboarding-close,.onboarding-progress li:not(.current,.done) span) { background:#e7ebf8; color:var(--ink); border-color:var(--border); }
 :root[data-theme=light] :is(.calendar-event.project,.badge-active,.badge-completed,.tone-1,.onboarding-progress li.done span) { background:#e0f3ec; color:#1c5a45; border-color:#8cbfae; }
 :root[data-theme=light] :is(.badge-paused,.delivery-soon) { background:#fff0d9; color:#75450f; }
 :root[data-theme=light] :is(.badge-cancelled,.delivery-late,.alert,.calendar-event.overdue,.dashboard-kpis .kpi-warning) { background:#ffedf1; color:#8b2742; border-color:#c78a9a; }
