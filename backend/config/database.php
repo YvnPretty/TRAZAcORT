@@ -31,6 +31,13 @@ return [
     */
 
     'connections' => [
+        'mongo_stage' => [
+            'driver' => 'mongodb',
+            'dsn' => env('TRAZACOST_ATLAS_URI'),
+            'database' => env('TRAZACOST_ATLAS_DATABASE', 'trazacost_stage_local'),
+            'options' => ['serverSelectionTimeoutMS' => 6000],
+        ],
+
 
         'sqlite' => [
             'driver' => 'sqlite',

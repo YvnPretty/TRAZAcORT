@@ -30,6 +30,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'TrazaCost API']));
 
+if (getenv('TRAZACOST_ATLAS_PREVIEW') === '1') {
+    Route::get('/atlas-preview', \App\Http\Controllers\AtlasPreviewController::class);
+
+    return;
+}
+
+
 Route::middleware('web')->group(function (): void {
     Route::middleware(['auth', RequireRole::class.':cliente,gestor,administrador,colaborador,usuario'])->group(function (): void {
         Route::prefix('{scope}/{id}/references')->where(['scope' => 'requests|projects', 'id' => '[1-9][0-9]*'])->group(function (): void {
