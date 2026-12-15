@@ -85,3 +85,16 @@ El entorno local guarda los registros en el volumen `mariadb_data`. No uses `doc
 - [Integrantes y responsabilidades](docs/integrantes.md)
 
 El código en `index.html`, `vistas/` y `servidor/` corresponde a una edición anterior. Su [estimador de presupuesto](docs/pruebas-presupuesto.md) no alimenta el sistema actual de Laravel.
+
+### Pagos privados por integrante
+
+En la ficha de un proyecto operativo, asigna al programador en **Equipo**. En
+**Pagos del equipo**, Administración registra un solo monto acordado por
+integrante en MXN. El programador entra a la misma ficha y consulta **Mi pago**:
+solo recibe su propio monto y el estado pendiente o pagado. Clientes, gestores
+y auditores no tienen acceso a este apartado. Para privacidad, los importes
+no se incluyen en los reportes de auditoría del proyecto.
+
+Registrar como pagado confirma un pago externo, no inicia una transferencia,
+ni genera facturas, movimientos o costos de mano de obra adicionales. El monto
+pagado queda bloqueado para evitar sobrescribirlo. No se capturan datos bancarios.

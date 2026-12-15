@@ -8,6 +8,7 @@ use App\Http\Controllers\MilestoneReviewController;
 use App\Http\Controllers\ProjectBudgetComparisonController;
 use App\Http\Controllers\ProjectBudgetVersionController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectCompensationController;
 use App\Http\Controllers\ProjectDashboardController;
 use App\Http\Controllers\ProjectDetailsController;
 use App\Http\Controllers\ProjectEconomicsController;
@@ -73,6 +74,7 @@ Route::middleware('web')->group(function (): void {
         Route::post('/portal/projects/{project}/messages', [ProjectMessageController::class, 'store'])->whereNumber('project')->middleware('throttle:30,1');
     });
     Route::middleware(['auth', RequireRole::class.':colaborador,usuario'])->group(function (): void {
+        Route::get('/portal/projects/{project}/my-pay', [ProjectCompensationController::class, 'mine'])->whereNumber('project');
         Route::post('/portal/projects/{project}/repository/pick', [RepositoryPickerController::class, 'select'])->middleware('throttle:10,1');
         Route::post('/portal/projects/{project}/milestones', [ProjectMilestoneController::class, 'save']);
         Route::patch('/portal/projects/{project}/milestones/{milestone}', [ProjectMilestoneController::class, 'save'])->whereNumber('milestone');
@@ -120,6 +122,8 @@ Route::middleware('web')->group(function (): void {
     Route::middleware(['auth', RequireRole::class.':administrador'])->group(function (): void {
         Route::post('/quote-estimate', QuoteEstimateController::class)->middleware('throttle:60,1');
         Route::apiResource('users', UserController::class)->only(['index', 'store']);
+        Route::get('/projects/{project}/team-pay', [ProjectCompensationController::class, 'index'])->whereNumber('project');
+        Route::put('/projects/{project}/team-pay/{member}', [ProjectCompensationController::class, 'save'])->whereNumber(['project', 'member']);
         Route::get('/projects/{project}/team', [ProjectTeamController::class, 'index']);
         Route::post('/projects/{project}/team', [ProjectTeamController::class, 'store']);
         Route::delete('/projects/{project}/team/{member}', [ProjectTeamController::class, 'destroy'])->whereNumber('member');

@@ -31,7 +31,7 @@ export function ProjectTeam({ id, openUsers, refresh }) {
   return <section className="card tracking-card">
     <p className="overline">ACCESO POR PROYECTO</p>
     <h2>Equipo del proyecto</h2>
-    <p>Asigna programadores o usuarios al proyecto. Al iniciar sesión verán solo sus proyectos, podrán actualizar etapas, escribir mensajes y consultar el código vinculado. No podrán ver ni cambiar costos y pagos.</p>
+    <p>Asigna programadores o usuarios al proyecto. Al iniciar sesión verán solo sus proyectos, podrán actualizar etapas, escribir mensajes y consultar el código vinculado. Solo podrán consultar su propio pago; no tendrán acceso a costos internos ni pagos de otros integrantes.</p>
     {openUsers && <button className="button" onClick={openUsers}>Ir a Usuarios para crear una cuenta</button>}
     {error && <p className="alert" role="alert">{error}</p>}
     {team && <>

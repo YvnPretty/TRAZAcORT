@@ -1,3 +1,4 @@
+import { ProjectCompensation } from './ProjectCompensation'
 import { ProjectEconomics } from './ProjectEconomics'
 import { References } from './References'
 import { Icon } from './Brand'
@@ -78,6 +79,7 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
           ['referencias', client ? 'Archivos y referencias' : 'Referencias', client ? 'upload' : 'projects'],
           ['mensajes', 'Chat', 'chat'],
           (!client || record.code) && ['codigo', 'Código y Git', 'git'],
+          (collaborator || openUsers) && !record.project.is_demo && ['pagos-equipo', collaborator ? 'Mi pago' : 'Pagos del equipo', 'cash'],
           openUsers && ['equipo', 'Equipo', 'customers'],
         ].filter(Boolean).map(([key, title, icon]) =>
           <button key={key} aria-pressed={section === key} onClick={() => { setSection(key); setNotice(''); setError('') }}>
@@ -85,6 +87,7 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
           </button>)}
       </nav>
       {section === 'equipo' && openUsers ? <ProjectTeam {...{ id, openUsers }} refresh={async () => setRecord(await api(details))} />
+        : section === 'pagos-equipo' && (collaborator || openUsers) ? <ProjectCompensation id={id} own={collaborator} />
         : section === 'plan' && !portal ? <ProjectEconomics {...{ record, save, busy }} />
         : section === 'horas' && !client ? <HoursReview stages={record.milestones} canReview={!portal && !record.project.is_demo} save={save} busy={busy}
           edit={stage => { select(stage); setSection('seguimiento') }} />
