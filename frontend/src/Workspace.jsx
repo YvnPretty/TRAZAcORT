@@ -1,3 +1,4 @@
+import { ThemeSwitch } from './ThemeSwitch'
 import { useState } from 'react'
 import { modules } from './modules'
 import { Field } from './Field'
@@ -9,18 +10,19 @@ import { DeliveryCalendar } from './DeliveryCalendar'
 
 export function Workspace({ section, setSection, records, message, ready, signOut, session, openProject, refresh, children }) {
   const menu = Object.values(modules).filter((m) => m.key !== 'users' || session.role === 'administrador')
+  if (session.role === 'administrador') menu.splice(1, 0, { key: 'estimate', title: 'Cotizador' })
   return <div className="app-shell">
     <aside className="rail">
       <Brand onClick={() => setSection('panel')} />
       <nav aria-label="Módulos"><p className="rail-label">ESPACIO DE TRABAJO</p>
-        {[{ key: 'panel', title: 'Panel' }, ...menu].map(({ key, title }) =>
+        {[{ key: 'panel', title: 'Panel' }, { key: 'requests', title: 'Solicitudes' }, ...menu].map(({ key, title }) =>
           <button key={key} className={section === key ? 'active' : ''} aria-current={section === key ? 'page' : undefined} onClick={() => setSection(key)}><Icon name={key} />{title}</button>)}
       </nav><div className="rail-footer"><span className="live" /> TrazaCost Workspace</div>
     </aside>
     <main className="main">
-      <header className="topline"><div className="crumb">ESPACIO DE TRABAJO <span>/</span> <b>{modules[section]?.title || 'Panel'}</b></div>
+      <header className="topline"><div className="crumb">ESPACIO DE TRABAJO <span>/</span> <b>{section === 'requests' ? 'Solicitudes' : menu.find(m => m.key === section)?.title || 'Panel'}</b></div>
         <div className="profile"><span className="avatar">{session.name.charAt(0).toUpperCase()}</span><b>{session.name}</b>
-          <button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button></div>
+          <ThemeSwitch /><button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button></div>
       </header>
       <div className="content">
         {message && <div className="alert" role="alert">{message}</div>}

@@ -1,0 +1,229 @@
+.client-portal .theme-switch { margin-left:auto }
+.client-portal.glass {
+  color-scheme:light;
+  --ink:#14234a;
+  --muted:#425375;
+  --border:#46558a33;
+  --surface:#ffffff80;
+  --accent:#4530a7;
+  --mint:#006450;
+  --glass-fill:linear-gradient(125deg,#ffffffa6,#f7faff50 61%,#ffffff7d);
+  --glass-shadow:inset 0 1px 1px #fff, inset 1px 0 1px #ffffff91, inset 0 -1px 1px #ffffff8f, 0 12px 36px #3b438c15, 0 2px 5px #34487a0b;
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif;
+  background:#d4e3ff;
+  position:relative;isolation:isolate;
+}
+.glass::before {
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background: url('./glass-tide.svg') center center/cover no-repeat;
+}
+.client-portal.glass .portal-top,.client-portal.glass .card,.glass .project-space .project-heading,.glass .project-tabs,.glass .channel-switch,.glass .request-layout nav button {
+  background:var(--glass-fill);
+  border:1px solid #ffffffb0;
+  box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(23px) saturate(145%);
+  backdrop-filter:blur(23px) saturate(145%);
+  border-radius:25px;
+}
+.client-portal.glass .portal-top {
+  background:#ffffff4d; border:0; border-bottom:1px solid #ffffffaf;
+  border-radius:0; box-shadow:0 4px 24px #2936750a;
+  min-height:68px;gap:.75rem;
+  padding-inline:max(4%,calc((100% - 1120px)/2));
+}
+.glass .brand,.glass .card h2,.glass .empty,.glass .request-form label,.glass .project-tabs button,.glass .channel-switch button,.glass .chat-thread article p,.glass .commit-list a,.glass td {color:var(--ink)}
+.glass .mark,.glass .share-icon,.glass .tile-icon {
+  color:white;background:linear-gradient(145deg,#61c3ff,#5166ea 53%,#8754e2);
+  box-shadow:inset 0 2px 2px #ffffff96,inset 0 -2px 4px #33279c5c,0 5px 14px #3e46c538;
+  border:1px solid #ffffffb5;border-radius:32%;
+}
+.glass .overline,.glass .brand-accent,.glass .ref-row :is(button,a),.glass .project-tabs svg,.glass .tracking-stages a,.glass .tracking-stages code,.glass .commit-list code,.glass .source-card .tracking-stages button {color:var(--accent)}
+.glass .portal-content {max-width:1200px;gap:1rem;padding-block:clamp(1.2rem,3vw,2.4rem)}
+.glass .portal-intro {
+  position:relative;overflow:hidden;isolation:isolate;
+  padding:clamp(1.35rem,3.2vw,2.65rem);
+  background:linear-gradient(112deg,#ffffffb8,#f9faff5c 60%,#eeefff28);
+  border-radius:32px;
+}
+.glass .portal-intro h1 {font-size:clamp(2.15rem,4.15vw,3.65rem);line-height:1.08;margin:.55rem 0 .85rem;font-weight:730}
+.glass .portal-intro>p:not(.overline) {max-width:min(68%,58ch);line-height:1.5;color:#384568}
+.glass .portal-requests {gap:.65rem}
+.glass .button,.glass input::file-selector-button {
+  border-radius:99px;padding:.68rem 1.03rem;min-height:41px;
+  font-size:.86rem;font-weight:620;letter-spacing:-.014em;
+  background:linear-gradient(#ffffffb8,#ffffff61);color:var(--ink);
+  border:1px solid #ffffffd1;box-shadow:inset 0 1px 1px white,0 2px 7px #333b721a;
+  transition:background .18s,transform .18s,box-shadow .18s;
+}
+.glass .button:hover:not(:disabled),.glass input::file-selector-button:hover {background:#ffffffde;box-shadow:0 4px 14px #39459021}
+.glass .button:active:not(:disabled) {transform:scale(.975)}
+.glass .button.primary,.glass .project-tabs [aria-pressed=true],.glass .channel-switch [aria-pressed=true] {
+  color:white;background:linear-gradient(155deg,#4876ee,#4656db 47%,#6546cd);
+  border:1px solid #ffffffa6;box-shadow:inset 0 1px 2px #ffffff85,inset 0 -2px 3px #34258b47,0 5px 16px #393fc232;
+}
+.glass .button.primary:hover:not(:disabled) {background:linear-gradient(155deg,#3660de,#5133c0)}
+.glass .portal-top .button {min-height:38px;padding:.55rem .9rem;font-size:.8rem}
+.glass .portal-share {padding:1.35rem 1.6rem}
+.glass .portal-share .button {min-height:46px;padding-inline:1.35rem}
+.glass .portal-share h2 {letter-spacing:-.035em;font-size:1.23rem}
+.glass .portal-filters {margin:0;padding:1.2rem 1.5rem;gap:.8rem}
+.glass .portal-filter-count {font-size:.78rem;margin:0}
+.glass .portal-project {padding:1.5rem}
+.glass .portal-project h2 {font-size:1.45rem;margin:.75rem 0 1rem;letter-spacing:-.04em}
+.glass .portal-project dl {max-width:440px;font-size:.9rem}
+.glass .portal-project dd {font-weight:600}
+.glass .portal-project dt {font-size:.8rem}
+.glass .badge,.glass .ref-kind,.glass .chat-avatar,.glass .branch {background:#e9e6ffbf;color:#45339c;border-radius:99px}
+.glass :is(.badge-active,.badge-completed,.channel-hint.shared) {background:#c6f5e6d9;color:#006247}
+.glass .badge-active::before {content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#009671;vertical-align:2px;margin-right:6px}
+.glass .badge-paused,.glass .delivery-soon,.glass .request-feedback {color:#804400;background:#fff0dabb}
+.glass .delivery-late,.glass .badge-cancelled,.glass .alert {background:#ffe6efdd;color:#9b1943;border-color:#df849e}
+.glass :is(.portal-filters,.request-form,.portal-upload,.composer,.tracking-card) :is(input:not([type=checkbox],[type=file]),select,textarea) {
+  background-color:#ffffff8c;color:var(--ink);border:1px solid #6273a130;
+  box-shadow:inset 0 1px 3px #58699912,0 1px 0 #ffffffa1;
+  border-radius:13px;padding:.7rem .85rem;min-height:43px;font:inherit;font-weight:450;max-width:100%;
+}
+.glass :is(select,input,textarea,button,a):focus-visible {outline:3px solid #3f51ce;outline-offset:3px}
+.glass :is(textarea,input)::placeholder {color:#586789;opacity:1}
+.glass .ref-panel,.glass .request-quote,.glass .tracking-totals>div,.glass .chat-thread,.glass .channel-hint,.glass th,.glass tr:hover td {
+  color:var(--ink);background:#ffffff4d;border-color:#ffffffa3;
+}
+.glass .ref-panel {padding:1.15rem;border-radius:20px}
+.glass .ref-fields .ref-picker {background:linear-gradient(110deg,#dcedff8c,#ede4ffc4);border:1.5px dashed #566acd9e;border-radius:18px;padding:1.2rem}
+.glass .ref-fields .ref-picker input[type=file] {color:var(--ink);background:none;border:0;padding:0}
+.glass .ref-fields input::file-selector-button {color:white;background:#4a50ce;box-shadow:0 2px 6px #39489035}
+.glass .ref-fields input::file-selector-button:hover {background:#373cb4}
+.glass .ref-pdf {background:#e5ebff}
+.glass .project-heading p:not(.overline),.glass .request-detail li,.glass .portal-intro .overline {color:var(--muted)}
+.glass .request-detail li.reached {color:var(--accent)}
+.glass .request-quote b {color:#005844}
+.glass .request-layout nav button[aria-current=true] {background:#ffffffbc;border-color:#726eeb}
+.glass .project-tabs button,.glass .channel-switch button {border-radius:19px}
+.glass .project-tabs [aria-pressed=true] svg {color:inherit}
+.glass .project-tabs button:hover:not([aria-pressed=true]) {background:#ffffff70}
+.glass .portal-upload h1 {letter-spacing:-.05em}
+.glass .portal-upload>.card {padding:clamp(1.1rem,3vw,2rem)}
+/* Three overlapping panes form the folder in the client header. */
+.crystal-folder {position:absolute;right:9%;top:50%;width:185px;height:129px;transform:translateY(-41%) rotate(9deg);pointer-events:none;z-index:-1;filter:drop-shadow(0 18px 18px #3b3fbb40)}
+.crystal-folder i,.crystal-folder i::before,.crystal-folder b,.crystal-folder span {
+  position:absolute;inset:0;display:block;content:"";border-radius:24px;
+  background:linear-gradient(135deg,#80e1ff,#477dfb 58%,#685bfa);
+  box-shadow:inset 1px 2px 2px #fffc,inset -2px -3px 8px #6149ec91;
+}
+.crystal-folder i {transform:rotate(-11deg) translate(-8%,-5%);border-top-left-radius:0}
+.crystal-folder i::before {inset:-17px auto auto 0;width:45%;height:26px;border-radius:15px 18px 0 0;background:#80daff;box-shadow:inset 0 2px 1px #fffd}
+.crystal-folder b {inset:-20% 10% 10% 6%;transform:rotate(4deg);background:linear-gradient(155deg,#fff,#d7ddff 56%,#af7bff);border-radius:17px;box-shadow:inset 0 2px 1px white,0 3px 10px #3645cd30}
+.crystal-folder b::after {content:"";position:absolute;top:12%;left:10%;width:42%;height:5px;border-radius:10px;background:#bfcafa;box-shadow:0 11px 0 #d2d9fc}
+.crystal-folder span {inset:8% 0 0;background:linear-gradient(145deg,#ffffffb0,#66b6ff93 37%,#6e68fcba 72%,#bd91ffb0);backdrop-filter:blur(9px);border:1px solid #ffffffab;box-shadow:inset 1px 2px 2px #fffe,inset -1px -3px 7px #fffa,0 10px 24px #4634b126;display:grid;place-items:center}
+.crystal-folder svg {width:54px;height:54px;color:#fff;filter:drop-shadow(0 2px 4px #433ac76b)}
+@media(max-width:850px){
+ .crystal-folder {right:5%;scale:.8;transform-origin:right center}
+ .glass .portal-share {padding:1.15rem}
+}
+@media(max-width:675px){
+ .client-portal .theme-switch span {display:none}
+ .glass .portal-top {gap:.4rem;min-height:62px}
+ .glass .portal-top .button {padding:.5rem .65rem;font-size:.73rem}
+ .glass .portal-top .brand {font-size:1.08rem;gap:.4rem}
+ .glass .portal-top .mark {width:30px;height:30px}
+ .glass .portal-content {gap:.85rem}
+ .glass .portal-intro {border-radius:24px}
+ .glass .portal-intro>p:not(.overline) {max-width:100%;font-size:.91rem}
+ .crystal-folder {display:none}
+ .glass .portal-requests .button {padding:.6rem .75rem;font-size:.8rem}
+ .glass .portal-requests {gap:.4rem}
+ .glass .portal-share,.glass .portal-filters,.glass .portal-project,.glass .ref-panel {padding:1rem}
+ .glass .portal-share .button {padding-inline:.65rem;font-size:.82rem}
+ .glass .portal-filters label {flex-basis:100%}
+ .glass .portal-share p {font-size:.85rem}
+ .glass .portal-upload>.card {padding:.9rem}
+ .glass .ref-fields .ref-picker {padding:.8rem}
+}
+@media(prefers-reduced-transparency:reduce) {
+ .glass .card,.glass .portal-top,.glass .project-tabs {background:#f2f6ff;backdrop-filter:none}
+}
+
+/* Both palettes share the same geometry, blur, and responsive layout. */
+.client-portal.glass.midnight {
+  color-scheme:dark;
+  --ink:#f5f7ff;
+  --muted:#c6d1ec;
+  --accent:#c6c1ff;
+  --mint:#83f4da;
+  --border:#ccdbff36;
+  --surface:#1519319c;
+  --glass-fill:linear-gradient(125deg,#303c5f91,#1116338f 54%,#2e235c73);
+  --glass-shadow:inset 0 1px 0 #fcffff3b,inset 1px 0 1px #d9eaff12,inset 0 -1px 1px #b9caff12,0 14px 38px #0205183b,0 2px 4px #0305191a;
+  background:#080d21;
+}
+.midnight.glass::before {
+  background:linear-gradient(115deg,#020b2240,#060b2333 54%,#09052b30),url('./glass-midnight.svg') center/cover no-repeat;
+}
+.glass.midnight :is(.card,.project-tabs,.channel-switch,.request-layout nav button,.project-space .project-heading) {
+  border-color:#ccdcff35;
+  border-top-color:#f2f7ff4f;
+  -webkit-backdrop-filter:blur(25px) saturate(125%);
+  backdrop-filter:blur(25px) saturate(125%);
+}
+.glass.midnight .portal-top {
+  background:linear-gradient(115deg,#0b1337aa,#16102b80);
+  border-bottom-color:#cddfff30;
+  box-shadow:0 4px 22px #01031a26;
+}
+.glass.midnight .portal-intro {
+  background:linear-gradient(113deg,#243052ab,#12173682 48%,#574ca12e);
+}
+.glass.midnight .portal-intro>p:not(.overline) {color:#dbe4ff}
+.glass.midnight .portal-intro .overline {color:#b9d9ff}
+.glass.midnight .portal-intro h1 {text-shadow:0 2px 18px #0a124956}
+.glass.midnight .crystal-folder {filter:drop-shadow(0 15px 22px #03082a85) drop-shadow(0 0 30px #6c7cff47)}
+.glass.midnight .crystal-folder i {background:linear-gradient(135deg,#50bdff,#334fca 55%,#652bca)}
+.glass.midnight .crystal-folder b {background:linear-gradient(150deg,#e7f8ff,#9abaff 55%,#8052e4)}
+.glass.midnight .crystal-folder b::after {background:#809deb;box-shadow:0 11px 0 #94a9ed}
+.glass.midnight .crystal-folder span {
+  background:linear-gradient(145deg,#c9f6ff74,#2688ff9e 40%,#5b3ad4c7 72%,#d184ffaf);
+  box-shadow:inset 1px 2px 2px #effcffbc,inset -1px -2px 5px #d5baff9c,0 10px 26px #20108464;
+}
+.glass.midnight :is(.mark,.share-icon,.tile-icon) {
+  border-color:#a1cdff91;
+  box-shadow:inset 0 1px 2px #f2ffffb8,inset 0 -3px 5px #322d9c65,0 3px 18px #4975ff48;
+}
+.glass.midnight .button {
+  color:#f7f9ff;
+  border-color:#d9e7ff33;
+  background:linear-gradient(160deg,#d5eaff25,#c5baff0d);
+  box-shadow:inset 0 1px 1px #eefaff30,0 3px 10px #02041a22;
+}
+.glass.midnight .button:hover:not(:disabled),.glass.midnight .project-tabs button:hover:not([aria-pressed=true]) {background:#d4e4ff32}
+.glass.midnight .button.primary,.glass.midnight :is(.project-tabs,.channel-switch) [aria-pressed=true],.glass.midnight .ref-fields input::file-selector-button {
+  color:#0a1232;
+  background:linear-gradient(145deg,#b0e9ff,#a9c4ff 44%,#c5afff);
+  border-color:#e0f4ff91;
+  box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #6554b551,0 4px 17px #7484ff3d;
+}
+.glass.midnight .button.primary:hover:not(:disabled),.glass.midnight .ref-fields input::file-selector-button:hover {background:linear-gradient(145deg,#cdf3fe,#d4caff)}
+.glass.midnight :is(.portal-filters,.request-form,.portal-upload,.composer,.tracking-card) :is(input:not([type=checkbox],[type=file]),select,textarea) {
+  background-color:#070e296e;
+  border-color:#c9d4ff40;
+  box-shadow:inset 0 1px 4px #02071d40,0 1px 0 #eff6ff13;
+}
+.glass.midnight :is(select,input,textarea,button,a):focus-visible {outline-color:#9ee8ff}
+.glass.midnight :is(textarea,input)::placeholder {color:#b5bfdf}
+.glass.midnight select option {background:#171d39;color:var(--ink)}
+.glass.midnight :is(.ref-panel,.request-quote,.tracking-totals>div,.chat-thread,.channel-hint,th,tr:hover td,.ref-pdf) {
+  background:#0a102c52;border-color:#cfddff36;
+}
+.glass.midnight .ref-fields .ref-picker {background:linear-gradient(120deg,#376ddd2b,#8557dc26);border-color:#adbfff98}
+.glass.midnight .request-layout nav button[aria-current=true] {background:#5662ab80;border-color:#a9c2ff}
+.glass.midnight :is(.badge,.ref-kind,.chat-avatar,.branch) {background:#9281ff38;color:#e6e1ff}
+.glass.midnight :is(.badge-active,.badge-completed,.channel-hint.shared) {background:#38ddb42b;color:#9bffe2}
+.glass.midnight .badge-active::before {background:#63f4c8;box-shadow:0 0 8px #50ffce73}
+.glass.midnight .request-quote b {color:var(--mint)}
+.glass.midnight :is(.badge-paused,.delivery-soon,.request-feedback) {color:#ffe2b3;background:#7c431459}
+.glass.midnight :is(.delivery-late,.badge-cancelled,.alert) {color:#ffcadb;background:#651e428c;border-color:#ff88b855}
+@media(prefers-reduced-transparency:reduce) {
+  .glass.midnight :is(.card,.portal-top,.project-tabs,.portal-intro,.project-space .project-heading,.channel-switch,.request-layout nav button) {
+    background:#151b36;-webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+}

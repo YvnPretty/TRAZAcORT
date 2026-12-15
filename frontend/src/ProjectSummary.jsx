@@ -35,10 +35,11 @@ export function Movements({ rows, internal, selectVoid }) {
     <th>Fecha y tipo</th>{internal && <th>Concepto</th>}<th>Importe original</th><th>Equivalente MXN</th>{internal && <th>Estado</th>}
   </tr></thead><tbody>{rows.map(r => <tr key={r.id}>
     <td>{day(r.occurred_on)}<br />{kinds[r.kind]}</td>
-    {internal && <td>{r.concept}{r.percent_units != null && <><br />{r.percent_units / 100}% de {money(r.base_cents)}</>}</td>}
+    {internal && <td>{r.concept}{r.technology && <small> · {r.technology}</small>}{r.percent_units != null && <><br />{r.percent_units / 100}% de {money(r.base_cents)}</>}</td>}
     <td>{money(r.original_cents, r.currency)}{r.currency !== 'MXN' && <><br />1 {r.currency} = {r.rate_units / 1000000} MXN</>}</td>
     <td>{money(r.mxn_cents)}</td>{internal && <td>{r.voided_at
       ? <span>Anulado: {r.void_reason}</span>
+      : r.labor_stage_id ? <span>Mano de obra · Etapa #{r.labor_stage_id}</span>
       : <button type="button" className="button" onClick={() => selectVoid(r)} aria-label={'Anular: ' + r.concept}>Anular</button>}</td>}
   </tr>)}</tbody></table></div>
 }

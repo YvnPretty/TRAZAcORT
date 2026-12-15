@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Customer;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\GitHubCommitFeed;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -12,6 +13,16 @@ use Tests\TestCase;
 class ProjectRepositoryTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_commit_feed_recovers_from_one_interrupted_connection(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake(['https://api.github.com/repos/Equipo/Recuperacion/commits*' => Http::sequence()
+            ->pushFailedConnection()->push([])]);
+        $feed = GitHubCommitFeed::load('Equipo/Recuperacion', 'main');
+        $this->assertSame([], $feed['commits']);
+        Http::assertSequencesAreEmpty();
+    }
 
     public function test_public_repository_feed_stays_internal_and_preserves_github_authorship(): void
     {

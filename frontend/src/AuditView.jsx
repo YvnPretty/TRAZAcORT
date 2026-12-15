@@ -1,3 +1,4 @@
+import { ThemeSwitch } from './ThemeSwitch'
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { Brand } from './Brand'
@@ -46,7 +47,7 @@ export function AuditView({ initial, close, signOut }) {
   }
 
   return <><header className="topline portal-top"><Brand />
-    <button className="button" onClick={close || signOut}>{close ? 'Volver a la ficha' : 'Cerrar sesión'}</button>
+    <div className="theme-tools"><ThemeSwitch /><button className="button" onClick={close || signOut}>{close ? 'Volver a la ficha' : 'Cerrar sesión'}</button></div>
   </header><main className="content tracking">
     <section className="card tracking-card"><p className="overline">TRAZABILIDAD · SOLO CONSULTA</p><h1>Auditoría de proyectos</h1>
       {initial ? <p>{initial.name}</p> : <label>Proyecto <select value={id} onChange={e => switchProject(e.target.value)}>

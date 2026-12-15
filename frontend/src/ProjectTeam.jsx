@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 
-export function ProjectTeam({ id, openUsers }) {
+export function ProjectTeam({ id, openUsers, refresh }) {
   const url = '/projects/' + id + '/team'
   const [team, setTeam] = useState(null)
   const [error, setError] = useState('')
@@ -21,6 +21,7 @@ export function ProjectTeam({ id, openUsers }) {
         method: remove ? 'DELETE' : 'POST', data: remove ? undefined : { user_id: id },
       }))
       setChoice('')
+      await refresh()
     } catch (e) { setError(e.message) }
     finally { setBusy(false) }
   }

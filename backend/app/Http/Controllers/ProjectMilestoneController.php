@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Support\ProjectAccess;
+use App\Support\ProjectEconomics as Economics;
 use App\Support\ProjectTracking as Tracking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,6 +17,10 @@ class ProjectMilestoneController extends Controller
     {
         ProjectAccess::verify($request->user(), $project->id);
         $data = $request->validate([
+            'workers' => ['sometimes', 'array', 'max:200'],
+            'workers.*.id' => ['required', 'integer', 'distinct', 'min:1'],
+            'workers.*.hours' => ['required', 'integer', 'min:1', 'max:100000'],
+            'revision' => ['sometimes', 'integer', 'min:0'],
             'title' => ['required', 'string', 'max:120'],
             'status' => ['required', Rule::in(['planning', 'active', 'paused', 'completed', 'cancelled'])],
             'due_on' => ['nullable', 'date_format:Y-m-d'],
@@ -27,26 +32,45 @@ class ProjectMilestoneController extends Controller
             'due_on' => null, 'completed_on' => null, 'planned_hours' => null, 'actual_hours' => null,
         ];
 
-        $result = DB::transaction(function () use ($request, $project, $milestone, $row) {
+        $result = DB::transaction(function () use ($request, $project, $milestone, $row, $data) {
+            Project::lockForUpdate()->findOrFail($project->id);
+            ProjectAccess::verify($request->user(), $project->id);
             $table = DB::table('project_milestones')->where('project_id', $project->id);
             if ($milestone !== null) {
                 $query = $table->where('id', $milestone);
                 $before = $query->lockForUpdate()->first();
                 abort_unless($before, 404);
+                abort_if((int) ($data['revision'] ?? 0) !== $before->revision, 409,
+                    'La etapa cambió. Actualiza la ficha antes de guardar.');
+                $row['revision'] = $before->revision + 1;
+                $row['labor'] = Economics::capture($project, $request->user(), $data, $before);
+                $changed = Economics::lines($before->labor) != Economics::lines($row['labor']) || $before->title !== $row['title'] || $row['status'] === 'cancelled';
+                foreach (['planned_hours', 'actual_hours'] as $field) {
+                    $row[$field] = $row[$field] === null ? null : (int) $row[$field];
+                    $changed = $changed || $row[$field] !== $before->$field;
+                }
+                if ($changed && $before->hours_decision !== null) {
+                    Economics::reverse($project, $request->user(), $milestone);
+                    $row += ['hours_decision' => null, 'reviewer' => null, 'review_reason' => null, 'reviewed_at' => null];
+                    Tracking::event($project, $request->user(), 'hours.reset', $row + ['id' => $milestone], (array) $before);
+                }
                 $query->update($row + ['updated_at' => now()]);
                 Tracking::event($project, $request->user(), 'milestone.updated',
                     $row + ['id' => $milestone], (array) $before);
 
                 return $row + ['id' => $milestone];
             }
+            $row['labor'] = Economics::capture($project, $request->user(), $data, null);
             $id = DB::table('project_milestones')->insertGetId($row + [
                 'project_id' => $project->id, 'created_at' => now(), 'updated_at' => now(),
             ]);
-            $result = $row + ['id' => $id];
+            $result = $row + ['id' => $id, 'revision' => 0];
             Tracking::event($project, $request->user(), 'milestone.created', $result);
 
             return $result;
         });
+
+        unset($result['labor']);
 
         return response()->json($result, $milestone === null ? 201 : 200);
     }

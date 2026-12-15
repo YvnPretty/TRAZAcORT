@@ -15,7 +15,8 @@ class ProjectMessageController extends Controller
     public function index(Request $request, int $project): JsonResponse
     {
         $this->project($request, $project);
-        $rows = DB::table('project_messages')->where('project_id', $project)
+        $channel = $request->validate(['channel' => ['sometimes', Rule::in(['shared', 'internal'])]])['channel'] ?? null;
+        $rows = DB::table('project_messages')->when($channel, fn ($q) => $q->where('visibility', $channel))->where('project_id', $project)
             ->when($request->user()->role === 'cliente', fn ($q) => $q->where('visibility', 'shared'))
             ->orderByDesc('id')->limit(100)
             ->get(['id', 'author', 'author_role', 'visibility', 'body', 'created_at']);

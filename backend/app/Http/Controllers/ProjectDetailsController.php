@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Support\AuditFilters;
 use App\Support\ProjectAccess;
+use App\Support\ProjectEconomics as Economics;
 use App\Support\ProjectTracking as Tracking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,10 +16,15 @@ class ProjectDetailsController extends Controller
     public function show(Project $project): JsonResponse
     {
         $rows = Tracking::movements($project);
+        $totals = Tracking::totals($rows);
+        $stages = Tracking::milestones($project)->each(function ($stage): void {
+            $stage->labor = Economics::lines($stage->labor);
+        });
 
         return response()->json([
-            'project' => $project->load('customer'), 'milestones' => Tracking::milestones($project),
-            'movements' => $rows, 'totals' => Tracking::totals($rows),
+            'project' => $project->load('customer'), 'milestones' => $stages,
+            'workers' => Economics::workers($project), 'economics' => Economics::summary($project, $rows, $totals),
+            'movements' => $rows, 'totals' => $totals,
         ])->header('Cache-Control', 'no-store');
     }
 
@@ -30,7 +36,10 @@ class ProjectDetailsController extends Controller
         $code = ProjectAccess::repository($user, $project) !== null;
         if (in_array($user->role, ['colaborador', 'usuario'], true)) {
             return response()->json([
-                'project' => $own, 'milestones' => Tracking::milestones($own), 'code' => $code,
+                'project' => $own, 'member_id' => $user->id,
+                'milestones' => Tracking::milestones($own)->each(function ($stage): void {
+                    $stage->labor = array_map(fn ($line) => Arr::only($line, ['id', 'name', 'hours']), Economics::lines($stage->labor));
+                }), 'code' => $code,
             ])->header('Cache-Control', 'no-store');
         }
         $rows = Tracking::movements($own)->whereIn('kind', ['invoice', 'advance', 'payment'])->whereNull('voided_at')->values();
@@ -64,7 +73,9 @@ class ProjectDetailsController extends Controller
             $report['filters'] = $filters->values();
             $report['current_project_balance_mxn_cents'] = Tracking::totals(Tracking::movements($project))['balance'];
         }
-        if ($request->boolean('include_options')) $report['filter_options'] = AuditFilters::options($project);
+        if ($request->boolean('include_options')) {
+            $report['filter_options'] = AuditFilters::options($project);
+        }
 
         return response()->json($report)->header('Cache-Control', 'no-store');
     }

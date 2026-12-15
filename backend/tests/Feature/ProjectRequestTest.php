@@ -1,0 +1,98 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ProjectRequestTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function user(string $role): User
+    {
+        return User::factory()->create(['role' => $role, 'active' => true]);
+    }
+
+    public function test_request_to_project_requires_published_accepted_version_and_active_team(): void
+    {
+        $this->postJson('/api/register', ['role' => 'cliente', 'name' => 'Mariana', 'email' => 'mariana@example.test', 'password' => 'testing123', 'password_confirmation' => 'testing123'])->assertCreated();
+        $client = auth()->user();
+        $manager = $this->user('gestor');
+        $admin = $this->user('administrador');
+        $author = $this->user('colaborador');
+        $dev = $this->user('usuario');
+        $other = $this->user('cliente');
+        $other->update(['customer_id' => $client->customer_id]);
+        $id = $this->postJson('/api/requests', ['title' => 'Portal', 'brief' => 'Ventas', 'customer_id' => 999])->assertCreated()->json('id');
+        $url = "/api/requests/$id";
+        $this->actingAs($other)->getJson('/api/requests')->assertJsonCount(0, 'requests');
+        $this->actingAs($this->user('auditor'))->getJson('/api/requests')->assertForbidden();
+        $this->actingAs($manager)->postJson('/api/requests')->assertForbidden();
+        $this->postJson("$url/start", ['revision' => 0])->assertConflict();
+        $this->postJson("$url/review", ['revision' => 0, 'estimator_id' => $author->id])->assertOk();
+        $data = ['scope' => 'Catálogo con envíos', 'delivery_on' => today()->addMonth()->toDateString(), 'amount' => '18000.05'];
+        $this->actingAs($dev)->getJson('/api/requests')->assertJsonCount(0, 'requests');
+        $this->postJson("$url/quote", ['revision' => 1] + $data)->assertForbidden();
+        $this->actingAs($author)->postJson("$url/quote", ['revision' => 1, 'amount' => '0.001'] + $data)->assertUnprocessable();
+        $this->postJson("$url/quote", ['revision' => 1] + $data)->assertOk();
+        $this->postJson("$url/publish", ['revision' => 2])->assertForbidden();
+        $this->actingAs($client)->getJson('/api/requests')->assertJsonCount(0, 'requests.0.quotes')->assertJsonCount(0, 'candidates');
+        $this->actingAs($manager)->postJson("$url/publish", ['revision' => 2])->assertOk();
+        $first = $this->actingAs($client)->getJson('/api/requests')->assertJsonPath('requests.0.quotes.0.amount_cents', 1800005)->json('requests.0.quotes.0.id');
+        $reply = ['revision' => 3, 'decision' => 'changes', 'quote_id' => $first];
+        $this->postJson("$url/respond", $reply)->assertJsonValidationErrors('feedback');
+        $this->postJson("$url/respond", $reply + ['feedback' => 'Sin envíos'])->assertOk();
+        $this->actingAs($author)->postJson("$url/quote", ['revision' => 4, 'scope' => 'Solo catálogo', 'amount' => '15500'] + $data)->assertOk();
+        $this->actingAs($manager)->postJson("$url/publish", ['revision' => 5])->assertOk();
+        $second = $this->actingAs($client)->getJson('/api/requests')->assertJsonPath('requests.0.quotes.1.feedback', 'Sin envíos')->json('requests.0.quotes.0.id');
+        $accept = ['revision' => 6, 'quote_id' => $second, 'decision' => 'accepted'];
+        $this->postJson("$url/respond", ['quote_id' => $first] + $accept)->assertConflict();
+        $this->actingAs($other)->postJson("$url/respond", $accept)->assertForbidden();
+        $this->actingAs($admin)->postJson("$url/assign", ['revision' => 6, 'team' => [$dev->id]])->assertConflict();
+        $this->actingAs($client)->postJson("$url/respond", $accept)->assertOk();
+        $this->postJson("$url/respond", $accept)->assertConflict();
+        $this->actingAs($manager)->postJson("$url/assign", ['revision' => 7])->assertForbidden();
+        $this->actingAs($admin)->postJson("$url/assign", ['revision' => 7, 'team' => [$client->id]])->assertUnprocessable();
+        $this->postJson("$url/assign", ['revision' => 7, 'team' => [$dev->id]])->assertOk();
+        $dev->update(['active' => false]);
+        $this->postJson("$url/start", ['revision' => 8])->assertUnprocessable();
+        $this->assertDatabaseCount('projects', 0);
+        $dev->update(['active' => true]);
+        $project = $this->actingAs($manager)->postJson("$url/start", ['revision' => 8])->assertOk()->json('project_id');
+        $this->postJson("$url/start", ['revision' => 8])->assertConflict();
+        $this->assertDatabaseCount('projects', 1);
+        $this->assertDatabaseHas('projects', ['id' => $project, 'customer_id' => $client->customer_id, 'price_cents' => 1550000, 'status' => 'active']);
+        $this->assertSame($data['delivery_on'], \App\Models\Project::findOrFail($project)->delivery_date->toDateString());
+        $this->assertDatabaseCount('project_movements', 0);
+        $this->assertDatabaseHas('project_events', ['project_id' => $project, 'action' => 'request.started']);
+        $this->actingAs($author)->getJson("/api/portal/projects/$project")->assertNotFound();
+        $this->actingAs($dev)->getJson("/api/portal/projects/$project")->assertOk();
+        $this->actingAs($client)->getJson("/api/portal/projects/$project")->assertOk();
+    }
+
+    public function test_past_delivery_requires_new_quote_and_fresh_acceptance(): void
+    {
+        $this->postJson('/api/register', ['role' => 'cliente', 'name' => 'Cliente', 'email' => 'inicio@example.test', 'password' => 'testing123', 'password_confirmation' => 'testing123'])->assertCreated();
+        $client = auth()->user();
+        $admin = $this->user('administrador');
+        $author = $this->user('colaborador');
+        $id = $this->postJson('/api/requests', ['title' => 'Portal', 'brief' => 'Ventas'])->assertCreated()->json('id');
+        $url = "/api/requests/$id";
+        $this->actingAs($admin)->postJson("$url/review", ['revision' => 0, 'estimator_id' => $author->id])->assertOk();
+        $this->actingAs($author)->postJson("$url/quote", ['revision' => 1, 'amount' => '100', 'scope' => 'Sitio', 'delivery_on' => today()->toDateString()])->assertOk();
+        $this->actingAs($admin)->postJson("$url/publish", ['revision' => 2])->assertOk();
+        $quote = $this->actingAs($client)->getJson('/api/requests')->json('requests.0.quotes.0.id');
+        $this->postJson("$url/respond", ['revision' => 3, 'decision' => 'accepted', 'quote_id' => $quote])->assertOk();
+        $this->actingAs($admin)->postJson("$url/assign", ['revision' => 4, 'team' => [$author->id]])->assertOk();
+        $this->postJson("$url/renew", ['revision' => 5])->assertConflict();
+        $this->travel(2)->days();
+        $this->postJson("$url/start", ['revision' => 5])->assertConflict();
+        $this->postJson("$url/renew", ['revision' => 5])->assertOk();
+        $this->postJson("$url/assign", ['revision' => 6, 'team' => [$author->id]])->assertConflict();
+        $this->assertDatabaseHas('project_requests', ['id' => $id, 'status' => 'reviewing', 'team' => null]);
+        $this->assertDatabaseHas('project_quotes', ['id' => $quote, 'status' => 'accepted']);
+        $this->assertDatabaseCount('projects',0);
+    }
+}

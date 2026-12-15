@@ -1,3 +1,4 @@
+import { ThemeSwitch } from './ThemeSwitch'
 import { useState } from 'react'
 import { Brand, TraceArt } from './Brand'
 
@@ -30,10 +31,26 @@ export function Access({ authenticate, register, recover, notice }) {
     </section>
     <section className="card access-card">
       <div className="mobile-brand"><Brand /></div>
-      <p className="overline">ACCESO AL EQUIPO</p>
+      <ThemeSwitch />
+      <p className="overline">{creating ? 'REGISTRO' : 'ACCESO AL EQUIPO'}</p>
       <h2>{creating ? 'Crea tu cuenta' : 'Bienvenido a TrazaCost'}</h2>
-      <p>{creating ? 'Regístrate como usuario para acceder a tus proyectos asignados.' : 'Usa tu cuenta para abrir el panel.'}</p>
+      <p>{creating ? 'Elige cómo participarás en los proyectos.' : 'Usa tu cuenta para abrir el panel.'}</p>
       <form className="form-grid" onSubmit={enter}>
+        {creating && <fieldset className="account-type" disabled={busy}>
+          <legend>Tipo de cuenta</legend>
+          <div>
+            <label>
+              <input type="radio" name="role" value="cliente" required />
+              <strong>Cliente</strong>
+              <span>Consulto entregas, facturas y pagos.</span>
+            </label>
+            <label>
+              <input type="radio" name="role" value="colaborador" required />
+              <strong>Colaborador</strong>
+              <span>Desarrollo proyectos con mi equipo.</span>
+            </label>
+          </div>
+        </fieldset>}
         {creating && <label>Nombre<input name="name" required autoComplete="name" /></label>}
         <label>Correo<input name="email" type="email" required autoComplete="email" /></label>
         <div className="password-field"><label>Contraseña<input name="password" type={visible ? 'text' : 'password'} required minLength={creating ? 8 : undefined} autoComplete={creating ? 'new-password' : 'current-password'} /></label><button className="reveal" type="button" aria-pressed={visible} onClick={() => setVisible((v) => !v)}>{visible ? 'Ocultar' : 'Ver'}</button></div>

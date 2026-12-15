@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import { Icon } from './Brand'
 import { day } from './tracking'
 import { SourceBrowser } from './SourceBrowser'
 import { GitHubPicker } from './GitHubPicker'
@@ -16,6 +17,7 @@ export function ProjectCode({ id, portal, client, returned }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [edit, setEdit] = useState(false)
+  const [search, setSearch] = useState('')
   const [cache] = useState(() => new Map())
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export function ProjectCode({ id, portal, client, returned }) {
   }, [cache, endpoint, firstSha, link?.repository])
 
   async function linked(value) {
-    setLink(value); setEdit(false); setFeed(null)
+    setSearch(''); setLink(value); setEdit(false); setFeed(null)
     await refresh()
   }
   async function refresh() {
@@ -56,7 +58,7 @@ export function ProjectCode({ id, portal, client, returned }) {
       const data = Object.fromEntries(new FormData(e.currentTarget))
       data.client_visible = data.client_visible === 'on'
       const result = await api(endpoint, { method: 'PUT', data })
-      setLink(result.link); setEdit(false); setFeed(null); setNotice('Repositorio vinculado.')
+      setSearch(''); setLink(result.link); setEdit(false); setFeed(null); setNotice('Repositorio vinculado.')
       await refresh()
     } catch (e) { setError(e.message) }
     finally { setSaving(false) }
@@ -64,12 +66,13 @@ export function ProjectCode({ id, portal, client, returned }) {
 
   if (selected && link) return <SourceBrowser key={selected.sha} endpoint={endpoint} commit={selected}
     repository={link.repository} cache={cache} close={() => setSelected(null)} />
-  return <div className="tracking">
-    {!client && <GitHubPicker {...{ id, returned }} collaborator={portal} onLinked={linked} />}
-    {!portal && <RepositoryProposals endpoint={endpoint} onLinked={linked} />}
-    <section className="card tracking-card">
-    <p className="overline">{client ? 'CÓDIGO COMPARTIDO POR EL EQUIPO' : 'CÓDIGO DEL PROYECTO'}</p><h2>Commits de GitHub</h2>
-    <p>{client ? 'Consulta los archivos de la versión que te interesa.' : 'El equipo hace push en GitHub. Aquí se muestran los commits de la rama vinculada.'}</p>
+  const commits = feed?.commits.filter(item => [item.sha, item.title, item.github_login, item.author]
+    .some(v => v?.toLowerCase().includes(search.trim().toLowerCase()))) || []
+  return <div className="git-space">
+    <section className="card tracking-card git-log">
+    <div className="hours-header"><h2><Icon name="git" /> {link?.repository || 'Repositorio del proyecto'}</h2>
+      {link && <code className="branch">{link.branch}</code>}</div>
+    <p className="tracking-muted">{client ? 'Código compartido con el cliente' : 'Historial de GitHub'} · Solo lectura</p>
     {error && <p className="alert" role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {link === undefined && !error && <p role="status">Cargando repositorio…</p>}
@@ -87,16 +90,24 @@ export function ProjectCode({ id, portal, client, returned }) {
         <button className="button" disabled={loading} onClick={refresh}>{loading ? 'Consultando GitHub…' : 'Actualizar commits'}</button>
         {!portal && <button className="button" disabled={loading} onClick={() => setEdit(true)}>Configurar acceso</button>}
       </div>
-      <p>{link.repository} · Rama <strong>{link.branch}</strong>{!portal && (link.client_visible ? ' · Visible para el cliente' : ' · Solo el equipo')}</p>
-      <p className="tracking-muted">Se muestran los 12 más recientes. Los cambios pueden tardar alrededor de un minuto en reflejarse.</p>
+      {!portal && <p className="tracking-muted">{link.client_visible ? 'Visible para el cliente' : 'Solo el equipo'}</p>}
+      {feed?.commits.length > 0 && <label className="commit-search">Últimos {feed.commits.length} commits
+        <input type="search" placeholder="Buscar por autor, mensaje o SHA" value={search} onChange={e => setSearch(e.target.value)} />
+      </label>}
+      {feed?.commits.length > 0 && !commits.length && <p role="status">Ningún commit coincide con tu búsqueda.</p>}
       {feed && !feed.commits.length && <p>La rama no tiene commits para mostrar.</p>}
-      {feed && feed.commits.length > 0 && <ul className="tracking-stages">
-        {feed.commits.map(item => <li key={item.sha}><div>
+      {feed && feed.commits.length > 0 && <ul className="commit-list">
+        {commits.map(item => <li key={item.sha}><div>
           <a href={item.url} target="_blank" rel="noreferrer"><strong>{item.title}</strong></a>
           <p>{item.author}{item.github_login ? ' (@' + item.github_login + ')' : ''} · {day(item.date)}</p>
         </div><div className="tracking-actions"><code>{item.sha.slice(0, 7)}</code>
           <button className="button" onClick={() => setSelected(item)} aria-label={'Ver código de ' + item.sha.slice(0, 7)}>Ver código</button></div></li>)}
       </ul>}
     </>}
-  </section></div>
+  </section>
+    {!client && <aside className="git-settings">
+      {!portal && <RepositoryProposals endpoint={endpoint} onLinked={linked} />}
+      <GitHubPicker {...{ id, returned }} collaborator={portal} onLinked={linked} />
+    </aside>}
+  </div>
 }

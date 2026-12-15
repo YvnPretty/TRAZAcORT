@@ -38,3 +38,28 @@
 .delivery-hint { font-size: .85rem; font-weight: 650; margin: 0 0 .8rem; }
 .delivery-soon { color: #ffd899; }
 .delivery-late { color: #ffacb7; }
+.portal-content {grid-template-columns:minmax(0,1fr)}
+.portal-share {display:flex;align-items:center;gap:1rem;border-color:#654789;background:linear-gradient(115deg,#281d3b,#1e172e);padding:1.3rem}
+.portal-share p {color:var(--muted);font-size:.9rem;line-height:1.5;margin:.35rem 0 0}
+.share-icon {display:grid;place-items:center;width:48px;height:48px;background:#41305d;border-radius:14px;color:#d3b6ff;flex:none}
+.share-icon svg {width:26px;height:26px}
+.portal-share .button {margin-left:auto;min-height:44px;padding-inline:1rem}
+.portal-project .button+.button {margin-inline-start:.55rem}
+.portal-upload,.portal-upload>.card {display:grid;gap:1.1rem;grid-template-columns:minmax(0,1fr);min-width:0}
+.portal-upload {width:min(100%,820px);margin:auto}
+.portal-upload>.button,.portal-upload>.card>.button {justify-self:start}
+.portal-upload>.card {padding:clamp(1rem,3vw,2rem)}
+.portal-upload h1 {font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.04em;margin:0}
+.portal-upload label {display:grid;gap:.5rem;font-weight:600;font-size:.9rem;min-width:0}
+.portal-upload select {width:100%;min-width:0}
+.portal-upload .button,.ref-panel .button {white-space:normal;max-width:100%}
+.portal-project {container-type:inline-size}
+@container (max-width:370px) {
+ .portal-project .button {width:100%}
+ .portal-project .button+.button {margin-inline-start:0}
+}
+@media(max-width:760px) {
+ .portal-share {display:grid;grid-template-columns:36px minmax(0,1fr);gap:.75rem}
+ .share-icon {width:36px;height:36px}
+ .portal-share .button {grid-column:1/-1;width:100%;white-space:normal}
+}

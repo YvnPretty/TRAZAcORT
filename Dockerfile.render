@@ -7,8 +7,9 @@ RUN npm run build
 
 FROM php:8.4-apache-bookworm
 ENV APP_ENV=production APP_DEBUG=false APP_NAME=TrazaCost DB_CONNECTION=pgsql LOG_CHANNEL=stderr SESSION_DRIVER=database SESSION_SECURE_COOKIE=true CACHE_STORE=database QUEUE_CONNECTION=sync
-RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev libonig-dev unzip git ca-certificates \
-    && docker-php-ext-install pdo_pgsql pdo_mysql mbstring \
+RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev libonig-dev libzip-dev unzip git ca-certificates \
+    && docker-php-ext-install pdo_pgsql pdo_mysql mbstring zip \
+    && printf 'upload_max_filesize=8M\npost_max_size=26M\n' > /usr/local/etc/php/conf.d/references.ini \
     && a2enmod rewrite \
     && sed -i 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
     && printf '<Directory /var/www/html/public>\nDirectoryIndex index.html index.php\nAllowOverride All\nRequire all granted\n</Directory>\n' > /etc/apache2/conf-enabled/trazacost.conf \
