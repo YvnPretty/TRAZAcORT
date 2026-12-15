@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { useSessionRevocation } from './useSessionRevocation'
+import { QuoteEstimate } from './QuoteEstimate'
 import { Access } from './Access'
 import { ClientPortal } from './ClientPortal'
 import { ProjectSheet } from './ProjectSheet'
@@ -114,7 +115,8 @@ export default function App() {
     openProject={id => { setSection('projects'); setProject(id) }}>
     {section === 'projects' && project ? <ProjectSheet key={project} id={project} close={() => setProject(null)} problem={problem} audit={setAudit} returned={project === returning?.id ? returning.status : undefined}
       openUsers={session.role === 'administrador' ? () => navigate('users') : undefined} />
-      : section !== 'panel' && section !== 'calendar' && <Forms key={section} config={modules[section]} records={records} save={save}
+      : section === 'estimate' && session.role === 'administrador' ? <QuoteEstimate />
+      : section !== 'panel' && section !== 'calendar' && section !== 'estimate' && <Forms key={section} config={modules[section]} records={records} save={save}
         open={section === 'projects' ? setProject : undefined} />}
   </Workspace>
 }

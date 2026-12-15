@@ -17,6 +17,7 @@ use App\Http\Controllers\ProjectMovementController;
 use App\Http\Controllers\ProjectRepositoryController;
 use App\Http\Controllers\ProjectSourceController;
 use App\Http\Controllers\ProjectTeamController;
+use App\Http\Controllers\QuoteEstimateController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\UserController;
@@ -90,6 +91,7 @@ Route::middleware('web')->group(function (): void {
     });
 
     Route::middleware(['auth', RequireRole::class.':administrador'])->group(function (): void {
+        Route::post('/quote-estimate', QuoteEstimateController::class)->middleware('throttle:60,1');
         Route::apiResource('users', UserController::class)->only(['index', 'store']);
         Route::get('/projects/{project}/team', [ProjectTeamController::class, 'index']);
         Route::post('/projects/{project}/team', [ProjectTeamController::class, 'store']);
