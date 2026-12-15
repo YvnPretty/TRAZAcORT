@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Support\PaymentCurrency;
 use App\Support\ProjectTracking as Tracking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class ProjectMovementController extends Controller
             'technology' => [Rule::excludeIf($request->input('kind') !== 'cost'), 'nullable', 'string', 'max:80'],
             'concept' => ['required', 'string', 'max:180'],
             'occurred_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
-            'currency' => [Rule::excludeIf($extra), 'required', Rule::in(['MXN', 'USD', 'EUR', 'CAD', 'GBP'])],
+            'currency' => [Rule::excludeIf($extra), 'required', Rule::in(PaymentCurrency::CODES)],
             'amount' => [Rule::excludeIf($extra), 'required', 'regex:/^\d{1,7}(?:\.\d{1,2})?$/D', 'numeric', 'gt:0'],
             'exchange_rate' => [Rule::excludeIf($extra || $mxn), 'required', 'regex:/^\d{1,3}(?:\.\d{1,6})?$/D', 'numeric', 'gt:0'],
             'percent' => [Rule::excludeIf(! $extra), 'required', 'regex:/^\d{1,3}(?:\.\d{1,2})?$/D', 'numeric', 'gt:0', 'max:100'],

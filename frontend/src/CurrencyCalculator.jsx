@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { money } from './tracking'
 
-const currencies = ['MXN', 'USD', 'EUR', 'CAD', 'GBP']
+import { paymentCurrencies } from './paymentCurrency'
+
+const currencies = Object.keys(paymentCurrencies)
 const scaled = (value, precision) => {
   const [whole, fraction = ''] = value.split('.')
   return BigInt(whole + fraction.padEnd(precision, '0'))

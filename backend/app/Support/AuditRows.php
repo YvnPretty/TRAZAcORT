@@ -91,8 +91,15 @@ final class AuditRows
         if ($action === 'request.started') {
             $quote = $after['quote'];
 
-            return sprintf('Solicitud #%d · v%d · MXN %s · Cliente #%d · Aceptada %s · Entrega %s · %s',
-                $after['request_id'], $quote['version'], self::decimal($quote['amount_cents']), $after['client_id'], $quote['decided_at'], $quote['delivery_on'], $quote['scope']);
+            $currency = $quote['currency'] ?? 'MXN';
+            $money = $currency.' '.self::decimal($quote['amount_cents']);
+            if ($currency !== 'MXN') {
+                $money .= ' · Equivalente MXN '.self::decimal($quote['mxn_cents'])
+                    .' · Tipo de cambio '.rtrim(rtrim(self::decimal($quote['rate_units'], 6), '0'), '.');
+            }
+
+            return sprintf('Solicitud #%d · v%d · %s · Cliente #%d · Aceptada %s · Entrega %s · %s',
+                $after['request_id'], $quote['version'], $money, $after['client_id'], $quote['decided_at'], $quote['delivery_on'], $quote['scope']);
         }
         if (str_starts_with($action, 'hours.')) {
             return ($after['title'] ?? 'Etapa').' · '.($after['actual_hours'] ?? '—').' h reales'

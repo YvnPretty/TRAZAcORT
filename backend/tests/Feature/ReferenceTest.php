@@ -40,7 +40,7 @@ class ReferenceTest extends TestCase
         $dev = User::factory()->create(['role' => 'usuario', 'active' => true]);
         $other = User::factory()->create(['role' => 'cliente', 'customer_id' => $client->customer_id, 'active' => true]);
         $pdf = "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF";
-        $id = $this->postJson('/api/requests', ['title' => 'Luna', 'brief' => 'Agenda', 'github' => 'https://github.com/octocat/Hello-World', 'files' => [UploadedFile::fake()->createWithContent('guía.pdf', $pdf), $this->presentation()]])->assertCreated()->json('id');
+        $id = $this->postJson('/api/requests', ['title' => 'Luna', 'payment_currency' => 'MXN', 'brief' => 'Agenda', 'github' => 'https://github.com/octocat/Hello-World', 'files' => [UploadedFile::fake()->createWithContent('guía.pdf', $pdf), $this->presentation()]])->assertCreated()->json('id');
         $root = "/api/requests/$id";
         $ref = "$root/references";
         $items = $this->getJson($ref)->assertOk()->assertJsonCount(3, 'items')->assertJsonMissingPath('items.0.payload')->json('items');

@@ -1,3 +1,4 @@
+import { paymentCurrencies } from './paymentCurrency'
 import { useState } from 'react'
 import { kinds, stageNames, today } from './tracking'
 
@@ -24,7 +25,7 @@ export function MovementForm({ save, busy, technologies }) {
     {kind === 'surcharge' ? <><label>Porcentaje (%)<input name="percent" type="number" step=".01" min=".01" max="100" required /></label>
       <p>Se aplica a los costos base acumulados al registrar el recargo. No se suma a la facturación.</p></>
       : <><label>Moneda<select name="currency" value={currency} onChange={e => changeCurrency(e.target.value)}>
-        {['MXN', 'USD', 'EUR', 'CAD', 'GBP'].map(code => <option key={code}>{code}</option>)}
+        {Object.keys(paymentCurrencies).map(code => <option key={code}>{code}</option>)}
       </select></label>
       <label>Importe original<input name="amount" type="number" step=".01" min=".01" max="9999999.99" required /></label>
       {currency !== 'MXN' && <label>Tipo de cambio: MXN por 1 {currency}

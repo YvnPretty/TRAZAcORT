@@ -21,6 +21,11 @@ final class QuoteEstimateAccessTest extends TestCase
         }
         $this->actingAs(User::factory()->create(['role' => 'administrador', 'active' => true]));
         $this->postJson($path, $data)->assertOk()->assertJsonPath('price_cents', 26800);
+        foreach (['MXN', 'USD', 'EUR'] as $currency) {
+            $this->postJson($path, ['currency' => $currency] + $data)->assertOk()
+                ->assertJsonPath('currency', $currency)->assertJsonPath('price_cents', 26800);
+        }
+        $this->postJson($path, ['currency' => 'CAD'] + $data)->assertJsonValidationErrors('currency');
         $this->postJson($path, ['margin' => 100] + $data)->assertUnprocessable()->assertJsonValidationErrors('margin');
         $this->assertDatabaseEmpty('projects');
         $this->assertDatabaseEmpty('project_movements');

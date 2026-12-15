@@ -22,7 +22,7 @@ final class QuoteEstimate
         $price = intdiv($cost * 100 + $denominator - 1, $denominator);
 
         return [
-            'currency' => 'MXN', 'lines' => $lines, 'factor_percent' => $factor,
+            'currency' => $data['currency'] ?? 'MXN', 'lines' => $lines, 'factor_percent' => $factor,
             'direct_cents' => $direct, 'adjusted_cents' => $adjusted, 'overhead_cents' => $indirect,
             'cost_cents' => $cost, 'profit_cents' => $price - $cost, 'price_cents' => $price,
         ];

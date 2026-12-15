@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\PaymentCurrency;
 use App\Support\QuoteEstimate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,6 +17,7 @@ final class QuoteEstimateController extends Controller
             'lines.*.role' => ['required', 'string', 'max:80'],
             'lines.*.hours' => ['required', 'integer', 'min:1', 'max:10000'],
             'lines.*.rate' => ['required', 'regex:/\A\d{1,6}(?:\.\d{1,2})?\z/', 'numeric', 'gt:0', 'max:100000'],
+            'currency' => ['sometimes', 'required', Rule::in(PaymentCurrency::CODES)],
             'complexity' => ['required', Rule::in(array_keys(QuoteEstimate::FACTORS))],
             'overhead' => ['required', 'integer', 'between:0,100'],
             'margin' => ['required', 'integer', 'between:0,95'],

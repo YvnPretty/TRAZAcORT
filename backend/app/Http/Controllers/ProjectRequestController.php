@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\PaymentCurrency;
 use App\Support\ProjectReferences;
 use App\Support\ProjectTracking as Tracking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 final class ProjectRequestController extends Controller
 {
@@ -40,10 +43,10 @@ final class ProjectRequestController extends Controller
         } elseif (! $management) {
             $query->where('r.estimator_id', $actor->id);
         }
-        $rows = $query->get(['r.id', 'r.title', 'r.brief', 'r.desired_on', 'r.status', 'r.revision', 'r.project_id', 'r.team', 'c.name as customer', 'u.name as estimator']);
+        $rows = $query->get(['r.id', 'r.title', 'r.brief', 'r.desired_on', 'r.payment_currency', 'r.status', 'r.revision', 'r.project_id', 'r.team', 'c.name as customer', 'u.name as estimator']);
         $quotes = DB::table('project_quotes')->whereIn('request_id', $rows->pluck('id'))
             ->when($client, fn ($q) => $q->whereNotNull('sent_at'))
-            ->orderByDesc('version')->get(['id', 'request_id', 'version', 'status', 'scope', 'amount_cents', 'delivery_on', 'feedback', 'decided_at'])->groupBy('request_id');
+            ->orderByDesc('version')->get(['id', 'request_id', 'version', 'status', 'scope', 'amount_cents', 'currency', 'rate_units', 'mxn_cents', 'delivery_on', 'feedback', 'decided_at'])->groupBy('request_id');
         foreach ($rows as $row) {
             $row->quotes = $quotes->get($row->id, []);
             if ($client && $row->status === 'draft') {
@@ -66,6 +69,7 @@ final class ProjectRequestController extends Controller
         $fields = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'brief' => ['required', 'string', 'max:4000'],
+            'payment_currency' => ['required', Rule::in(PaymentCurrency::CODES)],
             'desired_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
         ]);
         $id = DB::transaction(function () use ($request, $fields, $actor): int {
@@ -106,7 +110,7 @@ final class ProjectRequestController extends Controller
             }
             $fields = match ($step) {
                 'review' => $this->review($request, $row),
-                'quote' => $this->quote($request, $id, ($quote->version ?? 0) + 1),
+                'quote' => $this->quote($request, $row, ($quote->version ?? 0) + 1),
                 'publish' => $this->updateQuote($quote, ['status' => 'sent', 'sent_at' => now(), 'published_by' => $actor->id]),
                 'respond' => $this->respond($request, $quote),
                 'assign' => $this->assign($request),
@@ -134,16 +138,25 @@ final class ProjectRequestController extends Controller
         return ['status' => $row->status === 'changes' ? 'changes' : 'reviewing', 'estimator_id' => $id, 'manager_id' => $request->user()->id, 'reviewed_at' => now()];
     }
 
-    private function quote(Request $request, int $id, int $version): array
+    private function quote(Request $request, object $row, int $version): array
     {
+        $currency = $row->payment_currency;
         $data = $request->validate([
             'amount' => ['required', 'numeric', 'gt:0', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/D'],
+            'exchange_rate' => [Rule::excludeIf($currency === 'MXN'), 'required', 'numeric', 'gt:0', 'regex:/^\d{1,3}(?:\.\d{1,6})?$/D'],
             'delivery_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'scope' => ['required', 'string', 'max:4000'],
         ]);
+        $amount = Tracking::scaled($data['amount'], 2);
+        $rate = $currency === 'MXN' ? Tracking::RATE_SCALE : Tracking::scaled($data['exchange_rate'], 6);
+        $mxn = PaymentCurrency::toPesos($amount, $rate);
+        if ($mxn < 1) {
+            throw ValidationException::withMessages(['amount' => 'La cotización debe equivaler al menos a un centavo MXN.']);
+        }
         DB::table('project_quotes')->insert([
-            'request_id' => $id, 'author_id' => $request->user()->id, 'version' => $version,
-            'scope' => $data['scope'], 'delivery_on' => $data['delivery_on'], 'amount_cents' => Tracking::scaled($data['amount'], 2),
+            'request_id' => $row->id, 'author_id' => $request->user()->id, 'version' => $version,
+            'scope' => $data['scope'], 'delivery_on' => $data['delivery_on'], 'amount_cents' => $amount,
+            'currency' => $currency, 'rate_units' => $rate, 'mxn_cents' => $mxn,
             'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -188,7 +201,7 @@ final class ProjectRequestController extends Controller
             'customer_id' => $row->customer_id, 'name' => $row->title, 'responsible' => $actor->name,
             'status' => 'active', 'start_date' => today(), 'delivery_date' => $quote->delivery_on,
         ]);
-        $project->price_cents = $quote->amount_cents;
+        $project->price_cents = $quote->mxn_cents ?? $quote->amount_cents;
         $project->save();
         DB::table('project_references')->where('request_id', $row->id)->update(['project_id' => $project->id]);
         Tracking::event($project, $actor, 'project.created', $project->only(Tracking::PROJECT_FIELDS));

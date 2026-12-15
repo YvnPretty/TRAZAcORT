@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ProjectRequestTest extends TestCase
@@ -15,7 +16,13 @@ class ProjectRequestTest extends TestCase
         return User::factory()->create(['role' => $role, 'active' => true]);
     }
 
-    public function test_request_to_project_requires_published_accepted_version_and_active_team(): void
+    public static function currencies(): array
+    {
+        return ['pesos' => ['MXN', 1550000], 'dólares' => ['USD', 27977500], 'euros' => ['EUR', 27977500]];
+    }
+
+    #[DataProvider('currencies')]
+    public function test_request_to_project_requires_published_accepted_version_and_active_team(string $currency, int $acceptedPesos): void
     {
         $this->postJson('/api/register', ['role' => 'cliente', 'name' => 'Mariana', 'email' => 'mariana@example.test', 'password' => 'testing123', 'password_confirmation' => 'testing123'])->assertCreated();
         $client = auth()->user();
@@ -25,7 +32,11 @@ class ProjectRequestTest extends TestCase
         $dev = $this->user('usuario');
         $other = $this->user('cliente');
         $other->update(['customer_id' => $client->customer_id]);
-        $id = $this->postJson('/api/requests', ['title' => 'Portal', 'brief' => 'Ventas', 'customer_id' => 999])->assertCreated()->json('id');
+        $brief = ['title' => 'Portal', 'brief' => 'Ventas', 'customer_id' => 999];
+        $this->postJson('/api/requests', $brief)->assertJsonValidationErrors('payment_currency');
+        $this->postJson('/api/requests', $brief + ['payment_currency' => 'GBP'])->assertJsonValidationErrors('payment_currency');
+        $id = $this->postJson('/api/requests', $brief + ['payment_currency' => $currency])->assertCreated()->json('id');
+        $this->getJson('/api/requests')->assertJsonPath('requests.0.payment_currency', $currency);
         $url = "/api/requests/$id";
         $this->actingAs($other)->getJson('/api/requests')->assertJsonCount(0, 'requests');
         $this->actingAs($this->user('auditor'))->getJson('/api/requests')->assertForbidden();
@@ -36,11 +47,17 @@ class ProjectRequestTest extends TestCase
         $this->actingAs($dev)->getJson('/api/requests')->assertJsonCount(0, 'requests');
         $this->postJson("$url/quote", ['revision' => 1] + $data)->assertForbidden();
         $this->actingAs($author)->postJson("$url/quote", ['revision' => 1, 'amount' => '0.001'] + $data)->assertUnprocessable();
+        if ($currency !== 'MXN') {
+            $this->postJson("$url/quote", ['revision' => 1] + $data)->assertJsonValidationErrors('exchange_rate');
+        }
+        $data += ['exchange_rate' => '18.05', 'currency' => 'CAD'];
         $this->postJson("$url/quote", ['revision' => 1] + $data)->assertOk();
+        $this->assertDatabaseHas('project_quotes', ['request_id' => $id, 'currency' => $currency,
+            'rate_units' => $currency === 'MXN' ? 1000000 : 18050000]);
         $this->postJson("$url/publish", ['revision' => 2])->assertForbidden();
         $this->actingAs($client)->getJson('/api/requests')->assertJsonCount(0, 'requests.0.quotes')->assertJsonCount(0, 'candidates');
         $this->actingAs($manager)->postJson("$url/publish", ['revision' => 2])->assertOk();
-        $first = $this->actingAs($client)->getJson('/api/requests')->assertJsonPath('requests.0.quotes.0.amount_cents', 1800005)->json('requests.0.quotes.0.id');
+        $first = $this->actingAs($client)->getJson('/api/requests')->assertJsonPath('requests.0.quotes.0.currency', $currency)->assertJsonPath('requests.0.quotes.0.amount_cents', 1800005)->json('requests.0.quotes.0.id');
         $reply = ['revision' => 3, 'decision' => 'changes', 'quote_id' => $first];
         $this->postJson("$url/respond", $reply)->assertJsonValidationErrors('feedback');
         $this->postJson("$url/respond", $reply + ['feedback' => 'Sin envíos'])->assertOk();
@@ -63,10 +80,14 @@ class ProjectRequestTest extends TestCase
         $project = $this->actingAs($manager)->postJson("$url/start", ['revision' => 8])->assertOk()->json('project_id');
         $this->postJson("$url/start", ['revision' => 8])->assertConflict();
         $this->assertDatabaseCount('projects', 1);
-        $this->assertDatabaseHas('projects', ['id' => $project, 'customer_id' => $client->customer_id, 'price_cents' => 1550000, 'status' => 'active']);
+        $this->assertDatabaseHas('projects', ['id' => $project, 'customer_id' => $client->customer_id, 'price_cents' => $acceptedPesos, 'status' => 'active']);
         $this->assertSame($data['delivery_on'], \App\Models\Project::findOrFail($project)->delivery_date->toDateString());
         $this->assertDatabaseCount('project_movements', 0);
-        $this->assertDatabaseHas('project_events', ['project_id' => $project, 'action' => 'request.started']);
+        $event = \Illuminate\Support\Facades\DB::table('project_events')->where('project_id', $project)->where('action', 'request.started')->first();
+        $auditQuote = json_decode($event->after, true)['quote'];
+        $this->assertSame($currency, $auditQuote['currency']);
+        $this->assertSame(1550000, (int) $auditQuote['amount_cents']);
+        $this->assertSame($acceptedPesos, (int) $auditQuote['mxn_cents']);
         $this->actingAs($author)->getJson("/api/portal/projects/$project")->assertNotFound();
         $this->actingAs($dev)->getJson("/api/portal/projects/$project")->assertOk();
         $this->actingAs($client)->getJson("/api/portal/projects/$project")->assertOk();
@@ -78,7 +99,7 @@ class ProjectRequestTest extends TestCase
         $client = auth()->user();
         $admin = $this->user('administrador');
         $author = $this->user('colaborador');
-        $id = $this->postJson('/api/requests', ['title' => 'Portal', 'brief' => 'Ventas'])->assertCreated()->json('id');
+        $id = $this->postJson('/api/requests', ['title' => 'Portal', 'payment_currency' => 'MXN', 'brief' => 'Ventas'])->assertCreated()->json('id');
         $url = "/api/requests/$id";
         $this->actingAs($admin)->postJson("$url/review", ['revision' => 0, 'estimator_id' => $author->id])->assertOk();
         $this->actingAs($author)->postJson("$url/quote", ['revision' => 1, 'amount' => '100', 'scope' => 'Sitio', 'delivery_on' => today()->toDateString()])->assertOk();

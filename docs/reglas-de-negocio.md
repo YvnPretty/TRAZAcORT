@@ -22,7 +22,7 @@ Este documento describe el comportamiento de la aplicación vigente. Los requisi
 | RN-07 | Solo Administrador y Gestor registran o anulan movimientos. Cada registro tiene un tipo: costo, recargo, factura, anticipo o pago. Facturar no significa cobrar. |
 | RN-08 | El costo total es la suma de los costos base y los recargos vigentes. Un recargo conserva su porcentaje, motivo y base al registrarse. No se suma automáticamente a la facturación ni se recalcula si después cambian los costos. |
 | RN-09 | El total cobrado suma anticipos y pagos vigentes. El saldo pendiente es **facturado menos cobrado**, con un mínimo de cero. Si lo cobrado supera lo facturado, la diferencia se muestra como crédito a favor. Un anticipo no se vuelve a capturar como pago. |
-| RN-10 | El resumen se calcula en MXN. Para un movimiento en USD, EUR, CAD o GBP se conserva la moneda, el importe original, la fecha del movimiento y el tipo de cambio manual en MXN por unidad. Se redondea al centavo. La calculadora de divisas no registra movimientos. |
+| RN-10 | El resumen se calcula en MXN. Para un movimiento en USD o EUR se conserva la moneda, el importe original, la fecha del movimiento y el tipo de cambio manual en MXN por unidad. Se redondea al centavo. La calculadora de divisas no registra movimientos. |
 | RN-11 | Los movimientos no se eliminan. Se pueden anular con motivo; dejan de participar en los totales y su registro queda en auditoría. Si un recargo ya no corresponde, debe anularse o sustituirse de forma explícita. |
 
 **Ejemplo:** si se facturan $30,000 MXN y se registran $10,000 de anticipo y $7,500 de pago, lo cobrado es $17,500 y el saldo pendiente es $12,500. Los costos internos no intervienen en ese cálculo.
@@ -72,3 +72,7 @@ Este documento describe el comportamiento de la aplicación vigente. Los requisi
 La aplicación **registra** facturación y cobros; no emite CFDI ni procesa pagos. La aprobación de gastos queda pendiente. Guardar una versión del presupuesto no equivale a aprobarla.
 
 [Volver al README](../README.md) · [Ver casos de uso](casos-de-uso.md)
+
+### Moneda de pago solicitada
+
+Antes de cotizar, el cliente elige MXN, USD o EUR. El equipo cotiza en esa moneda. Para USD o EUR registra el tipo de cambio manual, en MXN por unidad; cada versión conserva el importe original, la tasa y su equivalente en pesos. El proyecto usa el equivalente MXN para los reportes internos. Las cotizaciones anteriores al cambio conservan su importe en MXN. Enviar o aceptar la cotización no genera cargos.
