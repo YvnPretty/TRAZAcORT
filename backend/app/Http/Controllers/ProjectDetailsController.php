@@ -22,7 +22,7 @@ class ProjectDetailsController extends Controller
         });
 
         return response()->json([
-            'project' => $project->load('customer'), 'milestones' => $stages,
+            'project' => self::flags($project->load('customer')), 'milestones' => $stages,
             'workers' => Economics::workers($project), 'economics' => Economics::summary($project, $rows, $totals),
             'movements' => $rows, 'totals' => $totals,
         ])->header('Cache-Control', 'no-store');
@@ -32,7 +32,8 @@ class ProjectDetailsController extends Controller
     {
         $user = $request->user();
         $own = ProjectAccess::allowed($user)->whereKey($project)
-            ->firstOrFail(['id', 'name', 'status', 'start_date', 'delivery_date', 'technologies']);
+            ->firstOrFail(['id', 'name', 'status', 'start_date', 'delivery_date', 'technologies', 'demo_manager_id']);
+        $own = self::flags($own);
         $code = ProjectAccess::repository($user, $project) !== null;
         if (in_array($user->role, ['colaborador', 'usuario'], true)) {
             return response()->json([
@@ -52,6 +53,15 @@ class ProjectDetailsController extends Controller
             'movements' => $rows->map(fn ($row) => Arr::only((array) $row,
                 ['id', 'kind', 'occurred_on', 'currency', 'original_cents', 'rate_units', 'mxn_cents'])),
         ])->header('Cache-Control', 'no-store');
+    }
+
+    private static function flags(Project $project): Project
+    {
+        if ($project->demo_manager_id !== null) {
+            $project->setAttribute('is_demo', true);
+        }
+
+        return $project->makeHidden('demo_manager_id');
     }
 
     public function audit(Request $request, Project $project): JsonResponse
@@ -80,8 +90,8 @@ class ProjectDetailsController extends Controller
         return response()->json($report)->header('Cache-Control', 'no-store');
     }
 
-    public function projects(): JsonResponse
+    public function projects(Request $request): JsonResponse
     {
-        return response()->json(Project::orderBy('name')->get(['id', 'name']));
+        return response()->json(ProjectAccess::allowed($request->user())->orderBy('name')->get(['id', 'name']));
     }
 }

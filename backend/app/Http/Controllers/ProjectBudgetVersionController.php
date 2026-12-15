@@ -33,6 +33,8 @@ final class ProjectBudgetVersionController extends Controller
 
     public function store(Request $request, Project $project): JsonResponse
     {
+        abort_if($project->demo_manager_id !== null, 409, 'Este proyecto de prueba no registra movimientos financieros.');
+
         $data = $request->validate([
             'label' => ['required', 'string', 'max:100'],
             'note' => ['nullable', 'string', 'max:300'],

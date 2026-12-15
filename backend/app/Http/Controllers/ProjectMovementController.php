@@ -15,6 +15,8 @@ class ProjectMovementController extends Controller
 {
     public function store(Request $request, Project $project): JsonResponse
     {
+        abort_if($project->demo_manager_id !== null, 409, 'Este proyecto de prueba no registra movimientos financieros.');
+
         $extra = $request->input('kind') === 'surcharge';
         $mxn = $request->input('currency') === 'MXN';
         $data = $request->validate([
@@ -58,6 +60,8 @@ class ProjectMovementController extends Controller
 
     public function cancel(Request $request, Project $project, int $movement): JsonResponse
     {
+        abort_if($project->demo_manager_id !== null, 409, 'Este proyecto de prueba no registra movimientos financieros.');
+
         $data = $request->validate(['reason' => ['required', 'string', 'max:180']]);
         DB::transaction(function () use ($request, $project, $movement, $data) {
             Project::query()->lockForUpdate()->findOrFail($project->id);

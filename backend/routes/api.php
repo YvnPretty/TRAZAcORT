@@ -44,6 +44,8 @@ Route::middleware('web')->group(function (): void {
             Route::post('/requests/{id}/simulate-payment', [\App\Http\Controllers\InstantRequestController::class, 'simulate'])->whereNumber('id');
         });
         Route::post('/requests', [ProjectRequestController::class, 'store'])->middleware(RequireRole::class.':cliente');
+        Route::post('/requests/{id}/trial-team/{step}', \App\Http\Controllers\TrialTeamController::class)
+            ->middleware(RequireRole::class.':administrador,gestor')->whereNumber('id')->whereIn('step', ['manager', 'team', 'start']);
         Route::post('/requests/{id}/{step}', [ProjectRequestController::class, 'transition'])
             ->whereNumber('id')->whereIn('step', ['review', 'quote', 'publish', 'respond', 'assign', 'start', 'renew']);
     });

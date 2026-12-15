@@ -33,7 +33,9 @@ final class ProjectTracking
 
     public static function milestones(Project $project): Collection
     {
-        return DB::table('project_milestones')->where('project_id', $project->id)->orderBy('id')->get();
+        return DB::table('project_milestones')->leftJoin('users as stage_assignee', 'project_milestones.assignee_id', '=', 'stage_assignee.id')
+            ->where('project_milestones.project_id', $project->id)->orderBy('project_milestones.id')
+            ->get(['project_milestones.*', 'stage_assignee.name as assignee_name']);
     }
 
     public static function totals(Collection $rows): array

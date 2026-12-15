@@ -12,6 +12,8 @@ final class ProjectEconomicsController extends Controller
 {
     public function plan(Request $request, Project $project): JsonResponse
     {
+        abort_if($project->demo_manager_id !== null, 409, 'Este proyecto de prueba no registra movimientos financieros.');
+
         $amount = ['required', 'numeric', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/D'];
         $data = $request->validate(['price' => $amount, 'budget' => $amount, 'revision' => ['required', 'integer', 'min:0']]);
         DB::transaction(function () use ($project, $data, $request): void {
@@ -29,6 +31,8 @@ final class ProjectEconomicsController extends Controller
 
     public function rate(Request $request, Project $project, int $member): JsonResponse
     {
+        abort_if($project->demo_manager_id !== null, 409, 'Este proyecto de prueba no registra movimientos financieros.');
+
         $data = $request->validate(['rate' => ['required', 'numeric', 'gt:0', 'regex:/^\d{1,6}(?:\.\d{1,2})?$/D'],
             'specialty' => ['required', 'string', 'max:80'], 'previous' => ['present', 'nullable', 'integer']]);
         DB::transaction(function () use ($project, $member, $data, $request): void {

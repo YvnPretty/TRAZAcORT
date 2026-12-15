@@ -35,7 +35,7 @@ export function MovementForm({ save, busy, technologies }) {
   </form>
 }
 
-export function MilestoneForm({ milestone, save, busy, cancel, workers = [], member }) {
+export function MilestoneForm({ milestone, save, busy, cancel, workers = [], member, canAssign = false }) {
   const prior = milestone?.labor ?? []
   const people = new Map([...workers, ...prior].map(w => [w.id, w.name]))
   if (member) people.set(member, 'Mis horas')
@@ -62,6 +62,10 @@ export function MilestoneForm({ milestone, save, busy, cancel, workers = [], mem
     <label>Estado de la etapa<select name="status" value={status} onChange={e => changeStatus(e.target.value)}>
       {Object.entries(stageNames).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
     </select></label>
+    {canAssign && <label>Responsable de la etapa<select name="assignee_id" defaultValue={milestone?.assignee_id ?? ''}>
+      <option value="">Sin asignar</option>
+      {workers.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
+    </select></label>}
     <label>Entrega prevista<input name="due_on" type="date" defaultValue={milestone?.due_on} /></label>
     {status === 'completed' && <label>Fecha real de entrega<input name="completed_on" type="date" max={today()} defaultValue={milestone?.completed_on || today()} required /></label>}
     <label>Horas previstas<input name="planned_hours" type="number" min="0" max="100000" defaultValue={milestone?.planned_hours} /></label>

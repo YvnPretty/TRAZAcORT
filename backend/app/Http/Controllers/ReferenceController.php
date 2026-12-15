@@ -22,6 +22,8 @@ final class ReferenceController extends Controller
             abort_unless($row && DB::table('customers')->where('id', $row->customer_id)->where('active', true)->exists(), 404);
             if ($actor->role === 'cliente') {
                 abort_unless($row->client_id === $actor->id && $row->customer_id === $actor->customer_id, 404);
+            } elseif ($actor->role === 'gestor' && $row->instant_key !== null) {
+                abort_unless((int) $row->manager_id === $actor->id, 404);
             } elseif (! in_array($actor->role, ['administrador', 'gestor'], true)) {
                 abort_unless($row->estimator_id === $actor->id, 404);
             }

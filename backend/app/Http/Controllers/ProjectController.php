@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Support\ProjectAccess;
 use App\Support\ProjectTracking as Tracking;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\JsonResponse;
@@ -12,9 +13,9 @@ use Illuminate\Validation\ValidationException;
 
 class ProjectController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(Project::with('customer')->latest()->get());
+        return response()->json(ProjectAccess::allowed($request->user())->with('customer')->latest()->get());
     }
 
     public function store(Request $request): JsonResponse
@@ -50,6 +51,8 @@ class ProjectController extends Controller
      */
     public function update(Request $request, Project $project): JsonResponse
     {
+        abort_if($project->demo_manager_id !== null && $request->has('customer_id')
+            && (int) $request->input('customer_id') !== $project->customer_id, 409, 'No se puede reasignar el cliente de un proyecto de prueba.');
         if ((string) $request->input('customer_id') === (string) $project->customer_id) {
             $request->offsetUnset('customer_id');
         }
@@ -63,6 +66,9 @@ class ProjectController extends Controller
             'status' => ['sometimes', 'required', 'in:planning,active,paused,completed,cancelled'],
         ]);
 
+        if ($project->demo_manager_id !== null && isset($validated['name']) && ! str_ends_with($validated['name'], ' · Prueba')) {
+            $validated['name'] = mb_substr($validated['name'], 0, 245).' · Prueba';
+        }
         $project = DB::transaction(function () use ($project, $request, $validated) {
             $record = Project::query()->lockForUpdate()->findOrFail($project->id);
             $this->verifyDates($validated + [

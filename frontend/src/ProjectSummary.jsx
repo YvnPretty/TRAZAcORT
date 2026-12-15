@@ -21,7 +21,7 @@ export function MilestoneList({ milestones, edit }) {
     {open.length > 0 && <progress max={open.length} value={completed} aria-label="Avance por etapas" />}
     {next && <p><strong>Próxima entrega:</strong> {next.title} · {day(next.due_on)}</p>}
     {milestones.length === 0 ? <p>Aún no hay etapas registradas.</p> : <ul className="tracking-stages">
-      {milestones.map(m => <li key={m.id}><div><strong>{m.title}</strong>
+      {milestones.map(m => <li key={m.id}><div><strong>{m.title}{m.assignee_name && <small> · {m.assignee_name}</small>}</strong>
         <p>{stageNames[m.status]} · Entrega prevista: {day(m.due_on)}</p>
         {m.completed_on && <p>Entregada el {day(m.completed_on)}</p>}
         {edit && <p>{m.planned_hours ?? '—'} h previstas · {m.actual_hours ?? '—'} h reales</p>}

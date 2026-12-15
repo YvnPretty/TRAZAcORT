@@ -42,8 +42,10 @@ final class ProjectRequestController extends Controller
             $query->where('r.client_id', $actor->id)->where('r.customer_id', $actor->customer_id);
         } elseif (! $management) {
             $query->where('r.estimator_id', $actor->id);
+        } elseif ($actor->role === 'gestor') {
+            $query->where(fn ($q) => $q->whereNull('r.instant_key')->orWhere('r.manager_id', $actor->id));
         }
-        $rows = $query->get(['r.id', 'r.title', 'r.brief', 'r.desired_on', 'r.payment_currency', 'r.status', 'r.revision', 'r.project_id', 'r.instant_payment', 'r.team', 'c.name as customer', 'u.name as estimator']);
+        $rows = $query->get(['r.id', 'r.title', 'r.brief', 'r.desired_on', 'r.payment_currency', 'r.status', 'r.revision', 'r.project_id', 'r.instant_payment', 'r.manager_id', 'r.team', 'c.name as customer', 'u.name as estimator']);
         $quoteFields = ['id', 'request_id', 'version', 'status', 'scope', 'amount_cents', 'currency',
             'rate_units', 'mxn_cents', 'delivery_on', 'feedback', 'decided_at'];
         if (! $client) {
@@ -57,14 +59,21 @@ final class ProjectRequestController extends Controller
             if ($client && $row->status === 'draft') {
                 $row->status = 'reviewing';
             }
+            $row->manager_assigned = $row->manager_id !== null;
             $row->team = $management ? json_decode($row->team ?? '[]', true) : [];
+            if ($client || ! $management) {
+                unset($row->manager_id);
+            }
             if (! $client && ! $management) {
                 $row->project_id = null;
             }
         }
         $candidates = $management ? User::whereIn('role', self::STAFF)->where('active', true)->orderBy('name')->get(['id', 'name']) : [];
 
-        return response()->json(['requests' => $rows, 'candidates' => $candidates, 'today' => today()->toDateString()])->header('Cache-Control', 'no-store');
+        $managers = $actor->role === 'administrador'
+            ? User::where('role', 'gestor')->where('active', true)->orderBy('name')->get(['id', 'name']) : [];
+
+        return response()->json(['requests' => $rows, 'candidates' => $candidates, 'managers' => $managers, 'today' => today()->toDateString()])->header('Cache-Control', 'no-store');
     }
 
     public function store(Request $request): JsonResponse

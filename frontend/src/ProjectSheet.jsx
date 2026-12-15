@@ -65,15 +65,16 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
       <header className="card tracking-card project-heading"><p className="overline">{client ? 'PORTAL DEL CLIENTE' : memberRole === 'usuario' ? 'ESPACIO DEL USUARIO' : collaborator ? 'ESPACIO DEL EQUIPO' : 'FICHA DEL PROYECTO'}</p>
         <h1>{record.project.name}</h1>
         <p><span className={"badge badge-" + record.project.status}>{statuses[record.project.status]}</span> · Inicio: {day(record.project.start_date)} · Entrega: {day(record.project.delivery_date)}</p>
+        {record.project.is_demo && <p>Proyecto de prueba. No registra cobros, facturas ni costos reales.</p>}
         {record.project.technologies && <p>Tecnologías: {record.project.technologies}</p>}
       </header>
       <nav aria-label="Ficha del proyecto" className="project-tabs">
         {[
           ['seguimiento', 'Seguimiento', 'panel'],
           !client && ['horas', 'Horas', 'time'],
-          !portal && ['plan', 'Rentabilidad', 'trend'],
-          !collaborator && ['finanzas', client ? 'Facturas y pagos' : 'Costos y cobros', 'cash'],
-          !portal && ['presupuesto', 'Presupuestos', 'projects'],
+          !portal && !record.project.is_demo && ['plan', 'Rentabilidad', 'trend'],
+          !collaborator && !record.project.is_demo && ['finanzas', client ? 'Facturas y pagos' : 'Costos y cobros', 'cash'],
+          !portal && !record.project.is_demo && ['presupuesto', 'Presupuestos', 'projects'],
           ['referencias', client ? 'Archivos y referencias' : 'Referencias', client ? 'upload' : 'projects'],
           ['mensajes', 'Chat', 'chat'],
           (!client || record.code) && ['codigo', 'Código y Git', 'git'],
@@ -85,7 +86,7 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
       </nav>
       {section === 'equipo' && openUsers ? <ProjectTeam {...{ id, openUsers }} refresh={async () => setRecord(await api(details))} />
         : section === 'plan' && !portal ? <ProjectEconomics {...{ record, save, busy }} />
-        : section === 'horas' && !client ? <HoursReview stages={record.milestones} canReview={!portal} save={save} busy={busy}
+        : section === 'horas' && !client ? <HoursReview stages={record.milestones} canReview={!portal && !record.project.is_demo} save={save} busy={busy}
           edit={stage => { select(stage); setSection('seguimiento') }} />
         : section === 'codigo' && (!client || record.code) ? <ProjectCode {...{ id, portal, client, returned }} />
         : section === 'presupuesto' && !portal ? <BudgetVersions key={id} id={id} totals={record.totals} problem={problem} />
@@ -93,7 +94,7 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
         : section === 'mensajes' ? <ProjectMessages {...{ id, portal, client }} /> : section === 'seguimiento' ? <div className={client ? '' : 'split'}>
         <section className="card tracking-card"><h2>Etapas y entregas</h2><MilestoneList milestones={record.milestones} edit={client ? null : select} /></section>
         {!client && <section className="card tracking-card"><h2>{selected ? 'Editar etapa' : 'Nueva etapa'}</h2>
-          <MilestoneForm key={version} milestone={selected} workers={record.workers} member={record.member_id} {...{save, busy}} cancel={() => select(null)} /></section>}
+          <MilestoneForm key={version} milestone={selected} workers={record.workers} member={record.member_id} canAssign={record.project.is_demo && !portal} {...{save, busy}} cancel={() => select(null)} /></section>}
       </div> : <>
         <section className="card tracking-card"><h2>Resumen en pesos mexicanos</h2><Totals totals={record.totals} internal={!client} /></section>
         <div className={client ? '' : 'split'}>

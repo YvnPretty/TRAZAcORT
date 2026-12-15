@@ -8,6 +8,7 @@ use Illuminate\Support\LazyCollection;
 final class AuditRows
 {
     private const ACTIONS = [
+        'trial.started' => 'Proyecto de prueba iniciado sin cobro',
         'request.started' => 'Cotización aceptada al iniciar el proyecto',
         'team.rate' => 'Tarifa de integrante actualizada', 'plan.updated' => 'Plan financiero actualizado',
         'hours.approved' => 'Horas aprobadas', 'hours.returned' => 'Corrección de horas solicitada',

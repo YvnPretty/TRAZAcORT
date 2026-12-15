@@ -4,6 +4,8 @@ import { day, money } from './tracking'
 import { calculateQuoteCurrency, paymentCurrencies } from './paymentCurrency'
 import { References } from './References'
 import { InstantRequest } from './InstantRequest'
+import { TrialCheckout } from './TrialCheckout'
+import { trialStatus } from './trialStatus'
 import './Requests.css'
 
 const labels = {
@@ -74,10 +76,10 @@ export function Requests({ role, creating, openProject, onStart, problem }) {
       </div> : <div className="request-layout">
         <nav aria-label="Lista de solicitudes">
           {data.requests.map(r => <button key={r.id} disabled={busy} aria-current={item.id === r.id} onClick={() => { select(r.id); setError('') }}>
-            <small>#{r.id} · {r.customer}</small><strong>{r.title}</strong><span>{r.instant_payment ? (r.instant_payment === 'simulated' ? 'Pago simulado' : 'Pago de prueba pendiente') : labels[r.status]}</span>
+            <small>#{r.id} · {r.customer}</small><strong>{r.title}</strong><span>{r.instant_payment ? trialStatus(r) : labels[r.status]}</span>
           </button>)}
         </nav>
-        <RequestDetail key={item.id + '-' + item.revision} {...{ item, data, role, client, staff, save, busy, openProject, refresh }} />
+        <RequestDetail key={item.id + '-' + item.revision} {...{ item, data, role, client, staff, save, busy, openProject, refresh, onStart }} />
       </div>}
   </section>
 }
@@ -93,7 +95,7 @@ function Quote({ quote }) {
   </section>
 }
 
-function RequestDetail({ item, data, role, client, staff, save, busy, openProject, refresh }) {
+function RequestDetail({ item, data, role, client, staff, save, busy, openProject, refresh, onStart }) {
   const [teamChanged, setTeamChanged] = useState(false)
   const [decision, decide] = useState('')
   const { status, quotes, team } = item
@@ -121,7 +123,7 @@ function RequestDetail({ item, data, role, client, staff, save, busy, openProjec
     {(!staff || status !== "started") && <References path={`/requests/${item.id}/references`} client={client} />}
     {quote && <Quote quote={quote} />}
     {previous.length > 0 && <details><summary>Versiones anteriores ({previous.length})</summary>{previous.map(q => <Quote key={q.id} quote={q} />)}</details>}
-    {item.instant_payment ? <TrialCheckout item={item} quote={quote} client={client} refresh={refresh} /> : <fieldset disabled={busy}>
+    {item.instant_payment ? <TrialCheckout {...{item, quote, role, data, refresh, openProject, onStart}} /> : <fieldset disabled={busy}>
       {expired && <p>La fecha de entrega ya pasó. Se necesita una nueva propuesta.</p>}
       {expired && manager && <button className="button" onClick={() => save('renew', {})}>Solicitar nueva cotización</button>}
       {manager && (status === 'submitted' || preparing) && <form className="request-form" onSubmit={submit('review')}>
@@ -185,26 +187,4 @@ function QuoteDraft({ item, quote, today, submit }) {
       <>Total calculado para el cliente: <strong>{money(amount, currency)}</strong></>}</output>
     <button className="button primary" disabled={amount === null}>Enviar a revisión</button>
   </form>
-}
-
-
-function TrialCheckout({ item, quote, client, refresh }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const done = item.instant_payment === 'simulated'
-  async function simulate() {
-    setBusy(true)
-    setError('')
-    try { await api('/requests/' + item.id + '/simulate-payment', { method: 'POST' }); refresh() }
-    catch (failure) { setError(failure.message) }
-    finally { setBusy(false) }
-  }
-  return <section className="request-quote" aria-live="polite">
-    <h3>{done ? 'Pago de prueba simulado' : 'Pago de prueba pendiente'}</h3>
-    <p>{done ? 'El ensayo quedó registrado en Mis solicitudes.' :
-      <>Total de prueba: <strong>{quote && money(quote.amount_cents, quote.currency)}</strong>.</>}</p>
-    <p>No se cobra ni se solicita una tarjeta. Las cotizaciones de prueba no inician proyectos reales.</p>
-    {error && <p role="alert" className="alert">{error}</p>}
-    {client && !done && <button type="button" className="button primary" disabled={busy} onClick={simulate}>Simular pago</button>}
-  </section>
 }

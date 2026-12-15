@@ -20,6 +20,7 @@ class ProjectMilestoneController extends Controller
             'workers' => ['sometimes', 'array', 'max:200'],
             'workers.*.id' => ['required', 'integer', 'distinct', 'min:1'],
             'workers.*.hours' => ['required', 'integer', 'min:1', 'max:100000'],
+            'assignee_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'revision' => ['sometimes', 'integer', 'min:0'],
             'title' => ['required', 'string', 'max:120'],
             'status' => ['required', Rule::in(['planning', 'active', 'paused', 'completed', 'cancelled'])],
@@ -35,6 +36,13 @@ class ProjectMilestoneController extends Controller
         $result = DB::transaction(function () use ($request, $project, $milestone, $row, $data) {
             Project::lockForUpdate()->findOrFail($project->id);
             ProjectAccess::verify($request->user(), $project->id);
+            if (array_key_exists('assignee_id', $data)) {
+                abort_unless($project->demo_manager_id !== null && in_array($request->user()->role, ['gestor', 'administrador'], true), 403);
+                $assignee = $data['assignee_id'];
+                abort_unless($assignee === null || Economics::workers($project)->contains(fn ($worker) => $worker->id === (int) $assignee),
+                    422, 'Asigna la etapa a un integrante activo del proyecto.');
+                $row['assignee_id'] = $assignee;
+            }
             $table = DB::table('project_milestones')->where('project_id', $project->id);
             if ($milestone !== null) {
                 $query = $table->where('id', $milestone);

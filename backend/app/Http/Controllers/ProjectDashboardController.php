@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Project;
+use App\Support\ProjectAccess;
+use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 class ProjectDashboardController extends Controller
 {
-    public function __invoke(): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
-        $projects = Project::query()->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
+        $projects = ProjectAccess::allowed($request->user())->whereNull('demo_manager_id')->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
             ->latest('updated_at')->get(['id', 'name', 'status', 'delivery_date', 'start_date', 'budget_cents', 'price_cents']);
         $ids = $projects->pluck('id');
         $money = DB::table('project_movements')->whereIn('project_id', $ids)->whereNull('voided_at')
@@ -73,9 +74,9 @@ class ProjectDashboardController extends Controller
         }))->header('Cache-Control', 'no-store');
     }
 
-    public function calendar(): JsonResponse
+    public function calendar(Request $request): JsonResponse
     {
-        $projects = Project::query()->with('customer')->get([
+        $projects = ProjectAccess::allowed($request->user())->with('customer')->get([
             'id', 'customer_id', 'name', 'responsible', 'delivery_date', 'status',
         ]);
         $milestones = DB::table('project_milestones')

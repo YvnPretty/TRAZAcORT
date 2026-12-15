@@ -14,6 +14,8 @@ class MilestoneReviewController extends Controller
 {
     public function __invoke(Request $request, Project $project, int $milestone): JsonResponse
     {
+        abort_if($project->demo_manager_id !== null, 409, 'Este proyecto de prueba no registra movimientos financieros.');
+
         $data = $request->validate([
             'revision' => ['required', 'integer', 'min:0'],
             'decision' => ['required', Rule::in(['approved', 'returned'])],
