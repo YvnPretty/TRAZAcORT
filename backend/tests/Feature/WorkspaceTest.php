@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -72,45 +73,59 @@ class WorkspaceTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_public_registration_defaults_to_usuario_when_no_role_is_provided(): void
+    public function test_collaborator_registration_starts_without_projects(): void
     {
         $response = $this->postJson('/api/register', [
             'name' => 'Nuevo colaborador',
             'email' => 'nuevo@example.test',
             'password' => 'strong-password',
             'password_confirmation' => 'strong-password',
+            'role' => 'colaborador',
         ]);
 
-        $response->assertCreated()->assertJsonPath('user.role', 'usuario')
+        $response->assertCreated()->assertJsonPath('user.role', 'colaborador')
             ->assertJsonMissingPath('user.password');
         $this->assertDatabaseHas('users', [
             'email' => 'nuevo@example.test',
-            'role' => 'usuario',
+            'role' => 'colaborador',
             'active' => true,
         ]);
         $this->assertAuthenticated();
+        $this->assertDatabaseCount('customers', 0);
+        $this->getJson('/api/portal/projects')->assertOk()->assertJsonCount(0, 'projects');
         $this->assertNotSame('strong-password', User::where('email', 'nuevo@example.test')->value('password'));
         $this->getJson('/api/users')->assertForbidden();
     }
 
-    public function test_public_registration_always_creates_usuario_role(): void
+    public function test_client_registration_creates_a_separate_customer_even_with_a_matching_email(): void
     {
-        foreach (['colaborador', 'usuario', 'cliente', 'administrador'] as $requestedRole) {
-            $email = $requestedRole.'@example.test';
-            $this->postJson('/api/register', [
-                'name' => 'Nuevo usuario',
-                'email' => $email,
-                'password' => 'strong-password',
-                'password_confirmation' => 'strong-password',
-                'role' => $requestedRole,
-            ])->assertCreated()->assertJsonPath('user.role', 'usuario');
+        $email = 'cliente@example.test';
+        $existing = Customer::create(['name' => 'Otra ficha', 'email' => $email, 'active' => true]);
+        $this->postJson('/api/register', [
+            'name' => 'Ana', 'email' => $email, 'role' => 'cliente',
+            'password' => 'strong-password', 'password_confirmation' => 'strong-password',
+        ])->assertCreated()->assertJsonPath('user.role', 'cliente');
 
-            $this->assertDatabaseHas('users', [
-                'email' => $email,
-                'role' => 'usuario',
-                'active' => true,
-            ]);
+        $user = User::where('email', $email)->firstOrFail();
+        $this->assertAuthenticatedAs($user);
+        $this->assertNotSame($existing->id, $user->customer_id);
+        $this->assertDatabaseHas('customers', ['id' => $user->customer_id, 'email' => $email, 'name' => 'Ana']);
+        $this->getJson('/api/portal/projects')->assertOk()->assertJsonCount(0, 'projects');
+        $this->getJson('/api/users')->assertForbidden();
+    }
+
+    public function test_registration_rejects_other_roles_and_external_customer_links(): void
+    {
+        $data = ['name' => 'Ana', 'email' => 'ana@example.test', 'password' => 'strong-password',
+            'password_confirmation' => 'strong-password'];
+        foreach (['administrador', 'usuario', null] as $role) {
+            $this->postJson('/api/register', $data + ['role' => $role])->assertUnprocessable()->assertJsonValidationErrors('role');
         }
+        $this->postJson('/api/register', $data + ['role' => 'cliente', 'customer_id' => 1])
+            ->assertUnprocessable()->assertJsonValidationErrors('customer_id');
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('customers', 0);
     }
 
     public function test_public_registration_validates_password_and_unique_email(): void
@@ -118,7 +133,7 @@ class WorkspaceTest extends TestCase
         User::factory()->create(['email' => 'existing@example.test']);
 
         $this->postJson('/api/register', [
-            'name' => 'Nuevo usuario',
+            'name' => 'Nuevo usuario', 'role' => 'cliente',
             'email' => 'existing@example.test',
             'password' => 'short',
             'password_confirmation' => 'different',

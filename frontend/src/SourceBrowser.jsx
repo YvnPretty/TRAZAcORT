@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { groupPaths, sourceRequest } from './sourceRequests'
 
 export function SourceBrowser({ endpoint, commit, repository, close, cache }) {
+  const [wrap, setWrap] = useState(false)
   const [path, setPath] = useState('')
   const [index, setIndex] = useState(null)
   const [result, setResult] = useState(null)
@@ -40,6 +41,7 @@ export function SourceBrowser({ endpoint, commit, repository, close, cache }) {
   return <section className="card tracking-card source-card" aria-label="Archivos del commit">
     <div className="tracking-actions">
       <button className="button" type="button" onClick={close}>Volver a los commits</button>
+      {isFile && <button className="button" aria-pressed={wrap} onClick={() => setWrap(!wrap)}>{wrap ? 'Líneas originales' : 'Ajustar líneas'}</button>}
       <a className="button" href={url} target="_blank" rel="noreferrer">{isFile ? 'Abrir archivo en GitHub' : 'Abrir árbol en GitHub'}</a>
     </div>
     <h3>Archivos del commit <code>{commit.sha.slice(0, 7)}</code></h3>
@@ -59,7 +61,7 @@ export function SourceBrowser({ endpoint, commit, repository, close, cache }) {
           <button className="button" onClick={() => open(item.path)}>{item.name}</button><span>{item.type === 'dir' ? 'Carpeta' : 'Archivo'}</span>
         </li>)}</ul>
       </> : !result ? <p role="status">Cargando {segments.at(-1)}…</p>
-      : result.kind === 'file' ? <pre className="source-code"><code>{result.text}</code></pre>
+      : result.kind === 'file' ? <pre tabIndex={0} className={wrap ? "source-code wrapped" : "source-code"}><code>{result.text}</code></pre>
         : <p>La vista previa solo admite archivos de texto UTF-8 de hasta 150 kB.</p>}
   </section>
 }

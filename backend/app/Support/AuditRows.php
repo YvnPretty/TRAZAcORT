@@ -8,6 +8,10 @@ use Illuminate\Support\LazyCollection;
 final class AuditRows
 {
     private const ACTIONS = [
+        'request.started' => 'Cotización aceptada al iniciar el proyecto',
+        'team.rate' => 'Tarifa de integrante actualizada', 'plan.updated' => 'Plan financiero actualizado',
+        'hours.approved' => 'Horas aprobadas', 'hours.returned' => 'Corrección de horas solicitada',
+        'hours.reset' => 'Revisión de horas invalidada',
         'project.created' => 'Proyecto creado', 'project.updated' => 'Proyecto editado',
         'milestone.created' => 'Etapa creada', 'milestone.updated' => 'Etapa editada',
         'movement.created' => 'Movimiento registrado', 'movement.voided' => 'Movimiento anulado',
@@ -15,8 +19,10 @@ final class AuditRows
         'team.assigned' => 'Integrante asignado', 'team.removed' => 'Acceso al proyecto retirado',
         'repository.proposed' => 'Repositorio propuesto', 'budget.version_saved' => 'Versión de presupuesto guardada',
     ];
+
     private const KINDS = ['cost' => 'Costo interno', 'invoice' => 'Factura', 'advance' => 'Anticipo',
         'payment' => 'Pago', 'surcharge' => 'Recargo'];
+
     private const FIELDS = [
         'name' => 'Nombre', 'title' => 'Título', 'status' => 'Estado', 'responsible' => 'Responsable',
         'technologies' => 'Tecnologías', 'customer_id' => 'Cliente (ID)', 'start_date' => 'Inicio',
@@ -64,13 +70,39 @@ final class AuditRows
     {
         if (in_array($action, ['movement.created', 'movement.voided'], true)) {
             $parts = [$after['concept'] ?? ''];
-            if (isset($after['occurred_on'])) $parts[] = 'Fecha del movimiento: '.$after['occurred_on'];
+            if (isset($after['technology'])) {
+                $parts[] = $after['technology'];
+            }
+            if (isset($after['worker'])) {
+                $parts[] = 'MXN '.self::decimal($after['worker']['hourly_cents']).' por hora';
+            }
+            if (isset($after['occurred_on'])) {
+                $parts[] = 'Fecha del movimiento: '.$after['occurred_on'];
+            }
             if (isset($after['percent_units'], $after['base_cents'])) {
                 $parts[] = self::decimal((int) $after['percent_units']).'% sobre MXN '.self::decimal((int) $after['base_cents']);
             }
-            if (isset($after['void_reason'])) $parts[] = 'Motivo: '.$after['void_reason'];
+            if (isset($after['void_reason'])) {
+                $parts[] = 'Motivo: '.$after['void_reason'];
+            }
 
             return implode(' · ', array_filter($parts));
+        }
+        if ($action === 'request.started') {
+            $quote = $after['quote'];
+
+            return sprintf('Solicitud #%d · v%d · MXN %s · Cliente #%d · Aceptada %s · Entrega %s · %s',
+                $after['request_id'], $quote['version'], self::decimal($quote['amount_cents']), $after['client_id'], $quote['decided_at'], $quote['delivery_on'], $quote['scope']);
+        }
+        if (str_starts_with($action, 'hours.')) {
+            return ($after['title'] ?? 'Etapa').' · '.($after['actual_hours'] ?? '—').' h reales'
+                .(isset($after['review_reason']) ? ' · '.$after['review_reason'] : '');
+        }
+        if ($action === 'team.rate') {
+            return 'Integrante #'.$after['user_id'].' · '.$after['specialty'].' · MXN '.self::decimal($after['hourly_cents']).'/h';
+        }
+        if ($action === 'plan.updated') {
+            return 'Contrato MXN '.self::decimal($after['price_cents']).' · Presupuesto MXN '.self::decimal($after['budget_cents']);
         }
         if ($action === 'budget.version_saved') {
             return 'Versión '.($after['number'] ?? '—').' · '.($after['label'] ?? '')
@@ -79,14 +111,20 @@ final class AuditRows
         if ($action === 'message.created') {
             return 'Visibilidad: '.(($after['visibility'] ?? '') === 'shared' ? 'Cliente y equipo' : 'Equipo');
         }
-        if (!str_starts_with($action, 'project.') && !str_starts_with($action, 'milestone.')) return '';
+        if (! str_starts_with($action, 'project.') && ! str_starts_with($action, 'milestone.')) {
+            return '';
+        }
 
         $parts = [];
         foreach (self::FIELDS as $key => $label) {
             $value = $after[$key] ?? null;
-            if ($value === null && !array_key_exists($key, $before)) continue;
+            if ($value === null && ! array_key_exists($key, $before)) {
+                continue;
+            }
             $previous = $before[$key] ?? null;
-            if ($value === $previous) continue;
+            if ($value === $previous) {
+                continue;
+            }
             $render = fn ($x) => is_array($x) ? implode(', ', array_filter($x, 'is_string')) : ($x ?? '—');
             $parts[] = $label.': '.($before ? $render($previous).' → ' : '').$render($value);
         }

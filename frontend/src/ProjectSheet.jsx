@@ -1,3 +1,8 @@
+import { ProjectEconomics } from './ProjectEconomics'
+import { References } from './References'
+import { Icon } from './Brand'
+import './Development.css'
+import { HoursReview } from './HoursReview'
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { statuses } from './modules'
@@ -41,46 +46,61 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
       return true
     } catch (e) {
       setError(e.message)
+      if (e.status === 409 && path.startsWith('/milestones/')) {
+        try { setRecord(await api(details)); select(null); setError('La etapa cambió. Revisa los datos actualizados antes de continuar.') }
+        catch { setError('La etapa cambió. Vuelve a abrir la ficha antes de continuar.') }
+      }
       if ([401, 419].includes(e.status)) await problem(e)
       return false
     } finally { setBusy(false) }
   }
 
   const select = value => { setSelected(value); setVersion(v => v + 1) }
-  return <div className="tracking">
+  return <div className="tracking project-space">
     <div className="tracking-actions"><button className="button" onClick={close}>{portal ? 'Volver a mis proyectos' : 'Volver a proyectos'}</button>
       {!portal && audit && record && <button className="button" onClick={() => audit(record?.project)}>Ver auditoría</button>}</div>
     {error && <p className="alert" role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {record ? <>
-      <header className="card tracking-card"><p className="overline">{client ? 'PORTAL DEL CLIENTE' : memberRole === 'usuario' ? 'ESPACIO DEL USUARIO' : collaborator ? 'ESPACIO DEL EQUIPO' : 'FICHA DEL PROYECTO'}</p>
+      <header className="card tracking-card project-heading"><p className="overline">{client ? 'PORTAL DEL CLIENTE' : memberRole === 'usuario' ? 'ESPACIO DEL USUARIO' : collaborator ? 'ESPACIO DEL EQUIPO' : 'FICHA DEL PROYECTO'}</p>
         <h1>{record.project.name}</h1>
-        <p>{statuses[record.project.status]} · Inicio: {day(record.project.start_date)} · Entrega: {day(record.project.delivery_date)}</p>
+        <p><span className={"badge badge-" + record.project.status}>{statuses[record.project.status]}</span> · Inicio: {day(record.project.start_date)} · Entrega: {day(record.project.delivery_date)}</p>
         {record.project.technologies && <p>Tecnologías: {record.project.technologies}</p>}
       </header>
-      <nav aria-label="Ficha del proyecto" className="tracking-actions">
-        <button className={'button ' + (section === 'seguimiento' ? 'primary' : '')} aria-pressed={section === 'seguimiento'} onClick={() => setSection('seguimiento')}>Seguimiento</button>
-        {!collaborator && <button className={'button ' + (section === 'finanzas' ? 'primary' : '')} aria-pressed={section === 'finanzas'} onClick={() => setSection('finanzas')}>{client ? 'Facturas y pagos' : 'Costos y cobros'}</button>}
-        {!portal && <button className={'button ' + (section === 'presupuesto' ? 'primary' : '')}
-          aria-pressed={section === 'presupuesto'} onClick={() => setSection('presupuesto')}>Presupuestos</button>}
-        <button className={'button ' + (section === 'mensajes' ? 'primary' : '')} aria-pressed={section === 'mensajes'} onClick={() => setSection('mensajes')}>Mensajes</button>
-        {(!client || record.code) && <button className={'button ' + (section === 'codigo' ? 'primary' : '')} aria-pressed={section === 'codigo'} onClick={() => setSection('codigo')}>Código</button>}
-        {openUsers && <button className={'button ' + (section === 'equipo' ? 'primary' : '')} aria-pressed={section === 'equipo'} onClick={() => setSection('equipo')}>Equipo</button>}
+      <nav aria-label="Ficha del proyecto" className="project-tabs">
+        {[
+          ['seguimiento', 'Seguimiento', 'panel'],
+          !client && ['horas', 'Horas', 'time'],
+          !portal && ['plan', 'Rentabilidad', 'trend'],
+          !collaborator && ['finanzas', client ? 'Facturas y pagos' : 'Costos y cobros', 'cash'],
+          !portal && ['presupuesto', 'Presupuestos', 'projects'],
+          ['referencias', client ? 'Archivos y referencias' : 'Referencias', client ? 'upload' : 'projects'],
+          ['mensajes', 'Chat', 'chat'],
+          (!client || record.code) && ['codigo', 'Código y Git', 'git'],
+          openUsers && ['equipo', 'Equipo', 'customers'],
+        ].filter(Boolean).map(([key, title, icon]) =>
+          <button key={key} aria-pressed={section === key} onClick={() => { setSection(key); setNotice(''); setError('') }}>
+            <Icon name={icon} />{title}
+          </button>)}
       </nav>
-      {section === 'equipo' && openUsers ? <ProjectTeam {...{ id, openUsers }} />
+      {section === 'equipo' && openUsers ? <ProjectTeam {...{ id, openUsers }} refresh={async () => setRecord(await api(details))} />
+        : section === 'plan' && !portal ? <ProjectEconomics {...{ record, save, busy }} />
+        : section === 'horas' && !client ? <HoursReview stages={record.milestones} canReview={!portal} save={save} busy={busy}
+          edit={stage => { select(stage); setSection('seguimiento') }} />
         : section === 'codigo' && (!client || record.code) ? <ProjectCode {...{ id, portal, client, returned }} />
         : section === 'presupuesto' && !portal ? <BudgetVersions key={id} id={id} totals={record.totals} problem={problem} />
+        : section === 'referencias' ? <div className="card tracking-card"><References path={`/projects/${id}/references`} client={client} project expanded={client} /></div>
         : section === 'mensajes' ? <ProjectMessages {...{ id, portal, client }} /> : section === 'seguimiento' ? <div className={client ? '' : 'split'}>
         <section className="card tracking-card"><h2>Etapas y entregas</h2><MilestoneList milestones={record.milestones} edit={client ? null : select} /></section>
         {!client && <section className="card tracking-card"><h2>{selected ? 'Editar etapa' : 'Nueva etapa'}</h2>
-          <MilestoneForm key={version} milestone={selected} {...{save, busy}} cancel={() => select(null)} /></section>}
+          <MilestoneForm key={version} milestone={selected} workers={record.workers} member={record.member_id} {...{save, busy}} cancel={() => select(null)} /></section>}
       </div> : <>
         <section className="card tracking-card"><h2>Resumen en pesos mexicanos</h2><Totals totals={record.totals} internal={!client} /></section>
         <div className={client ? '' : 'split'}>
           <section className="card tracking-card"><h2>Movimientos</h2><Movements rows={record.movements} internal={!client} selectVoid={setVoiding} /></section>
           {!client && <section className="card tracking-card">
             {voiding ? <VoidForm key={voiding.id} row={voiding} {...{save, busy}} cancel={() => setVoiding(null)} />
-              : <><h2>Nuevo movimiento</h2><MovementForm {...{save, busy}} /></>}
+              : <><h2>Nuevo movimiento</h2><MovementForm technologies={record.project.technologies} {...{save, busy}} /></>}
           </section>}
         </div>
         {!client && <CurrencyCalculator />}

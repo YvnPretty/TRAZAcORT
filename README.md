@@ -19,7 +19,7 @@ Sistema de gestión de proyectos de software. Reúne el avance de las entregas, 
 
 ## Qué hace el sistema
 
-- **Seguimiento:** organiza proyectos por cliente y registra etapas, fechas de entrega y horas previstas y reales.
+- **Seguimiento:** organiza proyectos por cliente y registra etapas, fechas de entrega y horas previstas y reales. En **Proyectos → Abrir ficha → Horas**, Administración y Gestión aprueban horas o solicitan correcciones. Al actualizar una instalación existente, ejecuta `php artisan migrate` en el backend antes de usar esta versión.
 - **Costos y cobros:** separa costos internos, facturación, anticipos y pagos. Calcula saldos y conserva el tipo de cambio de cada operación en otra moneda.
 - **Presupuestos:** guarda y compara versiones de costos y recargos con sus importes y tipos de cambio originales. No altera los cobros.
 - **Colaboración:** permite asignar integrantes por proyecto, publicar notas internas o compartir mensajes con el cliente.

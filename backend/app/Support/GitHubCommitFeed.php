@@ -12,13 +12,15 @@ final class GitHubCommitFeed
     public static function load(string $repository, string $branch): array
     {
         $key = 'github-commits:'.hash('sha256', strtolower($repository)."\n".$branch);
+
         return Cache::remember($key, 75, function () use ($repository, $branch) {
             try {
                 $response = Http::withHeaders([
                     'Accept' => 'application/vnd.github+json',
                     'X-GitHub-Api-Version' => '2022-11-28',
                     'User-Agent' => 'TrazaCost-Project-Commits',
-                ])->withOptions(['allow_redirects' => false])->connectTimeout(3)->timeout(7)
+                ])->withOptions(['allow_redirects' => false])->connectTimeout(4)->timeout(8)
+                    ->retry(2, 200, static fn (\Throwable $error): bool => $error instanceof ConnectionException, throw: false)
                     ->get('https://api.github.com/repos/'.$repository.'/commits', ['sha' => $branch, 'per_page' => 12]);
             } catch (ConnectionException) {
                 abort(502, 'No fue posible conectar con GitHub. Vuelve a intentar.');
@@ -32,13 +34,13 @@ final class GitHubCommitFeed
                 ]);
             }
             $items = $response->status() === 409 ? [] : $response->json();
-            abort_if(($response->status() !== 409 && !$response->successful()) || !is_array($items) || !array_is_list($items),
+            abort_if(($response->status() !== 409 && ! $response->successful()) || ! is_array($items) || ! array_is_list($items),
                 502, 'GitHub no devolvió una lista válida de commits.');
 
             $mapped = [];
             foreach ($items as $item) {
                 $sha = data_get($item, 'sha');
-                if (!is_string($sha) || !preg_match('/\A[a-f0-9]{40}\z/i', $sha)) {
+                if (! is_string($sha) || ! preg_match('/\A[a-f0-9]{40}\z/i', $sha)) {
                     continue;
                 }
                 $author = data_get($item, 'commit.author.name');

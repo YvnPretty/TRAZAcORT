@@ -45,11 +45,12 @@ export function DashboardTracking({ openProject }) {
           </button>)}</div>
         </div>}
         <div className="table-wrap"><table><thead><tr>
-          <th>Proyecto</th><th>Estado</th><th>Etapas</th><th>Facturado</th><th>Cobrado</th><th>Pendiente</th>
+          <th>Proyecto</th><th>Estado</th><th>Etapas</th><th>Costo</th><th>Utilidad proyectada</th><th>Facturado</th><th>Cobrado</th><th>Pendiente</th>
         </tr></thead><tbody>{rows.map(row => <tr key={row.id}>
           <td><button className="button" onClick={() => openProject(row.id)}>{row.name}</button></td>
           <td><span className={row.overdue ? 'badge badge-cancelled' : 'badge'}>{row.overdue ? 'Vencido' : row.status}</span></td>
-          <td>{row.completed} de {row.stages}</td><td>{money(row.invoiced)}</td>
+          <td>{row.completed} de {row.stages}</td> <td>{money(row.cost)}{row.over_budget && <div className="loss">Sobrepresupuesto</div>}</td>
+          <td className={row.profit < 0 ? 'loss' : ''}>{row.profit == null ? '—' : money(row.profit)}</td><td>{money(row.invoiced)}</td>
           <td>{money(row.collected)}</td><td>{money(row.balance)}</td>
         </tr>)}</tbody></table></div>
       </>}

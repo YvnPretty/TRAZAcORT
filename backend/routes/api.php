@@ -4,21 +4,25 @@ use App\Http\Controllers\AuditExportController;
 use App\Http\Controllers\ClientPortalController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GitHubAccountController;
-use App\Http\Controllers\RepositoryPickerController;
-use App\Http\Controllers\RepositoryProposalController;
+use App\Http\Controllers\MilestoneReviewController;
+use App\Http\Controllers\ProjectBudgetComparisonController;
+use App\Http\Controllers\ProjectBudgetVersionController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDashboardController;
-use App\Http\Controllers\ProjectBudgetVersionController;
-use App\Http\Controllers\ProjectBudgetComparisonController;
 use App\Http\Controllers\ProjectDetailsController;
+use App\Http\Controllers\ProjectEconomicsController;
 use App\Http\Controllers\ProjectMessageController;
 use App\Http\Controllers\ProjectMilestoneController;
 use App\Http\Controllers\ProjectMovementController;
 use App\Http\Controllers\ProjectRepositoryController;
+use App\Http\Controllers\ProjectRequestController;
 use App\Http\Controllers\ProjectSourceController;
 use App\Http\Controllers\ProjectTeamController;
 use App\Http\Controllers\QuoteEstimateController;
+use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\RepositoryPickerController;
+use App\Http\Controllers\RepositoryProposalController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\RequireRole;
@@ -27,6 +31,18 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'TrazaCost API']));
 
 Route::middleware('web')->group(function (): void {
+    Route::middleware(['auth', RequireRole::class.':cliente,gestor,administrador,colaborador,usuario'])->group(function (): void {
+        Route::prefix('{scope}/{id}/references')->where(['scope' => 'requests|projects', 'id' => '[1-9][0-9]*'])->group(function (): void {
+            Route::get('/', [ReferenceController::class, 'index']);
+            Route::post('/', [ReferenceController::class, 'store'])->middleware([RequireRole::class.':cliente', 'throttle:15,1']);
+            Route::get('/{file}', [ReferenceController::class, 'file'])->whereNumber('file');
+        });
+        Route::get('/requests', [ProjectRequestController::class, 'index']);
+        Route::post('/requests', [ProjectRequestController::class, 'store'])->middleware(RequireRole::class.':cliente');
+        Route::post('/requests/{id}/{step}', [ProjectRequestController::class, 'transition'])
+            ->whereNumber('id')->whereIn('step', ['review', 'quote', 'publish', 'respond', 'assign', 'start', 'renew']);
+    });
+
     Route::get('/session', [SessionController::class, 'show']);
     Route::post('/session', [SessionController::class, 'store'])->middleware('throttle:8,1');
     Route::post('/register', RegistrationController::class)->middleware('throttle:5,1');
@@ -67,6 +83,8 @@ Route::middleware('web')->group(function (): void {
         Route::apiResource('projects', ProjectController::class)->except(['destroy']);
         Route::get('/project-overview', ProjectDashboardController::class);
         Route::get('/calendar', [ProjectDashboardController::class, 'calendar']);
+        Route::put('/projects/{project}/plan', [ProjectEconomicsController::class, 'plan']);
+        Route::put('/projects/{project}/rates/{member}', [ProjectEconomicsController::class, 'rate'])->whereNumber('member');
         Route::get('/projects/{project}/details', [ProjectDetailsController::class, 'show']);
         Route::get('/projects/{project}/budget-versions', [ProjectBudgetVersionController::class, 'index']);
         Route::get('/projects/{project}/budget-versions/{budgetVersion}', [ProjectBudgetVersionController::class, 'show'])
@@ -86,6 +104,8 @@ Route::middleware('web')->group(function (): void {
         Route::post('/projects/{project}/messages', [ProjectMessageController::class, 'store'])->whereNumber('project')->middleware('throttle:30,1');
         Route::post('/projects/{project}/movements', [ProjectMovementController::class, 'store']);
         Route::post('/projects/{project}/movements/{movement}/void', [ProjectMovementController::class, 'cancel'])->whereNumber('movement');
+        Route::post('/projects/{project}/milestones/{milestone}/review', MilestoneReviewController::class)
+            ->whereNumber('milestone');
         Route::post('/projects/{project}/milestones', [ProjectMilestoneController::class, 'save']);
         Route::patch('/projects/{project}/milestones/{milestone}', [ProjectMilestoneController::class, 'save'])->whereNumber('milestone');
     });

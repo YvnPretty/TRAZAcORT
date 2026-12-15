@@ -12,7 +12,7 @@ class ProjectDashboardController extends Controller
     public function __invoke(): JsonResponse
     {
         $projects = Project::query()->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
-            ->latest('updated_at')->get(['id', 'name', 'status', 'delivery_date', 'start_date']);
+            ->latest('updated_at')->get(['id', 'name', 'status', 'delivery_date', 'start_date', 'budget_cents', 'price_cents']);
         $ids = $projects->pluck('id');
         $money = DB::table('project_movements')->whereIn('project_id', $ids)->whereNull('voided_at')
             ->selectRaw('project_id, kind, SUM(mxn_cents) AS amount')
@@ -52,10 +52,14 @@ class ProjectDashboardController extends Controller
                     || $overdueMilestone !== null
                 );
 
+            $cost = (int) ($amounts['cost'] ?? 0) + (int) ($amounts['surcharge'] ?? 0);
+
             return [
+                'over_budget' => $p->budget_cents !== null && $cost > $p->budget_cents,
+                'profit' => $p->price_cents === null ? null : $p->price_cents - $cost,
                 'id' => $p->id, 'name' => $p->name, 'status' => $p->status,
                 'completed' => (int) ($counts['completed'] ?? 0), 'stages' => (int) $counts->sum(),
-                'cost' => (int) ($amounts['cost'] ?? 0) + (int) ($amounts['surcharge'] ?? 0),
+                'cost' => $cost,
                 'invoiced' => $invoiced, 'collected' => $collected,
                 'balance' => max(0, $invoiced - $collected), 'latest' => $latest[$p->id] ?? null,
                 'delivery_date' => $p->delivery_date?->toDateString(),

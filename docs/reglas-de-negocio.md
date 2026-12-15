@@ -8,7 +8,7 @@ Este documento describe el comportamiento de la aplicación vigente. Los requisi
 
 | ID | Regla |
 | --- | --- |
-| RN-01 | El acceso requiere una cuenta activa. El administrador registra usuarios y asigna el perfil. Los permisos se comprueban en el servidor, no solo en la interfaz. |
+| RN-01 | El acceso requiere una cuenta activa. El registro público permite elegir Cliente o Colaborador. Cada cliente nuevo recibe una ficha propia. El colaborador accede a los proyectos que le asigne el administrador. Los demás perfiles requieren alta administrativa. Los permisos se comprueban en el servidor, no solo en la interfaz. |
 | RN-02 | Administrador y Gestor gestionan la cartera. Solo el Administrador da de alta cuentas y asigna o retira Programadores y Usuarios. Ambos perfiles trabajan únicamente en los proyectos a los que están asignados y no acceden a finanzas. Las cuentas existentes de Colaborador conservan sus permisos y se muestran como Programador; las altas públicas nuevas usan el perfil Usuario. |
 | RN-03 | Cada proyecto se vincula a un cliente. Para una asignación nueva o un cambio de cliente, el cliente de destino debe estar activo. Desactivar un cliente conserva sus proyectos, pero impide que el portal muestre los proyectos de ese cliente. |
 | RN-04 | El cliente solo puede consultar proyectos asociados a su cuenta. Puede consultar etapas, facturas, anticipos y pagos, pero no costos internos, horas internas, notas internas ni auditoría. |
@@ -43,8 +43,32 @@ Este documento describe el comportamiento de la aplicación vigente. Los requisi
 | RN-16 | Administrador y Gestor pueden guardar una versión numerada del presupuesto interno. Se conserva autor, fecha, nota opcional y el importe de costos y recargos vigentes al momento de guardar. |
 | RN-17 | Las versiones no se editan ni se recalculan. Un cambio posterior se guarda como una versión nueva; comparar versiones no modifica la facturación ni el saldo del proyecto. |
 
+## Revisión interna de horas
+
+**RN-18.** Cada etapa con horas reales capturadas aparece en **Horas** para el equipo asignado. Cero horas es una captura válida. La ficha excluye las etapas canceladas y distingue las etapas sin captura. Los totales reflejan el proyecto completo aunque se filtre la lista.
+
+**RN-19.** El Administrador o Gestor puede aprobar las horas o solicitar una corrección con motivo. El equipo corrige desde Seguimiento. Cambiar el título, las horas previstas o las reales, o cancelar la etapa, invalida la revisión. Cambiar solo la fecha conserva la decisión. La auditoría guarda cada decisión y su invalidación. Una ficha desactualizada debe recargarse antes de guardar.
+
+**RN-20.** El cliente no recibe las horas ni los comentarios de revisión. La aprobación registra costos internos por integrante. La facturación y los cobros siguen siendo independientes.
+
+**RN-21.** En Rentabilidad, Administración y Gestión fijan el precio contratado, el presupuesto máximo de costos y las tarifas del equipo por proyecto en MXN. El margen proyectado divide el precio menos los costos vigentes entre el precio. Sin precio positivo, el margen queda sin calcular. Un costo superior al presupuesto activa una alerta. Las versiones de presupuesto siguen siendo cortes históricos independientes.
+
+**RN-22.** Cada integrante registra sus propias horas y el gestor puede distribuir el total. Al guardar una captura se conserva su tarifa. Una captura sin tarifa debe volver a guardarse después de configurarla. Si se modifica la cantidad de horas de una persona se aplica su tarifa vigente a esa nueva captura. Las horas sin cambios conservan su valor.
+
+**RN-23.** Una aprobación requiere que el desglose cubra todas las horas con tarifa. Se genera un movimiento de costo por integrante. Solo Gestión o Administración pueden invalidar etapas ya costeadas. La invalidación anula los movimientos derivados y deja evidencia de la operación. Los recargos anteriores conservan su base original. Los costos manuales pueden clasificarse por tecnología. El equipo y el cliente no reciben las tarifas.
+
+**RN-24.** El chat mantiene separados el canal interno y el compartido. Los clientes solo acceden al segundo. Cada canal muestra hasta 100 mensajes y se actualiza cada 15 segundos mientras está abierto.
+
+## Solicitudes y cotizaciones
+
+**RN-25.** El cliente solicita un proyecto desde su cuenta activa. Un gestor o administrador revisa la solicitud y elige a un integrante activo para preparar la cotización. Este encargo solo permite cotizar.
+
+**RN-26.** Gestión o Administración publica la propuesta. Solo la cuenta solicitante puede aceptar la versión vigente o pedir cambios con un comentario. Cada nueva propuesta conserva el historial de alcance, precio en MXN y entrega. Si la fecha pasa, se requiere otra propuesta y otra aceptación.
+
+**RN-27.** Tras la aceptación, Administración asigna uno o más integrantes activos. Gestión o Administración inicia el proyecto en una sola operación que registra precio, entrega, integrantes y evidencia de aceptación. El presupuesto interno, la facturación y los cobros se gestionan por separado.
+
 ## Límites de la versión
 
-La aplicación **registra** facturación y cobros; no emite CFDI ni procesa pagos. La aprobación formal de horas y gastos no forma parte del flujo desplegado. Guardar una versión del presupuesto no equivale a aprobarla.
+La aplicación **registra** facturación y cobros; no emite CFDI ni procesa pagos. La aprobación de gastos queda pendiente. Guardar una versión del presupuesto no equivale a aprobarla.
 
 [Volver al README](../README.md) · [Ver casos de uso](casos-de-uso.md)

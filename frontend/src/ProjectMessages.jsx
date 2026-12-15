@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { roles } from './modules'
+import { Icon } from './Brand'
 
 const stamp = value => {
   const date = new Date(value?.includes('T') ? value : value?.replace(' ', 'T') + 'Z')
@@ -9,55 +10,91 @@ const stamp = value => {
 
 export function ProjectMessages({ id, client, portal }) {
   const path = (portal ? '/portal/projects/' : '/projects/') + id + '/messages'
-  const [messages, setMessages] = useState(null)
+  const [channel, setChannel] = useState(client ? 'shared' : 'internal')
+  const [drafts, setDrafts] = useState({ internal: '', shared: '' })
+  const [messages, setMessages] = useState({})
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [notice, setNotice] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const thread = useRef(null)
+  const scroll = useRef(true)
+  const rows = messages[channel]
+  const shared = channel === 'shared'
   useEffect(() => {
     let active = true
-    api(path).then(rows => { if (active) { setMessages(rows); setError('') } })
-      .catch(e => { if (active) setError(e.message) })
-    return () => { active = false }
-  }, [path, attempt])
+    let timer
+    async function load() {
+      try {
+        const data = await api(path + '?channel=' + channel)
+        if (!active) return
+        setMessages(current => {
+          const list = current[channel] || []
+          if (list.length && list.at(-1).id > (data[0]?.id ?? 0)) return current
+          return { ...current, [channel]: [...data].reverse() }
+        })
+        setError('')
+      } catch (e) { if (active) setError(e.message) }
+      finally { if (active) timer = setTimeout(load, 15000) }
+    }
+    load()
+    return () => { active = false; clearTimeout(timer) }
+  }, [path, channel, attempt])
+
+  useEffect(() => {
+    if (scroll.current && thread.current) thread.current.scrollTop = thread.current.scrollHeight
+  }, [rows, channel])
+
+  function switchChannel(value) {
+    scroll.current = true
+    setError(''); setChannel(value)
+  }
 
   async function submit(e) {
     e.preventDefault()
-    setBusy(true); setError(''); setNotice('')
-    const form = e.currentTarget
+    const body = drafts[channel].trim()
+    if (!body || busy) return
+    setBusy(true); setError('')
     try {
-      const row = await api(path, { method: 'POST', data: Object.fromEntries(new FormData(form)) })
-      setMessages(current => [row, ...(current ?? [])].slice(0, 100))
-      setNotice('Mensaje publicado en el proyecto.')
-      form.reset()
+      const row = await api(path, { method: 'POST', data: { body, visibility: channel } })
+      scroll.current = true
+      setMessages(current => ({ ...current, [channel]: [...current[channel].filter(m => m.id !== row.id), row].slice(-100) }))
+      setDrafts(current => ({ ...current, [channel]: '' }))
     } catch (e) { setError(e.message) }
     finally { setBusy(false) }
   }
 
-  return <div className="split">
-    <section className="card tracking-card">
-      <header className="card-head"><h2>Conversación</h2>
-        <button className="button" disabled={busy} onClick={() => setAttempt(n => n + 1)}>Actualizar</button>
-      </header>
-      {error && <p className="alert" role="alert">{error}</p>}
-      {messages === null ? !error && <p role="status">Cargando mensajes…</p>
-        : !messages.length ? <p>Aún no hay mensajes en este proyecto.</p>
-        : <ol className="tracking-stages project-thread">{messages.map(m =>
-          <li key={m.id}><div><strong>{m.author}</strong> <span>· {roles[m.author_role] || 'Equipo'}</span>
-            <p>{stamp(m.created_at)}{!client && (m.visibility === 'internal' ? ' · Solo equipo' : ' · Compartido con cliente')}</p>
-            <div className="project-message-copy">{m.body}</div>
-          </div></li>)}</ol>}
-    </section>
-    <section className="card tracking-card"><h2>{client ? 'Responder al equipo' : 'Publicar actualización'}</h2>
-      <form className="form-grid" onSubmit={submit}>
-        {!client && <label>Quién puede verlo<select name="visibility" defaultValue="internal">
-          <option value="internal">Solo el equipo</option><option value="shared">Equipo y cliente</option>
-        </select></label>}
-        <label>Mensaje<textarea name="body" rows="4" maxLength={1200} required /></label>
-        <button className="button primary" disabled={busy || messages === null}>{busy ? 'Publicando…' : 'Publicar mensaje'}</button>
-        <p>Se publica en TrazaCost. No envía correos ni mensajes externos.</p>
-        {notice && <p role="status">{notice}</p>}
-      </form>
-    </section>
-  </div>
+  return <section className="card conversation" aria-label="Chat del proyecto">
+    <div className="chat-bar">
+      <h2><Icon name="chat" /> Conversación</h2>
+      {!client && <div className="channel-switch">
+        <button aria-pressed={!shared} disabled={busy} onClick={() => switchChannel('internal')}>Solo equipo</button>
+        <button aria-pressed={shared} disabled={busy} onClick={() => switchChannel('shared')}>Con cliente</button>
+      </div>}
+      <button className="button" disabled={busy} onClick={() => setAttempt(n => n + 1)}>Actualizar</button>
+    </div>
+    <p className={'channel-hint' + (shared ? ' shared' : '')}>
+      <Icon name={shared ? 'customers' : 'users'} />{shared ? 'Visible para el cliente y el equipo de desarrollo.' : 'Canal interno · Solo el equipo del proyecto puede leerlo.'}
+    </p>
+    {error && <p className="alert" role="alert">{error}</p>}
+    <div className="chat-thread" ref={thread} role="log" aria-label="Mensajes" onScroll={e => {
+      const el = e.currentTarget
+      scroll.current = el.scrollHeight - el.scrollTop - el.clientHeight < 50
+    }}>
+      {!rows ? !error && <p role="status">Cargando mensajes…</p>
+        : !rows.length ? <div className="chat-empty"><Icon name="chat" /><strong>Inicia la conversación</strong>
+          <p>{shared ? 'Comparte una entrega o resuelve una duda.' : 'Coordina tareas y comparte avances con el equipo.'}</p></div>
+        : rows.map(m => <article key={m.id}>
+          <span className="chat-avatar" aria-hidden="true">{m.author.trim().slice(0, 1).toUpperCase()}</span>
+          <div><header><strong>{m.author}</strong>{roles[m.author_role] !== m.author && <span>{roles[m.author_role] || 'Equipo'}</span>}<time>{stamp(m.created_at)}</time></header>
+            <p dir="auto">{m.body}</p></div>
+        </article>)}
+    </div>
+    <form className="composer" onSubmit={submit}>
+      <textarea aria-label="Mensaje" placeholder={shared ? 'Escribe al cliente y al equipo…' : 'Escribe al equipo…'} rows="2"
+        maxLength={1200} required disabled={busy} value={drafts[channel]} onChange={e => setDrafts({ ...drafts, [channel]: e.target.value })} />
+      <div><small>{drafts[channel].length} / 1200</small>
+        <button className="button primary" disabled={busy || !rows || !drafts[channel].trim()}>{busy ? 'Enviando…' : shared ? 'Enviar al canal compartido' : 'Enviar al equipo'} <Icon name="arrow" /></button>
+      </div>
+    </form>
+  </section>
 }

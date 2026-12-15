@@ -1,0 +1,16 @@
+.hours-header, .hours-progress { display:flex; align-items:center; justify-content:space-between; gap:.8rem; flex-wrap:wrap; }
+.hours-header h3, .hours-header p { margin:0; }
+.hours select { background:#211733; border:1px solid var(--border); border-radius:9px; color:inherit; font:inherit; padding:.6rem; }
+.hours .tracking-totals dd { font-size:1.35rem; }
+.hours-progress { color:#82ead2; font-weight:650; font-size:.9rem; }
+.hours-progress progress { flex:1; min-width:6rem; accent-color:#60dabb; height:.65rem; }
+.hours article { padding:1.2rem 0; border-top:1px solid var(--border); overflow-wrap:anywhere; }
+.hours article p { margin:.55rem 0 .85rem; }
+.hours-badge { border-radius:2rem; padding:.32rem .7rem; background:#35294a; color:#ece0ff; font-weight:650; font-size:.82rem; }
+.hours-badge.approved { background:#143c39; color:#95f5d9; }
+.hours-badge.pending { background:#383063; color:#d9d1ff; }
+.hours-badge.returned { background:#502b38; color:#ffbecb; }
+.hours-over { color:#ffcc8c; }
+.hours blockquote { margin:.9rem 0; border-left:3px solid #f094a9; padding:.6rem .9rem; background:#ffffff08; white-space:pre-wrap; }
+.hours-confirm { display:grid; gap:.8rem; }
+.hours-confirm textarea { margin-top:.5rem; }
