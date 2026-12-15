@@ -1,3 +1,4 @@
+import { ThemeSwitch } from './ThemeSwitch'
 import { useState } from 'react'
 import { modules } from './modules'
 import { Field } from './Field'
@@ -21,7 +22,7 @@ export function Workspace({ section, setSection, records, message, ready, signOu
     <main className="main">
       <header className="topline"><div className="crumb">ESPACIO DE TRABAJO <span>/</span> <b>{menu.find(m => m.key === section)?.title || 'Panel'}</b></div>
         <div className="profile"><span className="avatar">{session.name.charAt(0).toUpperCase()}</span><b>{session.name}</b>
-          <button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button></div>
+          <ThemeSwitch /><button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button></div>
       </header>
       <div className="content">
         {message && <div className="alert" role="alert">{message}</div>}

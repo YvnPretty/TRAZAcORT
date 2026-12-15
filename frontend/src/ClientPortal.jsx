@@ -1,3 +1,4 @@
+import { ThemeSwitch } from './ThemeSwitch'
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { Brand, Icon } from './Brand'
@@ -41,7 +42,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
   return <div className="client-portal">
     <header className="topline portal-top">
       <Brand />
-      <button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button>
+      <div className="theme-tools"><ThemeSwitch /><button className="button" onClick={signOut}>Cerrar sesión <Icon name="logout" /></button></div>
     </header>
     <main className="content portal-content">
       {selected ? <ProjectSheet key={selected} id={selected} client={!collaborator} collaborator={collaborator} memberRole={session.role} returned={collaborator && selected === returning?.id ? returning.status : undefined} close={() => setSelected(null)} problem={problem} /> : <>
