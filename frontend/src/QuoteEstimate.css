@@ -1,0 +1,8 @@
+.estimate-form { display: grid; gap: .8rem; }
+.estimate-line, .estimate-terms { display: grid; grid-template-columns: minmax(8rem, 2fr) repeat(2, minmax(6rem, 1fr)); gap: .75rem; min-width: 0; align-items: end; }
+.estimate-line { grid-template-columns: minmax(8rem, 2fr) repeat(2, minmax(6rem, 1fr)) auto; border: 1px solid rgb(153 110 255 / .22); border-radius: .7rem; padding: .75rem; }
+.estimate-form input, .estimate-form select { width: 100%; min-width: 0; }
+.estimate-results > div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid rgb(153 110 255 / .18); }
+.estimate-results > div:last-child { font-size: 1.15em; font-weight: 700; }
+.estimate-results dd { margin: 0; white-space: nowrap; }
+@media (max-width: 640px) { .estimate-line, .estimate-terms { grid-template-columns: 1fr; } }
