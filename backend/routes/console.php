@@ -57,34 +57,3 @@ Artisan::command('trazacost:verify-mariadb', function () {
 Artisan::command('trazacost:transfer-mariadb {--copy} {--verify}', function () {
     return MariaDbTransferCommand::run($this);
 })->purpose('Preparar, copiar o verificar datos de PostgreSQL a un destino MariaDB vacío');
-
-Artisan::command('trazacost:rotate-admin-once', function () {
-    $hash = base64_decode((string) getenv('TRAZACOST_ROTATION_ONCE'), true);
-    if (!$hash || !preg_match('~^\$2y\$12\$[./A-Za-z0-9]{53}$~D', $hash)) {
-        $this->warn('Rotation skipped: no applicable configuration.');
-        return 0;
-    }
-    $result = DB::transaction(function () use ($hash) {
-        $email = 'admin@trazacost.local';
-        $user = DB::table('users')->where('email', $email)->where('role', 'administrador')
-            ->where('active', true)->lockForUpdate()->first();
-        if (!$user || $user->email !== $email) {
-            return 'target unavailable';
-        }
-        if (hash_equals($hash, $user->password)) {
-            return 'already applied';
-        }
-        DB::table('users')->where('id', $user->id)->update([
-            'password' => $hash, 'remember_token' => null,
-            'active_login_hash' => bin2hex(random_bytes(32)), 'updated_at' => now(),
-        ]);
-        DB::table('sessions')->where('user_id', $user->id)->delete();
-        DB::table('password_reset_tokens')->where('email', $email)->delete();
-        if (!hash_equals($hash, DB::table('users')->where('id', $user->id)->value('password'))) {
-            throw new RuntimeException('Rotation verification failed');
-        }
-        return 'verified';
-    });
-    $this->info('Admin rotation: '.$result);
-    return 0;
-});
