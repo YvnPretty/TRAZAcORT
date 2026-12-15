@@ -1,7 +1,9 @@
+import { PasswordFields } from './PasswordFields'
 import { roles, statuses } from './modules'
 
 export function Field({ field, record, defaults, customers, onChange }) {
   const [name, label, type = 'text', required] = field
+  if (type === 'password') return <PasswordFields />
   const value = record?.[name] ?? defaults[name] ?? ''
   const options = {
     role: Object.entries(roles),
@@ -19,9 +21,7 @@ export function Field({ field, record, defaults, customers, onChange }) {
         title={type === 'tel' ? 'Usa 10 dígitos o de 10 a 15 con prefijo +. Puedes separar con espacios o guiones.' : undefined}
         onInvalid={type === 'tel' ? e => e.target.setCustomValidity(e.target.validity.valueMissing ? 'El teléfono es obligatorio.' : e.target.title) : undefined}
         onInput={type === 'tel' ? e => e.target.setCustomValidity('') : undefined}
-        maxLength={type === 'date' ? undefined : type === 'tel' ? 30 : type === 'password' ? 72 : 255}
-        minLength={type === 'password' ? 8 : undefined}
-        autoComplete={type === 'password' ? 'new-password' : undefined}
+        maxLength={type === 'date' ? undefined : type === 'tel' ? 30 : 255}
         defaultValue={type === 'date' ? String(value).slice(0, 10) : value} />}
   </label>
 }

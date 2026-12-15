@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\User;
+use App\Support\NewPassword;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,14 +17,14 @@ class RegistrationController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => [...NewPassword::rules(), 'confirmed'],
             'role' => ['required', 'string', 'in:cliente,colaborador'],
             'customer_id' => ['prohibited'],
         ], [
             'role.required' => 'Elige un tipo de cuenta.',
             'role.in' => 'Elige Cliente o Colaborador.',
             'email.unique' => 'Ya existe una cuenta con ese correo.',
-            'password.confirmed' => 'Las contraseñas no coinciden.',
+            ...NewPassword::MESSAGES,
         ]);
 
         $user = DB::transaction(function () use ($data): User {

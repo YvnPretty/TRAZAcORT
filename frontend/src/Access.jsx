@@ -1,3 +1,4 @@
+import { PasswordFields } from './PasswordFields'
 import { ThemeSwitch } from './ThemeSwitch'
 import { useState } from 'react'
 import { Brand, TraceArt } from './Brand'
@@ -5,7 +6,6 @@ import { Brand, TraceArt } from './Brand'
 export function Access({ authenticate, register, recover, notice }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [visible, setVisible] = useState(false)
   const [creating, setCreating] = useState(false)
 
   async function enter(event) {
@@ -53,8 +53,7 @@ export function Access({ authenticate, register, recover, notice }) {
         </fieldset>}
         {creating && <label>Nombre<input name="name" required autoComplete="name" /></label>}
         <label>Correo<input name="email" type="email" required autoComplete="email" /></label>
-        <div className="password-field"><label>Contraseña<input name="password" type={visible ? 'text' : 'password'} required minLength={creating ? 8 : undefined} autoComplete={creating ? 'new-password' : 'current-password'} /></label><button className="reveal" type="button" aria-pressed={visible} onClick={() => setVisible((v) => !v)}>{visible ? 'Ocultar' : 'Ver'}</button></div>
-        {creating && <label>Confirmar contraseña<input name="password_confirmation" type={visible ? 'text' : 'password'} required minLength={8} autoComplete="new-password" /></label>}
+        <PasswordFields key={creating ? 'register' : 'login'} login={!creating} confirm={creating} />
         <button className="button primary" disabled={busy}>{busy ? (creating ? 'Creando cuenta…' : 'Verificando…') : (creating ? 'Crear cuenta' : 'Iniciar sesión')}</button>
       </form>
       {(error || notice) && <p className="alert" role="alert">{error || notice}</p>}

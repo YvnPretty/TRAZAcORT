@@ -41,3 +41,7 @@
   .account-type > div { grid-template-columns: 1fr; }
   .account-type label { padding: .65rem; }
 }
+.form-grid :is(#password-help,#password-match):not(:empty) { display:block; margin-top:.4rem; line-height:1.4; color:var(--muted); }
+.form-grid :is(#password-help,#password-match).password-error:not(:empty) { color:#ffabb9; }
+:root[data-theme=light] .form-grid :is(#password-help,#password-match).password-error:not(:empty) { color:#9c1735; }
+.form-grid input[aria-invalid=true] { border-color:#dc4967; }
