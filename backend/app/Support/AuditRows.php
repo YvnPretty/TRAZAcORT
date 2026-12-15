@@ -96,6 +96,9 @@ final class AuditRows
             if ($currency !== 'MXN') {
                 $money .= ' · Equivalente MXN '.self::decimal($quote['mxn_cents'])
                     .' · Tipo de cambio '.rtrim(rtrim(self::decimal($quote['rate_units'], 6), '0'), '.');
+                if (isset($quote['base_mxn_cents'])) {
+                    $money .= ' · Base MXN '.self::decimal($quote['base_mxn_cents']);
+                }
             }
 
             return sprintf('Solicitud #%d · v%d · %s · Cliente #%d · Aceptada %s · Entrega %s · %s',

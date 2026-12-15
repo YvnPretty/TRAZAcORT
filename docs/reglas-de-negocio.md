@@ -75,4 +75,4 @@ La aplicación **registra** facturación y cobros; no emite CFDI ni procesa pago
 
 ### Moneda de pago solicitada
 
-Antes de cotizar, el cliente elige MXN, USD o EUR. El equipo cotiza en esa moneda. Para USD o EUR registra el tipo de cambio manual, en MXN por unidad; cada versión conserva el importe original, la tasa y su equivalente en pesos. El proyecto usa el equivalente MXN para los reportes internos. Las cotizaciones anteriores al cambio conservan su importe en MXN. Enviar o aceptar la cotización no genera cargos.
+Antes de cotizar, el cliente elige MXN, USD o EUR. El cotizador asignado captura el precio base en pesos. Para USD o EUR, el sistema divide el precio base entre el tipo de cambio acordado en MXN por unidad y redondea al centavo. Cada versión conserva la base interna, el importe original, la tasa y su equivalente en pesos. El cliente solo ve el precio de su cotización una vez que se la envían. El proyecto usa el equivalente MXN para los reportes internos. Las cotizaciones anteriores al cambio conservan su importe en MXN. Enviar o aceptar la cotización no genera cargos.

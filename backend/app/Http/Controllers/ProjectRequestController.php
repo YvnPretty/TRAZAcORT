@@ -44,9 +44,14 @@ final class ProjectRequestController extends Controller
             $query->where('r.estimator_id', $actor->id);
         }
         $rows = $query->get(['r.id', 'r.title', 'r.brief', 'r.desired_on', 'r.payment_currency', 'r.status', 'r.revision', 'r.project_id', 'r.team', 'c.name as customer', 'u.name as estimator']);
+        $quoteFields = ['id', 'request_id', 'version', 'status', 'scope', 'amount_cents', 'currency',
+            'rate_units', 'mxn_cents', 'delivery_on', 'feedback', 'decided_at'];
+        if (! $client) {
+            $quoteFields[] = 'base_mxn_cents';
+        }
         $quotes = DB::table('project_quotes')->whereIn('request_id', $rows->pluck('id'))
             ->when($client, fn ($q) => $q->whereNotNull('sent_at'))
-            ->orderByDesc('version')->get(['id', 'request_id', 'version', 'status', 'scope', 'amount_cents', 'currency', 'rate_units', 'mxn_cents', 'delivery_on', 'feedback', 'decided_at'])->groupBy('request_id');
+            ->orderByDesc('version')->get($quoteFields)->groupBy('request_id');
         foreach ($rows as $row) {
             $row->quotes = $quotes->get($row->id, []);
             if ($client && $row->status === 'draft') {
@@ -142,21 +147,23 @@ final class ProjectRequestController extends Controller
     {
         $currency = $row->payment_currency;
         $data = $request->validate([
-            'amount' => ['required', 'numeric', 'gt:0', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/D'],
+            'amount' => ['prohibited'], 'currency' => ['prohibited'],
+            'base_amount_mxn' => ['required', 'numeric', 'gt:0', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/D'],
             'exchange_rate' => [Rule::excludeIf($currency === 'MXN'), 'required', 'numeric', 'gt:0', 'regex:/^\d{1,3}(?:\.\d{1,6})?$/D'],
             'delivery_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'scope' => ['required', 'string', 'max:4000'],
-        ]);
-        $amount = Tracking::scaled($data['amount'], 2);
+        ], attributes: ['base_amount_mxn' => 'precio base en pesos', 'exchange_rate' => 'tipo de cambio']);
+        $base = Tracking::scaled($data['base_amount_mxn'], 2);
         $rate = $currency === 'MXN' ? Tracking::RATE_SCALE : Tracking::scaled($data['exchange_rate'], 6);
-        $mxn = PaymentCurrency::toPesos($amount, $rate);
-        if ($mxn < 1) {
-            throw ValidationException::withMessages(['amount' => 'La cotización debe equivaler al menos a un centavo MXN.']);
+        $amount = PaymentCurrency::fromPesos($base, $rate);
+        if ($amount < 1 || $amount > PaymentCurrency::MAX_CENTS) {
+            throw ValidationException::withMessages(['base_amount_mxn' => 'Con ese tipo de cambio el importe no cabe en la moneda elegida. Revisa el precio base y el tipo de cambio.']);
         }
+        $mxn = PaymentCurrency::toPesos($amount, $rate);
         DB::table('project_quotes')->insert([
             'request_id' => $row->id, 'author_id' => $request->user()->id, 'version' => $version,
             'scope' => $data['scope'], 'delivery_on' => $data['delivery_on'], 'amount_cents' => $amount,
-            'currency' => $currency, 'rate_units' => $rate, 'mxn_cents' => $mxn,
+            'currency' => $currency, 'rate_units' => $rate, 'mxn_cents' => $mxn, 'base_mxn_cents' => $base,
             'created_at' => now(), 'updated_at' => now(),
         ]);
 

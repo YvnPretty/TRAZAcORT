@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, referenceData } from './api'
 import { day, money } from './tracking'
-import { paymentCurrencies } from './paymentCurrency'
+import { calculateQuoteCurrency, paymentCurrencies } from './paymentCurrency'
 import { ReferenceFields, References } from './References'
 import './Requests.css'
 
@@ -77,7 +77,7 @@ export function Requests({ role, creating, openProject, onStart, problem }) {
             {Object.entries(paymentCurrencies).map(([code, name]) => <option key={code} value={code}>{name} ({code})</option>)}
           </select>
         </label>
-        <p id="payment-currency-help">Usaremos esta moneda para cotizar. No se hará ningún cobro al enviar la solicitud.</p>
+        <p id="payment-currency-help">El importe se calculará en esta moneda cuando el equipo prepare la cotización. No se hará ningún cobro.</p>
         <ReferenceFields />
         <p>Un gestor revisará tu solicitud. Podrás consultar la cotización y pedir cambios aquí.</p>
         <div className="request-actions"><button disabled={busy} className="button primary">Enviar solicitud</button>
@@ -144,19 +144,7 @@ function RequestDetail({ item, data, role, client, staff, save, busy, openProjec
             {data.candidates.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <button className="button primary" disabled={!data.candidates.length}>{preparing ? 'Reasignar cotización' : 'Encargar cotización'}</button>
       </form>}
-      {staff && preparing && <form className="request-form" onSubmit={submit('quote')}>
-        <label>Alcance y entregables<textarea required maxLength="4000" name="scope" defaultValue={quote?.scope} /></label>
-        <div className="request-pair">
-          <label>Precio total ({item.payment_currency})<input required type="number" name="amount" min="0.01" max="9999999999.99" step="0.01" defaultValue={quote && quote.amount_cents / 100} /></label>
-          <label>Entrega propuesta<input required type="date" name="delivery_on" min={data.today} defaultValue={quote?.delivery_on || item.desired_on || ''} /></label>
-        </div>
-        {item.payment_currency !== 'MXN' && <label>Tipo de cambio (MXN por 1 {item.payment_currency})
-          <input name="exchange_rate" required type="number" min="0.000001" max="999.999999" step="0.000001"
-            defaultValue={quote?.rate_units ? quote.rate_units / 1000000 : ''} />
-          <small>Se guarda con esta versión para calcular el equivalente en pesos.</small>
-        </label>}
-        <button className="button primary">Enviar a revisión</button>
-      </form>}
+      {staff && preparing && <QuoteDraft item={item} quote={quote} today={data.today} submit={submit('quote')} />}
       {manager && status === 'draft' && !expired && <button className="button primary" onClick={() => save('publish', {})}>Enviar al cliente</button>}
       {client && status === 'sent' && (!decision ? <div className="request-actions">
         {!expired && <button className="button primary" onClick={() => decide('accepted')}>Aceptar cotización</button>}
@@ -179,9 +167,36 @@ function RequestDetail({ item, data, role, client, staff, save, busy, openProjec
       {manager && status === 'assigned' && !expired && <button disabled={teamChanged} className="button primary" onClick={() => save('start', {})}>Iniciar proyecto</button>}
       {item.project_id && <button className="button primary" onClick={() => openProject(item.project_id)}>Abrir proyecto</button>}
       {client && status === 'submitted' && <p>Solicitud enviada. Un gestor revisará tu propuesta.</p>}
-      {client && preparing && <p>El equipo está preparando tu cotización.</p>}
+      {client && preparing && <p>El equipo está preparando tu cotización en {item.payment_currency}. El precio aparecerá aquí cuando la envíe.</p>}
       {!client && status === 'sent' && <p>En espera de la respuesta del cliente.</p>}
       {staff && status === 'draft' && <p>El gestor revisará tu cotización antes de enviarla al cliente.</p>}
     </fieldset>
   </article>
+}
+
+function QuoteDraft({ item, quote, today, submit }) {
+  const prior = quote?.base_mxn_cents ?? quote?.mxn_cents ?? quote?.amount_cents
+  const [base, setBase] = useState(prior == null ? '' : String(prior / 100))
+  const [rate, setRate] = useState(quote?.rate_units ? String(quote.rate_units / 1000000) : '')
+  const currency = item.payment_currency
+  const amount = calculateQuoteCurrency(base, rate, currency)
+
+  return <form className="request-form" onSubmit={submit}>
+    <label>Alcance y entregables<textarea required maxLength="4000" name="scope" defaultValue={quote?.scope} /></label>
+    <div className="request-pair">
+      <label>Precio base (MXN)<input required name="base_amount_mxn" inputMode="decimal"
+        pattern="[0-9]{1,10}([.][0-9]{1,2})?"
+        value={base} onChange={e => setBase(e.target.value)} /></label>
+      <label>Entrega propuesta<input required type="date" name="delivery_on" min={today}
+        defaultValue={quote?.delivery_on || item.desired_on || ''} /></label>
+    </div>
+    {currency !== 'MXN' && <label>Tipo de cambio (MXN por 1 {currency})
+      <input name="exchange_rate" required inputMode="decimal" pattern="[0-9]{1,3}([.][0-9]{1,6})?"
+        value={rate} onChange={e => setRate(e.target.value)} />
+      <small>Captura el tipo de cambio acordado. Se guarda con esta versión.</small>
+    </label>}
+    <output aria-live="polite">{amount === null ? 'Captura un precio base y, si aplica, un tipo de cambio válido.' :
+      <>Total calculado para el cliente: <strong>{money(amount, currency)}</strong></>}</output>
+    <button className="button primary" disabled={amount === null}>Enviar a revisión</button>
+  </form>
 }

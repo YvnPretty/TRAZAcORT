@@ -54,7 +54,7 @@ class ReferenceTest extends TestCase
         $this->postJson($ref, ['github' => 'https://github.com/a/b'])->assertForbidden();
         $this->postJson("$root/review", ['revision' => 0, 'estimator_id' => $staff->id])->assertOk();
         $this->actingAs($staff)->get("$ref/$file")->assertOk();
-        $this->postJson("$root/quote", ['revision' => 1, 'scope' => 'Agenda', 'amount' => '18000', 'delivery_on' => today()->addWeek()->toDateString()])->assertOk();
+        $this->postJson("$root/quote", ['revision' => 1, 'scope' => 'Agenda', 'base_amount_mxn' => '18000', 'delivery_on' => today()->addWeek()->toDateString()])->assertOk();
         $this->actingAs($admin)->postJson("$root/publish", ['revision' => 2])->assertOk();
         $quote = $this->actingAs($client)->getJson('/api/requests')->json('requests.0.quotes.0.id');
         $this->postJson("$root/respond", ['revision' => 3, 'decision' => 'accepted', 'quote_id' => $quote])->assertOk();
