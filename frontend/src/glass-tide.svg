@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1050" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2=".85" y2="1">
+  <stop stop-color="#65b2ff"/><stop offset=".27" stop-color="#b6e9ff"/><stop offset=".52" stop-color="#e3dcff"/><stop offset=".77" stop-color="#e5bbff"/><stop offset="1" stop-color="#94c8ff"/>
+ </linearGradient>
+ <linearGradient id="wave" x1="0" y1=".4" x2="1" y2=".8">
+  <stop stop-color="#4876ee"/><stop offset=".22" stop-color="#5ee5fc"/><stop offset=".44" stop-color="#ddfaff"/><stop offset=".63" stop-color="#99a1ff"/><stop offset=".85" stop-color="#8568ee"/><stop offset="1" stop-color="#f4c0ff"/>
+ </linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2=".8" y2="1">
+  <stop stop-color="#fcfeff"/><stop offset=".28" stop-color="#dffaff" stop-opacity=".15"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".92"/><stop offset=".85" stop-color="#bcfaff" stop-opacity=".12"/><stop offset="1" stop-color="#fff"/>
+ </linearGradient>
+ <linearGradient id="pearl" x1=".1" y1="1" x2=".8" y2="0">
+  <stop stop-color="#5849dc"/><stop offset=".24" stop-color="#958aff"/><stop offset=".45" stop-color="#f2ceff"/><stop offset=".58" stop-color="#fff1ee"/><stop offset=".75" stop-color="#99dfff"/><stop offset=".91" stop-color="#7c96fa"/><stop offset="1" stop-color="#5a68ec"/>
+ </linearGradient>
+ <radialGradient id="glow"><stop stop-color="white"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+ <path id="arc" d="M-130 975C350 1010 420 435 924 420S1400 389 1650 -150"/>
+ <path id="loop" d="M-210 -80C475 65 -30 420 308 601S1163 425 1360 700S1330 1010 1720 1110"/>
+</defs>
+<rect width="1600" height="1050" fill="url(#sky)"/>
+<ellipse cx="430" cy="280" rx="660" ry="500" fill="url(#glow)"/>
+<use href="#loop" fill="none" stroke="url(#wave)" stroke-width="317" opacity=".86"/>
+<use href="#loop" fill="none" stroke="url(#edge)" stroke-width="245" opacity=".67"/>
+<use href="#loop" fill="none" stroke="url(#edge)" stroke-width="196" opacity=".84"/>
+<use href="#arc" fill="none" stroke="#6157e9" stroke-width="412" filter="url(#f)" opacity=".33"/>
+<use href="#arc" fill="none" stroke="url(#edge)" stroke-width="387"/>
+<use href="#arc" fill="none" stroke="url(#pearl)" stroke-width="382"/>
+<use href="#arc" fill="none" stroke="url(#edge)" stroke-width="340" opacity=".58"/>
+<use href="#arc" fill="none" stroke="url(#wave)" stroke-width="335" opacity=".69"/>
+<use href="#arc" fill="none" stroke="url(#edge)" stroke-width="310" opacity=".52"/>
+<use href="#arc" fill="none" stroke="url(#wave)" stroke-width="303" filter="url(#f)" opacity=".62"/>
+<path d="M1700 250Q1390 423 1470 727T980 1160" fill="none" stroke="url(#pearl)" stroke-width="145" opacity=".58"/>
+<path d="M1700 250Q1390 423 1470 727T980 1160" fill="none" stroke="url(#edge)" stroke-width="137" opacity=".84"/>
+<ellipse cx="495" cy="840" rx="545" ry="320" fill="url(#glow)" opacity=".65"/>
+</svg>
