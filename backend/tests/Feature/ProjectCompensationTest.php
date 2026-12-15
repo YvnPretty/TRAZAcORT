@@ -37,11 +37,13 @@ final class ProjectCompensationTest extends TestCase
         }
 
         $response = $this->actingAs($a)->getJson($own.'?user_id='.$b->id)->assertOk()
-            ->assertExactJson(['payment' => ['amount_cents' => 250025, 'paid_at' => null]]);
+            ->assertExactJson(['payment' => ['amount_cents' => 250025, 'paid_at' => null, 'released_cents' => 0,
+                'available_cents' => 0, 'unreleased_cents' => 250025, 'awaiting_contract_price' => true]]);
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         $this->getJson($manage)->assertForbidden();
         $this->putJson("$manage/{$a->id}", [])->assertForbidden();
-        $this->actingAs($b)->getJson($own)->assertExactJson(['payment' => ['amount_cents' => 600050, 'paid_at' => null]]);
+        $this->actingAs($b)->getJson($own)->assertExactJson(['payment' => ['amount_cents' => 600050, 'paid_at' => null, 'released_cents' => 0,
+                'available_cents' => 0, 'unreleased_cents' => 600050, 'awaiting_contract_price' => true]]);
         $outsider = User::factory()->create(['role' => 'colaborador', 'active' => true]);
         $this->actingAs($outsider)->getJson($own)->assertNotFound();
         $this->actingAs($admin)->deleteJson("/api/projects/$id/team/{$a->id}")->assertOk();

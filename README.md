@@ -98,3 +98,10 @@ no se incluyen en los reportes de auditoría del proyecto.
 Registrar como pagado confirma un pago externo, no inicia una transferencia,
 ni genera facturas, movimientos o costos de mano de obra adicionales. El monto
 pagado queda bloqueado para evitar sobrescribirlo. No se capturan datos bancarios.
+
+Lo disponible se actualiza al consultar la ficha: monto acordado × cobros
+confirmados acumulados (anticipos y pagos en su equivalente MXN) ÷ precio
+contratado en MXN. Se redondea hacia abajo en centavos y nunca rebasa el
+monto acordado. Sin precio positivo no se libera saldo. No se cuentan facturas
+emitidas, movimientos anulados ni proyectos de prueba. Anular un cobro recalcula
+lo disponible sin cambiar el estado de un pago al programador ya registrado.

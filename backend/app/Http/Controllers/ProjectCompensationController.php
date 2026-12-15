@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Support\CompensationRelease;
 use App\Support\ProjectTracking;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +19,8 @@ final class ProjectCompensationController extends Controller
         abort_unless(DB::table('project_members')->where('project_id', $project->id)->where('user_id', $id)->exists(), 404);
         $payment = $this->payments($project)->where('user_id', $id)->first(['amount_cents', 'paid_at']);
 
-        return $this->privateResponse(['payment' => $payment]);
+        return $this->privateResponse(['payment' => $payment ? (array) $payment
+            + CompensationRelease::forProject($project)->amounts((int) $payment->amount_cents, (bool) $payment->paid_at) : null]);
     }
 
     public function index(Project $project): JsonResponse
@@ -31,7 +33,10 @@ final class ProjectCompensationController extends Controller
             ->whereIn('u.role', ['colaborador', 'usuario'])->orderBy('u.name')
             ->get(['u.id', 'u.name', 'p.amount_cents', 'p.revision', 'p.paid_at']);
 
-        return $this->privateResponse(['workers' => $workers]);
+        $release = CompensationRelease::forProject($project);
+        return $this->privateResponse(['workers' => $workers->map(fn ($worker) => (array) $worker + (
+            $worker->amount_cents === null ? [] : $release->amounts((int) $worker->amount_cents, (bool) $worker->paid_at)
+        ))]);
     }
 
     public function save(Request $request, Project $project, int $member): JsonResponse

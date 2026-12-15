@@ -31,19 +31,27 @@ export function ProjectCompensation({ id, own }) {
 
   return <section className="card tracking-card">
     <div className="card-head"><h2>{own ? 'Mi pago' : 'Pagos del equipo'}</h2><span className="tag">MXN · Privado</span></div>
-    <p className="tracking-muted">{own ? 'Aquí solo aparece el monto acordado para ti en este proyecto.'
-      : 'Define un monto por integrante. Registra como pagado solo después de pagar por fuera. TrazaCost no transfiere dinero ni modifica el presupuesto del cliente.'}</p>
+    <p className="tracking-muted">{own ? 'El monto disponible aumenta conforme se registran cobros confirmados del cliente.'
+      : 'Define un monto por integrante. Lo disponible se calcula sobre el precio contratado y los cobros registrados. TrazaCost no transfiere dinero.'}</p>
     {error && <><p className="alert" role="alert">{error}</p>
       <button className="button" onClick={() => { setConfirm(null); setError(''); setData(null); setAttempt(v => v + 1) }}>Actualizar</button></>}
     {notice && <p role="status">{notice}</p>}
     {!data && !error && <p role="status">Cargando…</p>}
+    {data?.payment?.awaiting_contract_price && <p>El cálculo empieza cuando se registra el precio contratado.</p>}
     {data && own && (data.payment ? <dl className="tracking-totals">
       <div><dt>Monto acordado</dt><dd>{money(data.payment.amount_cents)}</dd></div>
+      {!data.payment.paid_at && <>
+        <div><dt>Disponible para pago</dt><dd>{money(data.payment.available_cents)}</dd></div>
+        <div><dt>Por liberar</dt><dd>{money(data.payment.unreleased_cents)}</dd></div>
+      </>}
       <div><dt>Estado</dt><dd>{data.payment.paid_at ? 'Pagado' : 'Pendiente de pago'}</dd></div>
     </dl> : <p>Todavía no hay un monto acordado.</p>)}
     {data && !own && (data.workers.length ? data.workers.map(w => <div className="tracking-card" key={w.id + '-' + w.revision}>
       <h3>{w.name}</h3>
       <p>{w.amount_cents == null ? 'Sin monto acordado' : money(w.amount_cents) + (w.paid_at ? ' · Pagado' : ' · Pendiente de pago')}</p>
+      {w.amount_cents != null && !w.paid_at && <p className="tracking-muted">{w.awaiting_contract_price
+        ? 'Falta guardar el precio contratado en Rentabilidad.'
+        : 'Disponible: ' + money(w.available_cents) + ' · Por liberar: ' + money(w.unreleased_cents)}</p>}
       {!w.paid_at && <form className="form-grid rate-form" onSubmit={e => {
         e.preventDefault()
         setConfirm(null)
