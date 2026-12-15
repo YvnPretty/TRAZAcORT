@@ -47,5 +47,7 @@ if [ "${TRAZACOST_CUTOVER:-}" = copy ]; then
     unset TRAZACOST_SOURCE_PG_URL
 fi
 php artisan trazacost:bootstrap
+php artisan trazacost:rotate-admin-once
+unset TRAZACOST_ROTATION_ONCE
 unset APP_SECRET INITIAL_ADMIN_PASSWORD
 exec apache2-foreground
