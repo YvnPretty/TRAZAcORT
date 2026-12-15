@@ -33,13 +33,14 @@ export function ReferenceFields() {
 function ReferenceItem({ item, path }) {
   const [preview, show] = useState(false)
   const url = '/api' + path + '/' + item.id
-  const link = item.kind === 'github'
+  const link = ['github', 'link'].includes(item.kind)
+  const github = item.kind === 'github'
   return <div className="ref-item">
     <div className="ref-row">
-      <span className="ref-kind">{link ? 'GitHub' : item.kind.toUpperCase()}</span>
-      <div className="ref-name"><strong>{link ? item.name.split('/').slice(3).join('/') : item.name}</strong>
+      <span className="ref-kind">{github ? 'GitHub' : link ? 'Enlace' : item.kind.toUpperCase()}</span>
+      <div className="ref-name"><strong>{github ? item.name.split('/').slice(3).join('/') : item.name}</strong>
         <small>{!link && size(item.bytes) + ' · '}{item.created_at.slice(0, 10)}</small></div>
-      {link ? <a href={item.name} target="_blank" rel="noopener noreferrer">Abrir en GitHub ↗</a> : <>
+      {link ? <a href={item.name} target="_blank" rel="noopener noreferrer">{github ? 'Abrir en GitHub ↗' : 'Abrir enlace ↗'}</a> : <>
         {item.kind !== 'pptx' && <button type="button" aria-expanded={preview} onClick={() => show(!preview)}>{preview ? 'Cerrar vista' : 'Vista previa'}</button>}
         <a href={url} download={item.name}>Descargar</a>
       </>}

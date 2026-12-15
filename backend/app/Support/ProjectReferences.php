@@ -17,16 +17,8 @@ final class ProjectReferences
 
     public static function append(Request $request, ?int $requestId, ?int $projectId, bool $required = true): void
     {
-        $data = $request->validate([
-            'github' => ['nullable', 'string', 'max:230', 'regex:~\Ahttps://github\.com/[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/(?!\.{1,2}/?\z)[a-zA-Z0-9._-]{1,100}/?\z~i'],
-            'files' => ['sometimes', 'array', 'list', 'max:3'],
-            'files.*' => ['required', 'file', 'max:8192'],
-        ], ['github.regex' => 'Usa un enlace como https://github.com/usuario/repositorio sin parámetros ni credenciales.',
-            'files.max' => 'Selecciona hasta 3 archivos por envío.', 'files.*.max' => 'Cada archivo puede pesar hasta 8 MB.',
-            'files.*.uploaded' => 'No se pudo subir el archivo. Revisa el límite de tamaño del servidor.']);
-        $url = rtrim($data['github'] ?? '', '/');
-        $files = $data['files'] ?? [];
-        $count = count($files) + (int) ($url !== '');
+        [$url, $files, $links] = self::validatedInput($request);
+        $count = count($files) + count($links) + (int) ($url !== '');
         if (! $count) {
             if ($required) {
                 throw ValidationException::withMessages(['files' => 'Añade un enlace o selecciona un archivo.']);
@@ -45,15 +37,47 @@ final class ProjectReferences
             }
             DB::table('project_references')->insert($base + ['name' => $url, 'kind' => 'github', 'bytes' => 0]);
         }
+        foreach ($links as $link) {
+            if ((clone $existing)->where('name', $link)->whereIn('kind', ['link', 'github'])->exists()) {
+                throw ValidationException::withMessages(['links' => 'Ya se incluyó uno de estos enlaces.']);
+            }
+            DB::table('project_references')->insert($base + ['name' => $link, 'kind' => 'link', 'bytes' => 0]);
+        }
         foreach ($files as $file) {
             $ext = strtolower($file->getClientOriginalExtension());
-            if (! self::valid($file, $ext)) {
-                throw ValidationException::withMessages(['files' => 'El contenido debe ser un PDF, PPTX, JPG o PNG válido.']);
-            }
             $stem = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
             $name = mb_substr(preg_replace('/[^\pL\pN _.-]/u', '_', $stem) ?: 'Documento', 0, 150).'.'.$ext;
             DB::table('project_references')->insert($base + ['name' => $name, 'kind' => $ext, 'bytes' => $file->getSize(), 'payload' => base64_encode($file->get())]);
         }
+    }
+
+    public static function validatedInput(Request $request): array
+    {
+        $data = $request->validate([
+            'github' => ['nullable', 'string', 'max:230', 'regex:~\Ahttps://github\.com/[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/(?!\.{1,2}/?\z)[a-zA-Z0-9._-]{1,100}/?\z~i'],
+            'links' => ['sometimes', 'array', 'list', 'max:3'],
+            'links.*' => ['required', 'string', 'distinct', 'max:230', 'url:https'],
+            'files' => ['sometimes', 'array', 'list', 'max:3'],
+            'files.*' => ['required', 'file', 'max:8192'],
+        ], ['github.regex' => 'Usa un enlace como https://github.com/usuario/repositorio sin parámetros ni credenciales.',
+            'files.max' => 'Selecciona hasta 3 archivos por envío.', 'files.*.max' => 'Cada archivo puede pesar hasta 8 MB.',
+            'files.*.uploaded' => 'No se pudo subir el archivo. Revisa el límite de tamaño del servidor.']);
+        $url = rtrim($data['github'] ?? '', '/');
+        $files = $data['files'] ?? [];
+        foreach ($files as $file) {
+            if (! self::valid($file, strtolower($file->getClientOriginalExtension()))) {
+                throw ValidationException::withMessages(['files' => 'El contenido debe ser un PDF, PPTX, JPG o PNG válido.']);
+            }
+        }
+
+        $links = $data['links'] ?? [];
+        foreach ($links as $link) {
+            if (parse_url($link, PHP_URL_USER) !== null || parse_url($link, PHP_URL_PASS) !== null) {
+                throw ValidationException::withMessages(['links' => 'Los enlaces no pueden contener credenciales.']);
+            }
+        }
+
+        return [$url, $files, $links];
     }
 
     private static function valid(UploadedFile $file, string $ext): bool

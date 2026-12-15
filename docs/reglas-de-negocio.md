@@ -76,3 +76,7 @@ La aplicación **registra** facturación y cobros; no emite CFDI ni procesa pago
 ### Moneda de pago solicitada
 
 Antes de cotizar, el cliente elige MXN, USD o EUR. El cotizador asignado captura el precio base en pesos. Para USD o EUR, el sistema divide el precio base entre el tipo de cambio acordado en MXN por unidad y redondea al centavo. Cada versión conserva la base interna, el importe original, la tasa y su equivalente en pesos. El cliente solo ve el precio de su cotización una vez que se la envían. El proyecto usa el equivalente MXN para los reportes internos. Las cotizaciones anteriores al cambio conservan su importe en MXN. Enviar o aceptar la cotización no genera cargos.
+
+### Cotización inmediata para el cliente
+
+El cliente ya autenticado describe su alcance, adjunta referencias opcionales y elige una moneda; el servidor calcula la estimación en ese momento. Las tarifas y tasas actuales son ilustrativas. No se interpreta ni envía a terceros el contenido de los archivos. El cliente puede rechazar sin guardar la solicitud, o continuar y registrar un ensayo. Solo continuar persiste la solicitud y sus referencias. El pago simulado se marca como tal, no crea cobros, facturas ni proyectos reales; el flujo histórico de las cotizaciones existentes no cambia.

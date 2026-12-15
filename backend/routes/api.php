@@ -38,6 +38,11 @@ Route::middleware('web')->group(function (): void {
             Route::get('/{file}', [ReferenceController::class, 'file'])->whereNumber('file');
         });
         Route::get('/requests', [ProjectRequestController::class, 'index']);
+        Route::middleware([RequireRole::class.':cliente', 'throttle:15,1'])->group(function (): void {
+            Route::post('/requests/instant/preview', [\App\Http\Controllers\InstantRequestController::class, 'preview']);
+            Route::post('/requests/instant/accept', [\App\Http\Controllers\InstantRequestController::class, 'accept']);
+            Route::post('/requests/{id}/simulate-payment', [\App\Http\Controllers\InstantRequestController::class, 'simulate'])->whereNumber('id');
+        });
         Route::post('/requests', [ProjectRequestController::class, 'store'])->middleware(RequireRole::class.':cliente');
         Route::post('/requests/{id}/{step}', [ProjectRequestController::class, 'transition'])
             ->whereNumber('id')->whereIn('step', ['review', 'quote', 'publish', 'respond', 'assign', 'start', 'renew']);

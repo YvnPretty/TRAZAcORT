@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { api, referenceData } from './api'
+import { api } from './api'
 import { day, money } from './tracking'
 import { calculateQuoteCurrency, paymentCurrencies } from './paymentCurrency'
-import { ReferenceFields, References } from './References'
+import { References } from './References'
+import { InstantRequest } from './InstantRequest'
 import './Requests.css'
 
 const labels = {
@@ -66,32 +67,17 @@ export function Requests({ role, creating, openProject, onStart, problem }) {
     </header>
     {error && <p role="alert" className="alert">{error}</p>}
     {!data ? busy && <p role="status">Cargando solicitudes…</p> : selected === 'new' ?
-      <form className="card request-form" onSubmit={e => { e.preventDefault(); save('', referenceData(e.currentTarget)) }}>
-        <h2>Nuevo proyecto</h2>
-        <label>Nombre del proyecto<input required name="title" maxLength="180" placeholder="Ej. Tienda en línea" /></label>
-        <label>¿Qué necesitas?<textarea name="brief" required maxLength="4000" rows="5" placeholder="Describe quién lo usará, el objetivo y las funciones principales." /></label>
-        <label>Entrega deseada (opcional)<input type="date" name="desired_on" min={data.today} /></label>
-        <label>¿En qué moneda prefieres pagar?
-          <select required name="payment_currency" defaultValue="" aria-describedby="payment-currency-help">
-            <option value="" disabled>Selecciona una moneda</option>
-            {Object.entries(paymentCurrencies).map(([code, name]) => <option key={code} value={code}>{name} ({code})</option>)}
-          </select>
-        </label>
-        <p id="payment-currency-help">El importe se calculará en esta moneda cuando el equipo prepare la cotización. No se hará ningún cobro.</p>
-        <ReferenceFields />
-        <p>Un gestor revisará tu solicitud. Podrás consultar la cotización y pedir cambios aquí.</p>
-        <div className="request-actions"><button disabled={busy} className="button primary">Enviar solicitud</button>
-          <button disabled={busy} type="button" className="button" onClick={() => { select(null); setError('') }}>Cancelar</button></div>
-      </form> : !item ? <div className="card empty">
+      <InstantRequest today={data.today} problem={problem} onCancel={() => { select(null); setError('') }}
+        onAccepted={id => { select(id); refresh() }} /> : !item ? <div className="card empty">
         <h2>{staff ? 'Sin cotizaciones asignadas' : 'Sin solicitudes'}</h2>
         <p>{client ? 'Solicita tu primer proyecto para recibir una propuesta.' : staff ? 'Aquí aparecerán los encargos del gestor.' : 'Las solicitudes de los clientes aparecerán aquí.'}</p>
       </div> : <div className="request-layout">
         <nav aria-label="Lista de solicitudes">
           {data.requests.map(r => <button key={r.id} disabled={busy} aria-current={item.id === r.id} onClick={() => { select(r.id); setError('') }}>
-            <small>#{r.id} · {r.customer}</small><strong>{r.title}</strong><span>{labels[r.status]}</span>
+            <small>#{r.id} · {r.customer}</small><strong>{r.title}</strong><span>{r.instant_payment ? (r.instant_payment === 'simulated' ? 'Pago simulado' : 'Pago de prueba pendiente') : labels[r.status]}</span>
           </button>)}
         </nav>
-        <RequestDetail key={item.id + '-' + item.revision} {...{ item, data, role, client, staff, save, busy, openProject }} />
+        <RequestDetail key={item.id + '-' + item.revision} {...{ item, data, role, client, staff, save, busy, openProject, refresh }} />
       </div>}
   </section>
 }
@@ -107,7 +93,7 @@ function Quote({ quote }) {
   </section>
 }
 
-function RequestDetail({ item, data, role, client, staff, save, busy, openProject }) {
+function RequestDetail({ item, data, role, client, staff, save, busy, openProject, refresh }) {
   const [teamChanged, setTeamChanged] = useState(false)
   const [decision, decide] = useState('')
   const { status, quotes, team } = item
@@ -135,7 +121,7 @@ function RequestDetail({ item, data, role, client, staff, save, busy, openProjec
     {(!staff || status !== "started") && <References path={`/requests/${item.id}/references`} client={client} />}
     {quote && <Quote quote={quote} />}
     {previous.length > 0 && <details><summary>Versiones anteriores ({previous.length})</summary>{previous.map(q => <Quote key={q.id} quote={q} />)}</details>}
-    <fieldset disabled={busy}>
+    {item.instant_payment ? <TrialCheckout item={item} quote={quote} client={client} refresh={refresh} /> : <fieldset disabled={busy}>
       {expired && <p>La fecha de entrega ya pasó. Se necesita una nueva propuesta.</p>}
       {expired && manager && <button className="button" onClick={() => save('renew', {})}>Solicitar nueva cotización</button>}
       {manager && (status === 'submitted' || preparing) && <form className="request-form" onSubmit={submit('review')}>
@@ -170,7 +156,7 @@ function RequestDetail({ item, data, role, client, staff, save, busy, openProjec
       {client && preparing && <p>El equipo está preparando tu cotización en {item.payment_currency}. El precio aparecerá aquí cuando la envíe.</p>}
       {!client && status === 'sent' && <p>En espera de la respuesta del cliente.</p>}
       {staff && status === 'draft' && <p>El gestor revisará tu cotización antes de enviarla al cliente.</p>}
-    </fieldset>
+    </fieldset>}
   </article>
 }
 
@@ -199,4 +185,26 @@ function QuoteDraft({ item, quote, today, submit }) {
       <>Total calculado para el cliente: <strong>{money(amount, currency)}</strong></>}</output>
     <button className="button primary" disabled={amount === null}>Enviar a revisión</button>
   </form>
+}
+
+
+function TrialCheckout({ item, quote, client, refresh }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const done = item.instant_payment === 'simulated'
+  async function simulate() {
+    setBusy(true)
+    setError('')
+    try { await api('/requests/' + item.id + '/simulate-payment', { method: 'POST' }); refresh() }
+    catch (failure) { setError(failure.message) }
+    finally { setBusy(false) }
+  }
+  return <section className="request-quote" aria-live="polite">
+    <h3>{done ? 'Pago de prueba simulado' : 'Pago de prueba pendiente'}</h3>
+    <p>{done ? 'El ensayo quedó registrado en Mis solicitudes.' :
+      <>Total de prueba: <strong>{quote && money(quote.amount_cents, quote.currency)}</strong>.</>}</p>
+    <p>No se cobra ni se solicita una tarjeta. Las cotizaciones de prueba no inician proyectos reales.</p>
+    {error && <p role="alert" className="alert">{error}</p>}
+    {client && !done && <button type="button" className="button primary" disabled={busy} onClick={simulate}>Simular pago</button>}
+  </section>
 }

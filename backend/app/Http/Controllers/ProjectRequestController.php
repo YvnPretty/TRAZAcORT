@@ -43,7 +43,7 @@ final class ProjectRequestController extends Controller
         } elseif (! $management) {
             $query->where('r.estimator_id', $actor->id);
         }
-        $rows = $query->get(['r.id', 'r.title', 'r.brief', 'r.desired_on', 'r.payment_currency', 'r.status', 'r.revision', 'r.project_id', 'r.team', 'c.name as customer', 'u.name as estimator']);
+        $rows = $query->get(['r.id', 'r.title', 'r.brief', 'r.desired_on', 'r.payment_currency', 'r.status', 'r.revision', 'r.project_id', 'r.instant_payment', 'r.team', 'c.name as customer', 'u.name as estimator']);
         $quoteFields = ['id', 'request_id', 'version', 'status', 'scope', 'amount_cents', 'currency',
             'rate_units', 'mxn_cents', 'delivery_on', 'feedback', 'decided_at'];
         if (! $client) {
@@ -100,6 +100,7 @@ final class ProjectRequestController extends Controller
             $query = DB::table('project_requests')->where('id', $id);
             $row = (clone $query)->lockForUpdate()->first();
             abort_unless($row, 404);
+            abort_if($row->instant_payment !== null, 409, 'La cotización de prueba no inicia un proyecto real.');
             if ($step === 'respond') {
                 abort_unless($row->client_id === $actor->id && $row->customer_id === $actor->customer_id, 403);
             }

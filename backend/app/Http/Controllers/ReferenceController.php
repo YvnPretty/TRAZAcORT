@@ -62,7 +62,7 @@ final class ReferenceController extends Controller
     public function file(Request $request, string $scope, int $id, int $file): Response
     {
         [$query] = $this->scope($request, $scope, $id);
-        $item = $query->where('id', $file)->where('kind', '!=', 'github')->firstOrFail();
+        $item = $query->where('id', $file)->whereIn('kind', array_keys(ProjectReferences::TYPES))->firstOrFail();
         $inline = $request->boolean('preview') && $item->kind !== 'pptx';
 
         return response(base64_decode($item->payload, true), 200, [
