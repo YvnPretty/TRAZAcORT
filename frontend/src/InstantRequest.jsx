@@ -85,16 +85,16 @@ export function InstantRequest({ today, onAccepted, onCancel, problem }) {
       </form>
       {busy && <p role="status">Procesando…</p>}
       {quote && <section className="request-quote" aria-live="polite">
-        <p className="overline">ESTIMACIÓN AUTOMÁTICA DE PRUEBA</p>
+        <p className="overline">ESTIMACIÓN AUTOMÁTICA</p>
         <h3>{money(quote.amount_cents, quote.currency)}</h3>
         <p>{quote.project_type} · {quote.hours} horas estimadas.</p>
         {quote.features.length > 0 && <p>{quote.features.join(' · ')}</p>}
         {quote.currency !== 'MXN' && <small>Tipo de cambio de prueba: {quote.rate_units / 1000000} MXN por 1 {quote.currency}.</small>}
-        <p>Tarifas de ejemplo, antes de impuestos. No se hará un cargo real.</p>
+        <p>Estimación orientativa antes de impuestos. No se hará ningún cargo.</p>
       </section>}
       <div className="request-actions">
         {currency && <button type="button" className="button primary" disabled={busy} onClick={() => submit('formal')}>Solicitar cotización formal</button>}
-        {quote && <><button type="button" className="button" disabled={busy} onClick={() => submit('accept')}>Probar pago simulado</button>
+        {quote && <><button type="button" className="button" disabled={busy} onClick={() => submit('accept')}>Continuar al pago</button>
           <button type="button" className="button" disabled={busy} onClick={() => { setEstimate(null); setDraft(null); setError(''); go(3) }}>No, gracias</button></>}
         <button type="button" className="button" disabled={busy} onClick={back}>Volver a las referencias</button>
       </div>

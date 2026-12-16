@@ -77,7 +77,7 @@ export function Requests({ role, creating, openProject, onStart, problem }) {
       </div> : <div className="request-layout">
         <nav aria-label="Lista de solicitudes">
           {data.requests.map(r => <button key={r.id} disabled={busy} aria-current={item.id === r.id} onClick={() => { select(r.id); setError('') }}>
-            <small>#{r.id} · {r.customer}</small><strong>{r.title}</strong><span>{r.instant_payment ? trialStatus(r) : labels[r.status]}</span>
+            <small>#{r.id} · {r.customer}</small><strong>{r.title}</strong><span>{r.instant_payment ? trialStatus(r, role) : labels[r.status]}</span>
           </button>)}
         </nav>
         <RequestDetail key={item.id + '-' + item.revision} {...{ item, data, role, client, staff, save, busy, openProject, refresh, onStart }} />

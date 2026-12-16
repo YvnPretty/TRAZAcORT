@@ -26,11 +26,13 @@ export function TrialCheckout({ item, quote, role, data, refresh, openProject, o
   }
 
   return <section className="request-quote">
-    <h3>{trialStatus(item)}</h3>
-    <p>Es una prueba: no se cobra ni se solicita una tarjeta.</p>
-    {quote && !paid && <p>Total de prueba: <strong>{money(quote.amount_cents, quote.currency)}</strong>.</p>}
+    <h3>{trialStatus(item, role)}</h3>
+    <p>{role === 'cliente'
+      ? (paid ? 'Confirmaste que quieres continuar. No se procesó ningún cobro.' : 'Revisa el total. No se hará ningún cargo ni se solicitará una tarjeta.')
+      : 'Es una prueba: no se cobra ni se solicita una tarjeta.'}</p>
+    {quote && !paid && <p>{role === 'cliente' ? 'Total estimado:' : 'Total de prueba:'} <strong>{money(quote.amount_cents, quote.currency)}</strong>.</p>}
     {error && <p role="alert" className="alert">{error}</p>}
-    {role === 'cliente' && !paid && <button className="button primary" disabled={busy} onClick={() => save('pay')}>Simular pago</button>}
+    {role === 'cliente' && !paid && <button className="button primary" disabled={busy} onClick={() => save('pay')}>Confirmar y continuar</button>}
     {role === 'cliente' && paid && !item.project_id && <p>El proyecto se podrá abrir cuando el gestor inicie el trabajo.</p>}
     {role === 'administrador' && paid && !item.project_id && <form className="request-form" onSubmit={e => {
       e.preventDefault(); save('manager', {manager_id: new FormData(e.currentTarget).get('manager_id')})
