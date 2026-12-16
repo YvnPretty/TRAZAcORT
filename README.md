@@ -139,3 +139,49 @@ Administración asigna al gestor. El gestor solo selecciona integrantes y las
 especialidades que cubren. El servidor reutiliza tareas, horas y tarifas de la
 cotización para calcular un monto previsto confidencial por persona; no hay que
 volver a escribir el alcance o el precio. Las solicitudes antiguas se conservan.
+
+### Stripe Checkout y conciliación
+
+La pasarela queda **deshabilitada por defecto**. En Render, configura secretos
+desde Environment, no en GitHub ni por chat:
+
+- TRAZACOST_STRIPE_MODE: primero test; cambiar a live solo después de validar.
+- TRAZACOST_STRIPE_KEY: clave de API del modo elegido.
+- TRAZACOST_STRIPE_WEBHOOK_SECRET: secreto de firma del destino de ese modo.
+- TRAZACOST_STRIPE_RETURN_URL: origen del sitio, por ejemplo
+  https://trazacost-ogkt.onrender.com (sin ruta).
+- TRAZACOST_STRIPE_AUTOMATIC_TAX: live requiere true y Stripe Tax configurado por
+  el titular. La cotización va antes de impuestos y Stripe muestra los aplicables
+  antes de que el comprador confirme. Verificar la configuración fiscal y del
+  negocio con el titular antes de activar. Stripe Tax puede tener cargos propios.
+
+Configura el destino de webhook en
+https://trazacost-ogkt.onrender.com/api/webhooks/stripe para estos eventos de la cuenta:
+checkout.session.completed, checkout.session.async_payment_succeeded,
+checkout.session.async_payment_failed, checkout.session.expired, charge.updated,
+charge.refunded, charge.dispute.created, charge.dispute.closed,
+charge.dispute.funds_withdrawn, charge.dispute.funds_reinstated,
+payout.reconciliation_completed, payout.paid, payout.failed, payout.canceled.
+Consulta la [guía de Checkout](https://docs.stripe.com/checkout/fulfillment.md?ui=full-page)
+y la [guía de conciliación de liquidaciones](https://docs.stripe.com/payouts/reconciliation).
+
+Sobre cotizaciones automáticas aceptadas, el cliente puede abonar o pagar su
+saldo en la moneda cotizada. Si se confirma antes de que el gestor inicie el
+proyecto, queda en la solicitud y pasa al historial al iniciarlo. El retorno
+desde la pasarela no confirma el pago: se verifica la firma y se vuelve a
+consultar Stripe. Las pruebas no generan movimientos ni saldo para el equipo;
+los cobros reales confirmados sí, descontando impuestos y ajustes verificados.
+Los importes individuales siguen siendo privados y TrazaCost no paga al equipo.
+
+En la ficha, **Costos y cobros → Cobros en línea y conciliación** muestra bruto,
+comisión, neto y moneda del saldo en Stripe. Si Stripe proporciona el desglose
+de un depósito automático, aparece su lote, estado y fecha estimada. Sigue
+siendo necesario contrastarlo con el estado de cuenta; no se consultan bancos
+ni se inician depósitos. Auditoría puede consultar sin conciliar. Las disputas
+y los reembolsos parciales con impuestos se marcan para revisión antes de
+liberar saldo; se resuelven en Stripe, no mediante la anulación manual de un
+movimiento. Un monto de prueba reconcilia solo el entorno de prueba.
+
+Antes de activar live: realiza una prueba con el sandbox de la cuenta del
+titular, comprueba un evento firmado y conciliado y revisa el neto de un lote.
+Nunca envíes dinero real para validar una instalación de test.

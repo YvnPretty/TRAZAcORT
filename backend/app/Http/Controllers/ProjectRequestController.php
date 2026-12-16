@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Project;
 use App\Models\User;
 use App\Support\AutomaticDelivery;
+use App\Support\GatewayLedger;
 use App\Support\PaymentCurrency;
 use App\Support\ProjectReferences;
 use App\Support\RequestCompensation;
@@ -261,6 +262,7 @@ final class ProjectRequestController extends Controller
 
         AutomaticDelivery::openTasks($project, $actor, $row);
         RequestCompensation::activate($row->id, $project->id, $ids, $actor->id);
+        GatewayLedger::onProjectStart($row->id, $project);
 
         return ['status' => 'started', 'project_id' => $project->id];
     }

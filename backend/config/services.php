@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'stripe' => [
+        'mode' => env('TRAZACOST_STRIPE_MODE', 'disabled'),
+        'key' => env('TRAZACOST_STRIPE_KEY'),
+        'webhook_secret' => env('TRAZACOST_STRIPE_WEBHOOK_SECRET'),
+        'return_url' => env('TRAZACOST_STRIPE_RETURN_URL', env('APP_URL')),
+        'automatic_tax' => env('TRAZACOST_STRIPE_AUTOMATIC_TAX', false),
+    ],
     'github_repositories' => [
         'id' => env('TRAZACOST_GITHUB_CLIENT_ID'),
         'secret' => env('TRAZACOST_GITHUB_CLIENT_SECRET'),

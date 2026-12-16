@@ -1,3 +1,4 @@
+import { GatewayPayments } from './GatewayPayments'
 import { ThemeSwitch } from './ThemeSwitch'
 import { useEffect, useState } from 'react'
 import { api } from './api'
@@ -60,6 +61,7 @@ export function AuditView({ initial, close, signOut }) {
     </section>
     {error && <p className="alert" role="alert">{error}</p>}
     {loading && <p role="status">Cargando historial…</p>}
+    {selected && <GatewayPayments key={'stripe-' + id} endpoint={'/projects/' + id + '/gateway-payments'} internal />}
     {selected && <section className="card tracking-card"><h2>Historial de cambios</h2>
       <p role="status" className="tracking-muted">{selected.events.length} {selected.events.length === 1 ? 'evento' : 'eventos'}
         {query ? ' con los filtros aplicados' : ' en total'}.</p>

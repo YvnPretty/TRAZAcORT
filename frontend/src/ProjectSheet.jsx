@@ -1,3 +1,4 @@
+import { GatewayPayments } from './GatewayPayments'
 import { ProjectCompensation } from './ProjectCompensation'
 import { ProjectEconomics } from './ProjectEconomics'
 import { References } from './References'
@@ -100,6 +101,8 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
         {!client && (!collaborator || !record.project.automatic_work || selected) && <section className="card tracking-card"><h2>{selected ? 'Editar etapa' : 'Nueva etapa'}</h2>
           <MilestoneForm key={version} milestone={selected} workers={record.workers} member={record.member_id} canAssign={record.project.is_demo && !portal} {...{save, busy}} cancel={() => select(null)} /></section>}
       </div> : <>
+        {!collaborator && !record.project.is_demo && <GatewayPayments
+          endpoint={(client ? '/portal/projects/' : '/projects/') + id + '/gateway-payments'} internal={!client} reconcile={!client} allowPay={client} />}
         <section className="card tracking-card"><h2>Resumen en pesos mexicanos</h2><Totals totals={record.totals} internal={!client} /></section>
         <div className={client ? '' : 'split'}>
           <section className="card tracking-card"><h2>Movimientos</h2><Movements rows={record.movements} internal={!client} selectVoid={setVoiding} /></section>

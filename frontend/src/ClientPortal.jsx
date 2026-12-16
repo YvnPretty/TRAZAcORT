@@ -23,7 +23,15 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
   const userSpace = session.role === 'usuario'
   const light = useSyncExternalStore(subscribeTheme, currentTheme) === 'light'
   const [upload, setUpload] = useState(null)
-  const [inbox, setInbox] = useState(null)
+  const [paymentReturn] = useState(() => {
+    if (collaborator) return null
+    const query = new URLSearchParams(window.location.search)
+    const id = Number(query.get('solicitud'))
+    const outcome = query.get('cobro')
+    return Number.isSafeInteger(id) && id > 0 && ['verificar', 'cancelado'].includes(outcome)
+      ? { id, cancelled: outcome === 'cancelado' } : null
+  })
+  const [inbox, setInbox] = useState(paymentReturn ? 'payment-return' : null)
   const [projects, setProjects] = useState(null)
   const [work, setWork] = useState(null)
   const [selected, setSelected] = useState(collaborator ? returning?.id ?? null : null)
@@ -59,6 +67,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
         : selected ? <ProjectSheet key={selected} id={selected} client={!collaborator} collaborator={collaborator} memberRole={session.role} returned={collaborator && selected === returning?.id ? returning.status : undefined} close={() => { setSelected(null); refresh() }} problem={problem} /> : inbox ? <>
         <div><button className="button" onClick={() => { setInbox(null); setAttempt(n => n + 1) }}>← Mis proyectos</button></div>
         <Requests role={session.role} creating={inbox === 'new'} problem={problem}
+          paymentReturn={inbox === 'payment-return' ? paymentReturn : null}
           openProject={id => { setInbox(null); setSelected(id); setAttempt(n => n + 1) }} />
       </> : <>
       <section className="portal-intro card">

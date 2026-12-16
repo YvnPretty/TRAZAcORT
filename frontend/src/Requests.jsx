@@ -1,3 +1,4 @@
+import { GatewayPayments } from './GatewayPayments'
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { day, money } from './tracking'
@@ -17,11 +18,11 @@ const labels = {
 const phases = ['Solicitud', 'Revisión', 'Cotización', 'Decisión', 'Equipo', 'Inicio']
 const progress = { submitted: 0, reviewing: 1, draft: 2, sent: 3, changes: 2, accepted: 3, assigned: 4, started: 5 }
 
-export function Requests({ role, creating, openProject, onStart, problem }) {
+export function Requests({ role, creating, openProject, onStart, problem, paymentReturn }) {
   const client = role === 'cliente'
   const staff = ['colaborador', 'usuario'].includes(role)
   const [data, setData] = useState(null)
-  const [selected, select] = useState(creating ? 'new' : null)
+  const [selected, select] = useState(creating ? 'new' : paymentReturn?.id ?? null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(true)
   const [reload, setReload] = useState(0)
@@ -68,6 +69,9 @@ export function Requests({ role, creating, openProject, onStart, problem }) {
       <button className="button" disabled={busy} onClick={refresh}>Actualizar</button>
       {client && selected !== 'new' && <button className="button primary" disabled={busy} onClick={() => { select('new'); setError('') }}>Solicitar proyecto</button>}
     </header>
+    {paymentReturn && item?.id === paymentReturn.id && <p role="status">{paymentReturn.cancelled
+      ? 'Volviste sin confirmar el pago. Puedes revisar su estado antes de volver a intentar.'
+      : 'Volviste de Stripe. El cobro solo se registra cuando Stripe lo confirma.'}</p>}
     {error && <p role="alert" className="alert">{error}</p>}
     {!data ? busy && <p role="status">Cargando solicitudes…</p> : selected === 'new' ?
       <InstantRequest today={data.today} problem={problem} onCancel={() => { select(null); setError('') }}
@@ -144,7 +148,8 @@ function RequestDetail({ item, data, role, client, staff, save, busy, openProjec
         <div className="request-actions"><button className="button primary">{decision === 'changes' ? 'Enviar cambios' : 'Confirmar aceptación'}</button>
           <button type="button" className="button" onClick={() => decide('')}>Cancelar</button></div>
       </form>)}
-      {client && !expired && item.quoted_work?.length > 0 && <p>No se ha procesado ningún cobro al aceptar esta cotización.</p>}
+      {quote && !staff && ['accepted', 'assigned', 'started'].includes(status) &&
+        <GatewayPayments key={item.id} endpoint={'/requests/' + item.id + '/payments'} quoteId={quote.id} internal={!client} allowPay={client && !expired} />}
       {status === 'accepted' && <p>{item.delivery_manager_id || (client && item.delivery_manager_assigned) ? 'El gestor prepara el trabajo del equipo.' : 'Administración debe asignar al gestor responsable.'}</p>}
       {status === 'assigned' && <p>Equipo asignado{manager && ' · ' + data.candidates.filter(c => team.includes(c.id)).map(c => c.name).join(', ')}. Falta iniciar el proyecto.</p>}
       {role === 'administrador' && ['accepted', 'assigned'].includes(status) && !expired &&

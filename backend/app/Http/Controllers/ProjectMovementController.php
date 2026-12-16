@@ -32,6 +32,11 @@ class ProjectMovementController extends Controller
 
         $movement = DB::transaction(function () use ($request, $project, $data, $extra, $mxn) {
             Project::query()->lockForUpdate()->findOrFail($project->id);
+            if (in_array($data['kind'], ['advance', 'payment'], true)) {
+                $open = DB::table('gateway_payments as g')->join('project_requests as r', 'r.id', '=', 'g.request_id')
+                    ->where('r.project_id', $project->id)->where('g.mode', 'live')->whereIn('g.status', ['open', 'creating'])->exists();
+                abort_if($open, 409, 'Hay un cobro Stripe abierto. Verifica su estado antes de registrar otro movimiento.');
+            }
             $base = $extra ? Tracking::totals(Tracking::movements($project))['cost'] : null;
             $percent = $extra ? Tracking::scaled($data['percent'], 2) : null;
             $rate = $extra || $mxn ? Tracking::RATE_SCALE : Tracking::scaled($data['exchange_rate'], 6);
@@ -68,6 +73,7 @@ class ProjectMovementController extends Controller
             $query = DB::table('project_movements')->where('project_id', $project->id)->where('id', $movement);
             $row = $query->first();
             abort_unless($row, 404);
+            abort_if($row->gateway_payment_id !== null, 422, 'Actualiza este cobro en Conciliación; no lo anules manualmente.');
             abort_if($row->labor_stage_id !== null, 422, 'Corrige la etapa para anular su costo de mano de obra.');
             abort_if($row->voided_at, 409, 'Este movimiento ya fue anulado.');
             $after = ['voided_at' => now(), 'void_reason' => $data['reason']];

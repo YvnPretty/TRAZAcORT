@@ -4,6 +4,8 @@ use App\Http\Controllers\AuditExportController;
 use App\Http\Controllers\ClientPortalController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GitHubAccountController;
+use App\Http\Controllers\GatewayPaymentController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\MilestoneReviewController;
 use App\Http\Controllers\PendingCompensationController;
 use App\Http\Controllers\ProjectBudgetComparisonController;
@@ -32,6 +34,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'TrazaCost API']));
 
+Route::post('/webhooks/stripe', StripeWebhookController::class)->middleware('throttle:180,1');
+
 Route::middleware('web')->group(function (): void {
     Route::middleware(['auth', RequireRole::class.':cliente,gestor,administrador,colaborador,usuario'])->group(function (): void {
         Route::prefix('{scope}/{id}/references')->where(['scope' => 'requests|projects', 'id' => '[1-9][0-9]*'])->group(function (): void {
@@ -40,6 +44,11 @@ Route::middleware('web')->group(function (): void {
             Route::get('/{file}', [ReferenceController::class, 'file'])->whereNumber('file');
         });
         Route::get('/requests', [ProjectRequestController::class, 'index']);
+        Route::middleware(RequireRole::class.':cliente,administrador,gestor')->group(function (): void {
+            Route::get('/requests/{id}/payments', [GatewayPaymentController::class, 'quote'])->whereNumber('id');
+            Route::post('/requests/{id}/payments', [GatewayPaymentController::class, 'checkout'])->whereNumber('id')
+                ->middleware([RequireRole::class.':cliente', 'throttle:8,1']);
+        });
         Route::middleware([RequireRole::class.':cliente', 'throttle:15,1'])->group(function (): void {
             Route::post('/requests/automatic/preview', [\App\Http\Controllers\InstantRequestController::class, 'formalPreview']);
             Route::post('/requests/automatic/confirm', [\App\Http\Controllers\InstantRequestController::class, 'confirm']);
@@ -84,7 +93,11 @@ Route::middleware('web')->group(function (): void {
         Route::patch('/portal/projects/{project}/milestones/{milestone}', [ProjectMilestoneController::class, 'save'])->whereNumber('milestone');
     });
 
+    Route::get('/portal/projects/{project}/gateway-payments', [GatewayPaymentController::class, 'project'])
+        ->middleware(['auth', RequireRole::class.':cliente'])->whereNumber('project');
+
     Route::middleware(['auth', RequireRole::class.':administrador,gestor,auditor'])->group(function (): void {
+        Route::get('/projects/{project}/gateway-payments', [GatewayPaymentController::class, 'project'])->whereNumber('project');
         Route::get('/audit/projects', [ProjectDetailsController::class, 'projects']);
         Route::get('/audit/projects/{project}', [ProjectDetailsController::class, 'audit'])->whereNumber('project');
         Route::get('/audit/projects/{project}/export/{format}', AuditExportController::class)
@@ -115,6 +128,8 @@ Route::middleware('web')->group(function (): void {
         Route::get('/projects/{project}/repository/source', ProjectSourceController::class)->middleware('throttle:60,1');
         Route::get('/projects/{project}/messages', [ProjectMessageController::class, 'index'])->whereNumber('project');
         Route::post('/projects/{project}/messages', [ProjectMessageController::class, 'store'])->whereNumber('project')->middleware('throttle:30,1');
+        Route::post('/projects/{project}/gateway-payments/{payment}/reconcile', [GatewayPaymentController::class, 'reconcile'])
+            ->whereNumber(['project', 'payment'])->middleware('throttle:15,1');
         Route::post('/projects/{project}/movements', [ProjectMovementController::class, 'store']);
         Route::post('/projects/{project}/movements/{movement}/void', [ProjectMovementController::class, 'cancel'])->whereNumber('movement');
         Route::post('/projects/{project}/milestones/{milestone}/review', MilestoneReviewController::class)
