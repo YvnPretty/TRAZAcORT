@@ -2,7 +2,7 @@ import { currentTheme, subscribeTheme } from './theme'
 import { ThemeSwitch } from './ThemeSwitch'
 import { ReferenceUpload } from './ReferenceUpload'
 import { Requests } from './Requests'
-import { PendingCompensation } from './PendingCompensation'
+import { CollaboratorWork } from './CollaboratorWork'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { api } from './api'
 import { Brand, Icon } from './Brand'
@@ -25,6 +25,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
   const [upload, setUpload] = useState(null)
   const [inbox, setInbox] = useState(null)
   const [projects, setProjects] = useState(null)
+  const [work, setWork] = useState(null)
   const [selected, setSelected] = useState(collaborator ? returning?.id ?? null : null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
@@ -32,6 +33,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
   const [due, setDue] = useState(() => readPortalPreference(session.id, 'due'))
   const [search, setSearch] = useState('')
   const [order, setOrder] = useState(() => readPortalPreference(session.id, 'order'))
+  const refresh = () => { setError(null); setProjects(null); setWork(null); setAttempt(n => n + 1) }
   const visible = projects ? filterPortalProjects(projects, status, due, undefined, search, order) : []
 
   useEffect(() => { writePortalPreferences(session.id, { status, due, order }) }, [session.id, status, due, order])
@@ -39,7 +41,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
   useEffect(() => {
     let current = true
     api('/portal/projects').then((response) => {
-      if (current) setProjects(response.projects)
+      if (current) { setProjects(response.projects); setWork(response.work ?? null) }
     }).catch((error) => {
       if (current) setError(error)
     })
@@ -54,7 +56,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
     <main className="content portal-content">
       {!collaborator && upload !== null ? <ReferenceUpload projects={projects || []} initial={upload}
         back={() => setUpload(null)} create={() => { setUpload(null); setInbox('new') }} />
-        : selected ? <ProjectSheet key={selected} id={selected} client={!collaborator} collaborator={collaborator} memberRole={session.role} returned={collaborator && selected === returning?.id ? returning.status : undefined} close={() => setSelected(null)} problem={problem} /> : inbox ? <>
+        : selected ? <ProjectSheet key={selected} id={selected} client={!collaborator} collaborator={collaborator} memberRole={session.role} returned={collaborator && selected === returning?.id ? returning.status : undefined} close={() => { setSelected(null); refresh() }} problem={problem} /> : inbox ? <>
         <div><button className="button" onClick={() => { setInbox(null); setAttempt(n => n + 1) }}>← Mis proyectos</button></div>
         <Requests role={session.role} creating={inbox === 'new'} problem={problem}
           openProject={id => { setInbox(null); setSelected(id); setAttempt(n => n + 1) }} />
@@ -69,7 +71,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
           <button className="button" onClick={() => setInbox('list')}>{collaborator ? 'Cotizaciones' : 'Mis solicitudes'}</button>
         </div>
       </section>
-      {collaborator && <PendingCompensation />}
+      {collaborator && <CollaboratorWork work={work} loading={!projects && !error} failed={!!error} openProject={setSelected} refresh={refresh} />}
       {!collaborator && <section className="card portal-share">
         <span className="share-icon"><Icon name="upload" /></span>
         <div><h2>Archivos y referencias</h2>
@@ -86,6 +88,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
           setError(null); setAttempt(attempt + 1)
         }}>Volver a intentar</button>
       </section> : projects === null ? <p role="status">Cargando tus proyectos…</p>
+        : projects.length === 0 && collaborator ? null
         : projects.length === 0 ? <section className="card empty">
           <span className="tile-icon"><Icon name="projects" /></span>
           <h2>Aún no tienes proyectos asignados</h2>

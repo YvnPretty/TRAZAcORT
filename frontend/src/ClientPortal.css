@@ -63,3 +63,12 @@
  .share-icon {width:36px;height:36px}
  .portal-share .button {grid-column:1/-1;width:100%;white-space:normal}
 }
+
+.collaborator-work { padding: clamp(1rem, 3vw, 1.75rem); }
+.collaborator-work .card-head { align-items: center; flex-wrap: wrap; gap: .75rem; }
+.collaborator-work .overline { margin-bottom: .25rem; }
+.collaborator-work .portal-grid { margin-top: 1rem; }
+.collaborator-work .portal-project { overflow-wrap: anywhere; }
+.collaborator-work .portal-project small { display: block; }
+.collaborator-work .portal-project ul { padding-inline-start: 1.1rem; }
+.collaborator-work .portal-project li + li { margin-top: .6rem; }

@@ -68,6 +68,11 @@ final class TrialTeamTest extends TestCase
         $this->getJson("/api/portal/projects/$project")->assertOk()->assertJsonPath('project.is_demo', true)
             ->assertJsonPath('project.name', 'Portal · Prueba')->assertJsonPath('milestones.0.title', 'Planeación del proyecto')
             ->assertJsonPath('milestones.1.title', 'Diseño asignado')->assertJsonCount(0, 'movements');
+        $this->actingAs($member)->getJson('/api/portal/projects')->assertOk()
+            ->assertJsonPath('work.projects.0.is_demo', true)
+            ->assertJsonPath('work.projects.0.payment', null)
+            ->assertJsonPath('work.projects.0.tasks.0.title', 'Diseño asignado')
+            ->assertJsonCount(1, 'work.projects.0.tasks');
         $this->assertDatabaseEmpty('project_movements');
     }
 

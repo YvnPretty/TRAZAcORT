@@ -95,6 +95,7 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
         : section === 'presupuesto' && !portal ? <BudgetVersions key={id} id={id} totals={record.totals} problem={problem} />
         : section === 'referencias' ? <div className="card tracking-card"><References path={`/projects/${id}/references`} client={client} project expanded={client} /></div>
         : section === 'mensajes' ? <ProjectMessages {...{ id, portal, client }} /> : section === 'seguimiento' ? <div className={client ? '' : 'split'}>
+        {collaborator && !record.project.is_demo && <ProjectCompensation id={id} own />}
         <section className="card tracking-card"><h2>{collaborator && record.project.automatic_work ? 'Mis tareas asignadas' : 'Etapas y entregas'}</h2><MilestoneList milestones={record.milestones} edit={client ? null : select} /></section>
         {!client && (!collaborator || !record.project.automatic_work || selected) && <section className="card tracking-card"><h2>{selected ? 'Editar etapa' : 'Nueva etapa'}</h2>
           <MilestoneForm key={version} milestone={selected} workers={record.workers} member={record.member_id} canAssign={record.project.is_demo && !portal} {...{save, busy}} cancel={() => select(null)} /></section>}

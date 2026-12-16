@@ -117,8 +117,8 @@ lo disponible sin cambiar el estado de un pago al programador ya registrado.
 3. El servidor suma las horas por persona, multiplica por su tarifa y convierte
    a MXN, USD o EUR con el tipo de cambio guardado en la cotización aceptada.
    Verifica que la suma no exceda el precio acordado. No inventa tarifas.
-4. Cada integrante solo consulta sus tareas e importe en **Mis pagos previstos**.
-   Al iniciar, las tareas llegan a **Seguimiento** y el importe a **Mi pago**.
+4. Cada integrante consulta sus propias tareas, fechas e importe en **Mis tareas y mi pago** al entrar.
+   Al abrir el proyecto, también ve las tareas y el monto en **Seguimiento**.
    La bitácora registra responsables y etapas sin exponer los montos privados.
 5. Los cobros confirmados liberan el saldo proporcional sobre la cotización
    original. El saldo mostrado no es una transferencia ni confirma que los

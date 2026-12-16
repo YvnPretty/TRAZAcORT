@@ -123,6 +123,11 @@ class ProjectRequestTest extends TestCase
             ->assertJsonPath('payments.0.currency', $currency)->assertJsonPath('payments.0.agreed_cents', $expected)
             ->assertJsonCount(1, 'payments.0.tasks')->assertJsonPath('payments.0.tasks.0.title', 'Implementar API');
 
+        $this->getJson('/api/portal/projects')->assertOk()->assertJsonCount(0, 'work.projects')
+            ->assertJsonCount(1, 'work.pending')->assertJsonPath('work.pending.0.payment.currency', $currency)
+            ->assertJsonPath('work.pending.0.payment.agreed_cents', $expected)
+            ->assertJsonPath('work.pending.0.tasks.0.title', 'Implementar API')
+            ->assertJsonPath('work.pending.0.tasks.0.planned_hours', 12)->assertDontSee('Verificar catálogo');
         $this->actingAs($admin)->postJson("$url/start", ['revision' => 9])->assertForbidden();
         $this->actingAs($manager);
         $dev->update(['active' => false]);
@@ -146,6 +151,12 @@ class ProjectRequestTest extends TestCase
         $this->actingAs($author)->getJson("/api/portal/projects/$project")->assertNotFound();
         $this->actingAs($dev)->getJson("/api/portal/projects/$project")->assertOk()
             ->assertJsonCount(1, 'milestones')->assertJsonPath('milestones.0.title', 'Implementar API');
+        $this->getJson('/api/portal/projects?user_id='.$partner->id)->assertOk()
+            ->assertJsonCount(0, 'work.pending')->assertJsonCount(1, 'work.projects')
+            ->assertJsonPath('work.projects.0.payment.agreed_cents', $expected)
+            ->assertJsonPath('work.projects.0.payment.currency', $currency)
+            ->assertJsonPath('work.projects.0.tasks.0.title', 'Implementar API')
+            ->assertDontSee('Verificar catálogo');
         $otherStage = \Illuminate\Support\Facades\DB::table('project_milestones')->where('assignee_id', $partner->id)->value('id');
         $this->patchJson("/api/portal/projects/$project/milestones/$otherStage", ['revision' => 0, 'title' => 'No', 'status' => 'active'])
             ->assertForbidden();
@@ -155,6 +166,7 @@ class ProjectRequestTest extends TestCase
         $this->actingAs($admin)->getJson("/api/projects/$project/team-pay")->assertNotFound();
         $this->actingAs($client)->getJson("/api/portal/projects/$project")->assertOk()->assertDontSee('240024');
         $this->getJson("/api/portal/projects/$project/my-pay")->assertForbidden();
+        $this->getJson('/api/portal/projects')->assertOk()->assertJsonMissingPath('work')->assertDontSee('240024');
         $half = intdiv($acceptedPesos, 2);
         \Illuminate\Support\Facades\DB::table('project_movements')->insert([
             'project_id' => $project, 'kind' => 'advance', 'concept' => 'Anticipo de prueba',
