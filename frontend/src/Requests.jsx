@@ -5,6 +5,7 @@ import { calculateQuoteCurrency, paymentCurrencies } from './paymentCurrency'
 import { References } from './References'
 import { InstantRequest } from './InstantRequest'
 import { TrialCheckout } from './TrialCheckout'
+import { RequestTeamPay } from './RequestTeamPay'
 import { trialStatus } from './trialStatus'
 import './Requests.css'
 
@@ -107,7 +108,6 @@ function RequestDetail({ item, data, role, client, staff, save, busy, openProjec
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     const fields = Object.fromEntries(form)
-    if (step === 'assign') fields.team = form.getAll('team')
     if (step === 'respond') Object.assign(fields, { quote_id: quote.id, decision })
     save(step, fields)
   }
@@ -146,11 +146,8 @@ function RequestDetail({ item, data, role, client, staff, save, busy, openProjec
       {status === 'accepted' && <p>Administración debe asignar el equipo de desarrollo.</p>}
       {status === 'assigned' && <p>Equipo asignado{manager && ' · ' + data.candidates.filter(c => team.includes(c.id)).map(c => c.name).join(', ')}. Falta iniciar el proyecto.</p>}
       {role === 'administrador' && ['accepted', 'assigned'].includes(status) && !expired &&
-        <form className="request-form" onChange={() => setTeamChanged(true)} onSubmit={submit('assign')}>
-          <div className="request-choices">{data.candidates.map(c => <label key={c.id}>
-            <input type="checkbox" name="team" value={c.id} defaultChecked={team.includes(c.id)} />{c.name}</label>)}</div>
-          <button className="button">{status === 'assigned' ? 'Actualizar equipo' : 'Asignar equipo'}</button>
-        </form>}
+        <RequestTeamPay candidates={data.candidates} team={team} prior={item.private_pay_plan ?? []}
+          busy={busy} onChange={() => setTeamChanged(true)} onSave={fields => save('assign', fields)} />}
       {teamChanged && status === 'assigned' && <p>Guarda los cambios del equipo antes de iniciar.</p>}
       {manager && status === 'assigned' && !expired && <button disabled={teamChanged} className="button primary" onClick={() => save('start', {})}>Iniciar proyecto</button>}
       {item.project_id && <button className="button primary" onClick={() => openProject(item.project_id)}>Abrir proyecto</button>}

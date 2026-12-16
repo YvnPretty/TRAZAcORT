@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\User;
 use App\Support\PaymentCurrency;
 use App\Support\ProjectReferences;
+use App\Support\RequestCompensation;
 use App\Support\ProjectTracking as Tracking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -54,8 +55,15 @@ final class ProjectRequestController extends Controller
         $quotes = DB::table('project_quotes')->whereIn('request_id', $rows->pluck('id'))
             ->when($client, fn ($q) => $q->whereNotNull('sent_at'))
             ->orderByDesc('version')->get($quoteFields)->groupBy('request_id');
+        $privatePlans = $actor->role === 'administrador'
+            ? DB::table('request_compensation_plans')->whereIn('request_id', $rows->where('status', 'assigned')->pluck('id'))
+                ->get(['request_id', 'user_id', 'hours_hundredths', 'hourly_cents'])->groupBy('request_id')
+            : collect();
         foreach ($rows as $row) {
             $row->quotes = $quotes->get($row->id, []);
+            if ($actor->role === 'administrador') {
+                $row->private_pay_plan = $privatePlans->get($row->id, []);
+            }
             if ($client && $row->status === 'draft') {
                 $row->status = 'reviewing';
             }
@@ -128,10 +136,13 @@ final class ProjectRequestController extends Controller
                 'quote' => $this->quote($request, $row, ($quote->version ?? 0) + 1),
                 'publish' => $this->updateQuote($quote, ['status' => 'sent', 'sent_at' => now(), 'published_by' => $actor->id]),
                 'respond' => $this->respond($request, $quote),
-                'assign' => $this->assign($request),
+                'assign' => $this->assign($request, $row->id),
                 'start' => $this->start($actor, $row, $quote),
                 'renew' => ['status' => 'reviewing', 'team' => null, 'assigned_by' => null, 'assigned_at' => null],
             };
+            if ($step === 'renew') {
+                RequestCompensation::clear($id);
+            }
             $query->update($fields + ['revision' => $row->revision + 1, 'updated_at' => now()]);
 
             return response()->json(['id' => $id, 'status' => $fields['status'], 'project_id' => $fields['project_id'] ?? null]);
@@ -200,11 +211,13 @@ final class ProjectRequestController extends Controller
         return $this->updateQuote($quote, ['status' => $data['decision'], 'feedback' => $changes ? $data['feedback'] : null, 'decided_at' => now()]);
     }
 
-    private function assign(Request $request): array
+    private function assign(Request $request, int $requestId): array
     {
         $data = $request->validate(['team' => ['required', 'array', 'list', 'min:1', 'max:100'], 'team.*' => ['integer', 'distinct']]);
         $ids = array_map('intval', $data['team']);
         $this->checkStaff($ids);
+
+        RequestCompensation::capture($request, $requestId, $ids);
 
         return ['status' => 'assigned', 'team' => json_encode($ids, JSON_THROW_ON_ERROR), 'assigned_at' => now(), 'assigned_by' => $request->user()->id];
     }
@@ -231,6 +244,8 @@ final class ProjectRequestController extends Controller
             DB::table('project_members')->insert(['project_id' => $project->id, 'user_id' => $id, 'created_at' => now()]);
             Tracking::event($project,$actor,'team.assigned',['user_id' => $id, 'assigned_by' => $row->assigned_by]);
         }
+
+        RequestCompensation::activate($row->id, $project->id, $ids, $actor->id);
 
         return ['status' => 'started', 'project_id' => $project->id];
     }

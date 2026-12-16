@@ -87,7 +87,21 @@ class ProjectRequestTest extends TestCase
         $this->postJson("$url/respond", $accept)->assertConflict();
         $this->actingAs($manager)->postJson("$url/assign", ['revision' => 7])->assertForbidden();
         $this->actingAs($admin)->postJson("$url/assign", ['revision' => 7, 'team' => [$client->id]])->assertUnprocessable();
-        $this->postJson("$url/assign", ['revision' => 7, 'team' => [$dev->id]])->assertOk();
+        $plan = [['user_id' => $dev->id, 'hours' => '12.50', 'rate' => '200.02']];
+        $this->postJson("$url/assign", ['revision' => 7, 'team' => [$dev->id], 'pay_plan' => [
+            ['user_id' => $author->id, 'hours' => '12.50', 'rate' => '200.02'],
+        ]])->assertJsonValidationErrors('pay_plan');
+        $this->postJson("$url/assign", ['revision' => 7, 'team' => [$dev->id], 'pay_plan' => $plan])->assertOk();
+        $this->getJson('/api/requests')->assertJsonPath('requests.0.private_pay_plan.0.hourly_cents', 20002);
+        $this->actingAs($client)->getJson('/api/requests')->assertJsonMissingPath('requests.0.private_pay_plan');
+        $this->getJson('/api/portal/pending-compensations')->assertForbidden();
+        $this->actingAs($manager)->getJson('/api/requests')->assertJsonMissingPath('requests.0.private_pay_plan');
+        $this->getJson('/api/portal/pending-compensations')->assertForbidden();
+        $this->actingAs($author)->getJson('/api/portal/pending-compensations?user_id='.$dev->id)->assertJsonCount(0, 'payments');
+        $this->actingAs($dev)->getJson('/api/portal/pending-compensations')->assertJsonCount(1, 'payments')
+            ->assertJsonPath('payments.0.amount_cents', 250025)->assertJsonPath('payments.0.hours_hundredths', 1250);
+        $this->actingAs($admin);
+
         $dev->update(['active' => false]);
         $this->postJson("$url/start", ['revision' => 8])->assertUnprocessable();
         $this->assertDatabaseCount('projects', 0);
@@ -106,7 +120,11 @@ class ProjectRequestTest extends TestCase
         $this->assertSame($acceptedPesos, (int) $auditQuote['mxn_cents']);
         $this->actingAs($author)->getJson("/api/portal/projects/$project")->assertNotFound();
         $this->actingAs($dev)->getJson("/api/portal/projects/$project")->assertOk();
-        $this->actingAs($client)->getJson("/api/portal/projects/$project")->assertOk();
+        $this->getJson('/api/portal/pending-compensations')->assertJsonCount(0, 'payments');
+        $this->getJson("/api/portal/projects/$project/my-pay")->assertJsonPath('payment.amount_cents', 250025)
+            ->assertJsonPath('payment.available_cents', 0)->assertJsonPath('payment.paid_at', null);
+        $this->actingAs($client)->getJson("/api/portal/projects/$project")->assertOk()->assertDontSee('250025');
+        $this->getJson("/api/portal/projects/$project/my-pay")->assertForbidden();
     }
 
     public function test_past_delivery_requires_new_quote_and_fresh_acceptance(): void

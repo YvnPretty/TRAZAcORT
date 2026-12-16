@@ -105,3 +105,9 @@ contratado en MXN. Se redondea hacia abajo en centavos y nunca rebasa el
 monto acordado. Sin precio positivo no se libera saldo. No se cuentan facturas
 emitidas, movimientos anulados ni proyectos de prueba. Anular un cobro recalcula
 lo disponible sin cambiar el estado de un pago al programador ya registrado.
+
+En una solicitud formal aceptada, Administración registra las horas planeadas
+y la tarifa por persona al asignar el equipo. El servidor calcula el monto en
+centavos y lo muestra a esa persona en **Mis pagos previstos**. Al iniciar
+el proyecto, el monto pasa a **Mi pago**, sin liberar saldo hasta registrar
+cobros. Las solicitudes simuladas no activan este flujo.

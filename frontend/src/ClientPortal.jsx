@@ -2,6 +2,7 @@ import { currentTheme, subscribeTheme } from './theme'
 import { ThemeSwitch } from './ThemeSwitch'
 import { ReferenceUpload } from './ReferenceUpload'
 import { Requests } from './Requests'
+import { PendingCompensation } from './PendingCompensation'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { api } from './api'
 import { Brand, Icon } from './Brand'
@@ -68,6 +69,7 @@ export function ClientPortal({ session, signOut, message, problem, returning }) 
           <button className="button" onClick={() => setInbox('list')}>{collaborator ? 'Cotizaciones' : 'Mis solicitudes'}</button>
         </div>
       </section>
+      {collaborator && <PendingCompensation />}
       {!collaborator && <section className="card portal-share">
         <span className="share-icon"><Icon name="upload" /></span>
         <div><h2>Archivos y referencias</h2>

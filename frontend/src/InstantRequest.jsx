@@ -28,8 +28,14 @@ export function InstantRequest({ today, onAccepted, onCancel, problem }) {
     data.delete('reference_links')
     for (const link of (rawLinks ?? '').split(/\r?\n/).map(x => x.trim()).filter(Boolean)) data.append('links[]', link)
     if (action === 'accept') data.set('proof', estimate.proof)
+    if (action === 'formal') {
+      const type = types.find(([id]) => id === data.get('project_type'))?.[1]
+      const selectedFeatures = new Set(data.getAll('features[]'))
+      const scope = features.filter(([id]) => selectedFeatures.has(id)).map(([, label]) => label).join(', ')
+      data.set('brief', data.get('brief') + '\n\nTipo: ' + type + (scope ? '\nFunciones: ' + scope : ''))
+    }
     try {
-      const result = await api('/requests/instant/' + action, { method: 'POST', data })
+      const result = await api(action === 'formal' ? '/requests' : '/requests/instant/' + action, { method: 'POST', data })
       if (action === 'preview') setEstimate(result)
       else onAccepted(result.id)
     } catch (failure) {
@@ -47,7 +53,7 @@ export function InstantRequest({ today, onAccepted, onCancel, problem }) {
         <p className="overline">PASO 1 DE 2 · ALCANCE Y REFERENCIAS</p>
         <h2>Cuéntanos tu proyecto</h2>
         <label>Nombre del proyecto<input name="title" required maxLength={180} /></label>
-        <label>¿Qué necesitas?<textarea name="brief" required maxLength={4000} rows={4} /></label>
+        <label>¿Qué necesitas?<textarea name="brief" required maxLength={3650} rows={4} /></label>
         <label>Tipo de proyecto<select name="project_type" required defaultValue="">
           <option value="" disabled>Elige un tipo</option>
           {types.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
@@ -87,7 +93,8 @@ export function InstantRequest({ today, onAccepted, onCancel, problem }) {
         <p>Tarifas de ejemplo, antes de impuestos. No se hará un cargo real.</p>
       </section>}
       <div className="request-actions">
-        {quote && <><button type="button" className="button primary" disabled={busy} onClick={() => submit('accept')}>Continuar al pago</button>
+        {currency && <button type="button" className="button primary" disabled={busy} onClick={() => submit('formal')}>Solicitar cotización formal</button>}
+        {quote && <><button type="button" className="button" disabled={busy} onClick={() => submit('accept')}>Probar pago simulado</button>
           <button type="button" className="button" disabled={busy} onClick={() => { setEstimate(null); setDraft(null); setError(''); go(3) }}>No, gracias</button></>}
         <button type="button" className="button" disabled={busy} onClick={back}>Volver a las referencias</button>
       </div>

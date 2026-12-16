@@ -5,6 +5,7 @@ use App\Http\Controllers\ClientPortalController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GitHubAccountController;
 use App\Http\Controllers\MilestoneReviewController;
+use App\Http\Controllers\PendingCompensationController;
 use App\Http\Controllers\ProjectBudgetComparisonController;
 use App\Http\Controllers\ProjectBudgetVersionController;
 use App\Http\Controllers\ProjectController;
@@ -74,6 +75,7 @@ Route::middleware('web')->group(function (): void {
         Route::post('/portal/projects/{project}/messages', [ProjectMessageController::class, 'store'])->whereNumber('project')->middleware('throttle:30,1');
     });
     Route::middleware(['auth', RequireRole::class.':colaborador,usuario'])->group(function (): void {
+        Route::get('/portal/pending-compensations', PendingCompensationController::class);
         Route::get('/portal/projects/{project}/my-pay', [ProjectCompensationController::class, 'mine'])->whereNumber('project');
         Route::post('/portal/projects/{project}/repository/pick', [RepositoryPickerController::class, 'select'])->middleware('throttle:10,1');
         Route::post('/portal/projects/{project}/milestones', [ProjectMilestoneController::class, 'save']);
