@@ -108,17 +108,4 @@ final class InstantRequestController extends Controller
 
         return response()->json(['id' => $id], $created ? 201 : 200);
     }
-
-    public function simulate(Request $request, int $id): JsonResponse
-    {
-        $actor = $request->user();
-        abort_unless(Customer::whereKey($actor->customer_id)->where('active', true)->exists(), 403);
-        $query = DB::table('project_requests')->where('id', $id)->where('customer_id', $actor->customer_id)
-            ->where('client_id', $actor->id)->whereNotNull('instant_key');
-        abort_unless($query->exists(), 404);
-        $query->where('instant_payment', 'pending')->update(['instant_payment' => 'simulated', 'updated_at' => now()]);
-
-        return response()->json(['status' => 'simulated', 'charged' => false]);
-    }
-
 }

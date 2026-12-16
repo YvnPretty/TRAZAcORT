@@ -55,7 +55,7 @@ final class InstantRequestTest extends TestCase
         $this->assertDatabaseEmpty('project_references');
     }
 
-    public function test_accept_requires_the_same_customer_and_scope_and_payment_is_only_demo(): void
+    public function test_accept_requires_the_same_customer_and_scope_and_simulation_is_unavailable(): void
     {
         $client = $this->client();
         $other = $this->client();
@@ -76,9 +76,8 @@ final class InstantRequestTest extends TestCase
         $this->getJson('/api/requests')->assertJsonPath('requests.0.instant_payment', 'pending')
             ->assertJsonPath('requests.0.quotes.0.currency', 'EUR')->assertJsonMissingPath('requests.0.quotes.0.base_mxn_cents');
         $this->actingAs($other)->postJson("/api/requests/$id/simulate-payment")->assertNotFound();
-        $this->actingAs($client)->postJson("/api/requests/$id/simulate-payment")->assertOk()->assertJsonPath('charged', false);
-        $this->postJson("/api/requests/$id/simulate-payment")->assertOk()->assertJsonPath('status', 'simulated');
-        $this->getJson('/api/requests')->assertJsonPath('requests.0.instant_payment', 'simulated');
+        $this->actingAs($client)->postJson("/api/requests/$id/simulate-payment")->assertNotFound();
+        $this->getJson('/api/requests')->assertJsonPath('requests.0.instant_payment', 'pending');
         $this->actingAs(User::factory()->create(['role' => 'administrador', 'active' => true]))
             ->postJson("/api/requests/$id/deliver-manager", ['revision' => 0])->assertConflict();
         $this->assertDatabaseEmpty('projects');

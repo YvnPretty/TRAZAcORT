@@ -11,7 +11,7 @@ final class TrialTeamTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_trial_checkout_flows_to_a_scoped_project_without_finances(): void
+    public function test_legacy_confirmed_request_flows_to_a_scoped_project_without_finances(): void
     {
         $customer = Customer::create(['name' => 'Cliente de prueba', 'active' => true]);
         $client = $this->role('cliente', $customer->id);
@@ -29,7 +29,9 @@ final class TrialTeamTest extends TestCase
         $route = "/api/requests/$id/trial-team";
         $setManager = ['revision' => 0, 'manager_id' => $manager->id];
         $this->actingAs($admin)->postJson("$route/manager", $setManager)->assertConflict();
-        $this->actingAs($client)->postJson("/api/requests/$id/simulate-payment")->assertOk();
+        // Historical requests confirmed before checkout retirement retain team management.
+        \Illuminate\Support\Facades\DB::table('project_requests')->where('id', $id)->update(['instant_payment' => 'simulated']);
+        $this->actingAs($client);
         $this->postJson("$route/manager", $setManager)->assertForbidden();
         $this->actingAs($otherManager)->getJson('/api/requests')->assertJsonCount(0, 'requests');
         $this->actingAs($admin)->getJson('/api/requests')->assertJsonCount(2, 'managers');

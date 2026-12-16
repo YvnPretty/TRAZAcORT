@@ -24,7 +24,6 @@ export function GatewayPayments(props) {
 function PaymentPanel({ endpoint, quoteId, internal = false, reconcile = false, allowPay = false }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [demo, setDemo] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -62,13 +61,6 @@ function PaymentPanel({ endpoint, quoteId, internal = false, reconcile = false, 
     {data?.mode === 'disabled' && <p>La solicitud está guardada. Stripe aún no está configurado para recibir tarjetas.</p>}
     {allowPay && (data?.can_plan || data?.plan_active || data?.mode === 'disabled') &&
       <Installments cents={data.quote_total_cents} currency={data.currency} />}
-    {allowPay && data?.mode === 'disabled' && <details>
-      <summary>Probar el flujo con una tarjeta ficticia</summary>
-      <p>Demostración local sin cargos. No cambia tu saldo ni registra una tarjeta.</p>
-      <button type="button" className="button" onClick={() => setDemo('approved')}>Simular aprobación · Visa 4242</button>
-      <button type="button" className="button" onClick={() => setDemo('failed')}>Simular rechazo</button>
-      {demo && <p role="status">{demo === 'approved' ? 'Simulación aprobada. Se cobraría la primera cuota ahora y las otras dos en los próximos meses.' : 'Simulación rechazada. Podrías probar otra tarjeta.'}</p>}
-    </details>}
     {data?.plan_active && <p>{!data.remaining_cents ? 'Plan completado.' : data.scheduled ? 'Mensualidades programadas en Stripe.' : 'Primera cuota confirmada. Programación pendiente de confirmación.'}</p>}
     {error && <p role="alert" className="alert">{error}</p>}
     {data?.currency && <p>Saldo por cobrar: <strong>{money(data.remaining_cents, data.currency)}</strong></p>}

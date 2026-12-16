@@ -25,7 +25,7 @@ final class TrialTeamController extends Controller
                 abort_unless((int) $row->manager_id === $actor->id, 403);
             }
             abort_unless(Customer::whereKey($row->customer_id)->where('active', true)->lockForUpdate()->first(), 403);
-            abort_unless($row->instant_payment === 'simulated', 409, 'Primero debe quedar registrado el pago de prueba.');
+            abort_unless($row->instant_payment === 'simulated', 409, 'Esta solicitud anterior es solo de consulta.');
             abort_unless($row->revision === $request->integer('revision') && ! $row->project_id, 409, 'La solicitud cambió. Actualiza la lista.');
 
             $fields = match ($step) {

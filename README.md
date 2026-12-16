@@ -122,7 +122,7 @@ lo disponible sin cambiar el estado de un pago al programador ya registrado.
    La bitácora registra responsables y etapas sin exponer los montos privados.
 5. Los cobros confirmados liberan el saldo proporcional sobre la cotización
    original. El saldo mostrado no es una transferencia ni confirma que los
-   fondos se hayan pagado al integrante. El flujo simulado se mantiene separado.
+   fondos se hayan pagado al integrante.
 
 El cálculo se hace sobre horas planeadas; el registro de horas reales no
 recalcula el monto acordado. Los importes de proyectos anteriores se conservan.
@@ -173,7 +173,7 @@ primer pago. El plan termina al completar esos dos meses. El primer pago
 absorbe la diferencia de un centavo cuando la división no es exacta.
 Comprueba `invoice.paid` y el saldo en la solicitud. Ante un rechazo posterior,
 revisa las facturas pendientes y los reintentos en el panel de Stripe.
-La demostración con tarjeta ficticia disponible sin claves solo cambia la pantalla.
+Sin claves, la solicitud se conserva y el portal indica que Stripe aún no está disponible.
 
 Sobre cotizaciones automáticas aceptadas, el cliente puede abonar o pagar su
 saldo en la moneda cotizada. Si se confirma antes de que el gestor inicie el
