@@ -1,3 +1,4 @@
+import { Installments } from './Installments'
 import { useState } from 'react'
 import { api, referenceData } from './api'
 import { ReferenceFields } from './References'
@@ -37,7 +38,7 @@ export function InstantRequest({ today, onAccepted, onCancel, problem }) {
       setError(failure.message)
     } finally { setBusy(false) }
   }
-  const back = () => { setEstimate(null); setError(''); go(1) }
+  const back = () => { setEstimate(null); setError(''); setCurrency(''); go(1) }
   return <section className="card request-detail">
     {error && <p role="alert" className="alert">{error}</p>}
     <div hidden={step !== 1}>
@@ -77,15 +78,16 @@ export function InstantRequest({ today, onAccepted, onCancel, problem }) {
         </select></label>
         {error && !quote && <button className="button" disabled={busy || !currency}>Reintentar cotización</button>}
       </form>
-      {busy && <p role="status">Procesando…</p>}
+      {busy && <p role="status">Calculando tu cotización…</p>}
       {quote && <section className="request-quote" aria-live="polite">
         <p className="overline">COTIZACIÓN AUTOMÁTICA</p>
         <h3>{money(quote.amount_cents, quote.currency)}</h3>
+        <Installments cents={quote.amount_cents} currency={quote.currency} />
         <p>{quote.project_type} · {quote.hours} horas estimadas.</p>
-        {quote.features.length > 0 && <p>{quote.features.join(' · ')}</p>}
+        {quote.features?.length > 0 && <p>{quote.features.join(' · ')}</p>}
         {quote.currency !== 'MXN' && <small>Referencia BCE del {quote.rate_on}: {quote.rate_units / 1000000} MXN por 1 {quote.currency}.</small>}
         <p>Entrega propuesta: {quote.delivery_on}. Importe antes de impuestos.</p>
-        <details><summary>Ver entregables incluidos</summary><ul>{quote.work_catalog.map(t =>
+        <details><summary>Ver entregables incluidos</summary><ul>{quote.work_catalog?.map(t =>
           <li key={t.title}>{t.title} · {t.hours} h previstas</li>)}</ul></details>
       </section>}
       <div className="request-actions">
@@ -97,7 +99,8 @@ export function InstantRequest({ today, onAccepted, onCancel, problem }) {
     {step === 4 && quote && <section className="request-quote">
       <p className="overline">REVISIÓN DEL PAGO</p>
       <h2>{money(quote.amount_cents, quote.currency)}</h2>
-      <p>Al aceptar se registra el alcance cotizado, el precio y la fecha de entrega para asignar al equipo. No se hará ningún cargo ni se pedirá tarjeta.</p>
+        <Installments cents={quote.amount_cents} currency={quote.currency} />
+      <p>Al aceptar se registra el alcance cotizado, el precio y la fecha de entrega para asignar al equipo. Después podrás revisar el método de pago. Aceptar no genera un cargo.</p>
       <div className="request-actions">
         <button className="button primary" disabled={busy} onClick={() => submit('confirm')}>Aceptar cotización</button>
         <button className="button" disabled={busy} onClick={() => { setError(''); go(2); submit('preview') }}>Volver a la cotización</button>

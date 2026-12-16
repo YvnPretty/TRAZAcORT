@@ -15,6 +15,8 @@ final class RequestCompensation
     {
         $plan = DB::table('request_compensation_plans')->where('request_id', $requestId)->whereIn('user_id', $team)->get();
         foreach ($plan as $line) {
+            DB::table('project_members')->where('project_id', $projectId)->where('user_id', $line->user_id)
+                ->whereNull('hourly_cents')->update(['hourly_cents' => $line->hourly_cents]);
             DB::table('project_compensations')->insert(['project_id' => $projectId, 'user_id' => $line->user_id,
                 'amount_cents' => $line->amount_cents, 'revision' => 1, 'updated_by' => $line->created_by ?? $actorId,
                 'updated_at' => now()]);
@@ -41,6 +43,7 @@ final class RequestCompensation
                 $tasks = json_decode($row->delivery_tasks ?? '[]', true, flags: JSON_THROW_ON_ERROR);
                 $quote = ! $tasks ? null : DB::table('project_quotes')->where('request_id', $row->id)->where('status', 'accepted')->latest('version')->first();
                 $data = (array) $row + self::display((int) $row->amount_cents, $quote);
+                $data['rate'] = self::display((int) $row->hourly_cents, $quote)['agreed_cents'];
                 $data['tasks'] = array_values(array_filter($tasks, fn ($task) => $task['assignee_id'] === $userId));
                 unset($data['delivery_tasks']);
                 return $data;

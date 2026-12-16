@@ -46,6 +46,8 @@ final class StripeGateway
         try {
             $response = self::client()->asForm()->withHeader('Idempotency-Key', 'trazacost-'.$payment->checkout_key)
                 ->post('/checkout/sessions', [
+                    ...($payment->installment ? ['customer_creation' => 'always',
+                        'payment_intent_data' => ['setup_future_usage' => 'off_session']] : []),
                     'mode' => 'payment', 'payment_method_types' => ['card'],
                     'client_reference_id' => $payment->checkout_key,
                     'metadata' => ['gateway_key' => $payment->checkout_key],
@@ -90,6 +92,15 @@ final class StripeGateway
         abort_unless(($parts['scheme'] ?? null) === 'https' && ($parts['host'] ?? null) === 'checkout.stripe.com'
             && ! isset($parts['user']) && ! isset($parts['port']), 503, 'No se recibió un enlace de pago válido.');
         return $url;
+    }
+
+    public static function testPost(string $path, array $data, string $key): string
+    {
+        abort_unless(self::mode() === 'test', 403);
+        $response = self::client()->asForm()->withHeaders(['Idempotency-Key' => $key,
+            'Stripe-Version' => '2025-09-30.clover'])->post($path, $data);
+        abort_unless($response->successful() && $response->json('id'), 503, 'No se pudo programar el plan de prueba.');
+        return $response->json('id');
     }
 
     private static function client(): PendingRequest

@@ -90,6 +90,36 @@ final class StripeGatewayTest extends TestCase
         $this->assertDatabaseCount('project_movements', 0);
     }
 
+    public function test_installments_require_consent_and_credit_each_invoice_once(): void
+    {
+        [$client, $url, $quote] = $this->scenario();
+        $this->actingAs($client);
+        $total = $this->getJson($url)->assertJsonPath('can_plan', true)->json('quote_total_cents');
+        $monthly = intdiv($total + 1, 3);
+        $payload = ['quote_id' => $quote, 'installments' => true];
+        $this->postJson($url, $payload)->assertUnprocessable();
+        $this->postJson($url, $payload + ['consent' => false])->assertUnprocessable();
+        $this->postJson($url, $payload + ['consent' => true])->assertOk();
+        $first = \Illuminate\Support\Facades\DB::table('gateway_payments')->first();
+        $this->assertSame($total - 2 * $monthly, $first->amount_cents);
+        $this->webhook('first')->assertOk();
+        $this->webhook('first')->assertOk();
+        $this->getJson($url)->assertJsonPath('scheduled', true);
+        $this->postJson($url, ['quote_id' => $quote])->assertConflict();
+        foreach (['in_2', 'in_2', 'in_3'] as $id) {
+            $invoice = ['id' => $id, 'currency' => 'mxn', 'customer' => 'cus_test', 'amount_paid' => $monthly,
+                'status' => 'paid', 'parent' => ['subscription_details' => ['metadata' => ['traza_plan' => $first->checkout_key]]]];
+            $body = json_encode(['type' => 'invoice.paid', 'livemode' => false, 'data' => ['object' => $invoice]]);
+            $time = time();
+            $this->call('POST', '/api/webhooks/stripe', [], [], [], [
+                'HTTP_ACCEPT' => 'application/json', 'CONTENT_TYPE' => 'application/json',
+                'HTTP_STRIPE_SIGNATURE' => "t=$time,v1=".hash_hmac('sha256', "$time.$body", self::SECRET),
+            ], $body)->assertOk();
+        }
+        $this->getJson($url)->assertJsonCount(3, 'payments')->assertJsonPath('remaining_cents', 0);
+        $this->assertDatabaseCount('project_movements', 0);
+    }
+
     private function scenario(string $currency = 'mxn', int $amount = 10000, bool $active = false, bool $live = false): array
     {
         config(['services.stripe' => ['key' => $live ? 'sk_live_fixture' : 'sk_test_abc', 'webhook_secret' => self::SECRET,
@@ -97,21 +127,26 @@ final class StripeGatewayTest extends TestCase
         $session = $live ? 'cs_live_TRAZACOST42' : self::SESSION;
         $reference = null;
         Http::fake([
+            'https://api.stripe.com/v1/products' => Http::response(['id' => 'prod_fake']),
+            'https://api.stripe.com/v1/subscription_schedules' => Http::response(['id' => 'sub_sched_fake']),
             self::API => function ($request) use (&$reference, $session, $live) {
                 $reference = $request['client_reference_id'];
                 return Http::response(['id' => $session, 'url' => 'https://checkout.stripe.com/c/pay/'.$session,
                     'status' => 'open', 'livemode' => $live]);
             },
             self::API.'/*' => function () use (&$reference, $amount, $currency, $session, $live) {
+                $plan = \Illuminate\Support\Facades\DB::table('gateway_payments')->where('installment', 1)->first();
+                if ($plan) $amount = $plan->amount_cents;
                 return Http::response([
                     'id' => $session, 'status' => 'complete', 'amount_total' => $amount,
                     'amount_subtotal' => $amount, 'currency' => $currency, 'mode' => 'payment',
                     'client_reference_id' => $reference, 'metadata' => ['gateway_key' => $reference],
                     'total_details' => ['amount_tax' => 0, 'amount_discount' => 0],
                     'payment_status' => 'paid', 'livemode' => $live,
-                    'payment_intent' => ['id' => 'pi_trazacost42', 'status' => 'succeeded', 'amount_received' => $amount,
+                    'customer' => 'cus_test',
+                    'payment_intent' => ['payment_method' => 'pm_test', 'id' => 'pi_trazacost42', 'status' => 'succeeded', 'amount_received' => $amount,
                         'currency' => $currency, 'latest_charge' => [
-                            'id' => 'ch_trazacost42', 'paid' => true, 'captured' => true, 'currency' => $currency,
+                            'created' => time(), 'id' => 'ch_trazacost42', 'paid' => true, 'captured' => true, 'currency' => $currency,
                             'amount' => $amount, 'amount_refunded' => 0, 'disputed' => false,
                             'balance_transaction' => ['id' => 'txn_trazacost42', 'amount' => $amount, 'fee' => 300,
                                 'net' => $amount - 300, 'currency' => $currency, 'available_on' => now()->addDays(3)->timestamp],

@@ -73,9 +73,10 @@ export function Requests({ role, creating, openProject, onStart, problem, paymen
       ? 'Volviste sin confirmar el pago. Puedes revisar su estado antes de volver a intentar.'
       : 'Volviste de Stripe. El cobro solo se registra cuando Stripe lo confirma.'}</p>}
     {error && <p role="alert" className="alert">{error}</p>}
-    {!data ? busy && <p role="status">Cargando solicitudes…</p> : selected === 'new' ?
-      <InstantRequest today={data.today} problem={problem} onCancel={() => { select(null); setError('') }}
-        onAccepted={id => { select(id); refresh() }} /> : !item ? <div className="card empty">
+    {selected === 'new' ?
+      <InstantRequest today={data?.today} problem={problem} onCancel={() => { select(null); setError('') }}
+        onAccepted={id => { select(id); refresh() }} /> : !data ? busy ? <p role="status">Cargando solicitudes…</p> :
+        <button className="button" onClick={refresh}>Reintentar carga</button> : !item ? <div className="card empty">
         <h2>{staff ? 'Sin cotizaciones asignadas' : 'Sin solicitudes'}</h2>
         <p>{client ? 'Solicita tu primer proyecto para recibir una propuesta.' : staff ? 'Aquí aparecerán los encargos del gestor.' : 'Las solicitudes de los clientes aparecerán aquí.'}</p>
       </div> : <div className="request-layout">
@@ -104,7 +105,7 @@ function Quote({ quote }) {
 function RequestDetail({ item, data, role, client, staff, save, busy, openProject, refresh, onStart }) {
   const [decision, decide] = useState('')
   const { status, quotes, team } = item
-  const [quote, ...previous] = quotes
+  const [quote, ...previous] = quotes ?? []
   const manager = !client && !staff
   const expired = quote && quote.delivery_on < data.today && ['draft', 'sent', 'accepted', 'assigned'].includes(status)
   const preparing = ['reviewing', 'changes'].includes(status)

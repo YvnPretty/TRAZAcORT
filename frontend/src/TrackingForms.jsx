@@ -77,6 +77,11 @@ export function MilestoneForm({ milestone, save, busy, cancel, workers = [], mem
           onChange={e => setHours({ ...hours, [id]: e.target.value })} /></label>)}
       <strong>{sum} h en total{milestone?.actual_hours != null && ' · Antes ' + milestone.actual_hours + ' h'}</strong>
     </fieldset>}
+    {capture && <>
+      <p>Registra el total acumulado de horas de esta etapa. La bitácora conservará los cambios.</p>
+      <label>Fecha de trabajo<input type="date" name="worked_on" max={today()} defaultValue={today()} /></label>
+      <label>Actividad realizada<textarea name="work_note" rows="2" maxLength="300" placeholder="¿Qué hiciste durante estas horas?" /></label>
+    </>}
     {capture && !prior.length && milestone?.actual_hours > 0 && <p>Distribuye las horas anteriores antes de guardar. Para retirarlas, escribe cero.</p>}
     <button className="button primary" disabled={busy || (capture && !prior.length && milestone?.actual_hours > 0 && !Object.values(hours).some(v => v !== ''))}>{busy ? 'Guardando…' : 'Guardar etapa'}</button>
     {milestone && <button className="button" type="button" disabled={busy} onClick={cancel}>Cancelar edición</button>}

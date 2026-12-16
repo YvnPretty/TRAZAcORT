@@ -157,13 +157,23 @@ desde Environment, no en GitHub ni por chat:
 
 Configura el destino de webhook en
 https://trazacost-ogkt.onrender.com/api/webhooks/stripe para estos eventos de la cuenta:
-checkout.session.completed, checkout.session.async_payment_succeeded,
+invoice.paid, checkout.session.completed, checkout.session.async_payment_succeeded,
 checkout.session.async_payment_failed, checkout.session.expired, charge.updated,
 charge.refunded, charge.dispute.created, charge.dispute.closed,
 charge.dispute.funds_withdrawn, charge.dispute.funds_reinstated,
 payout.reconciliation_completed, payout.paid, payout.failed, payout.canceled.
 Consulta la [guía de Checkout](https://docs.stripe.com/checkout/fulfillment.md?ui=full-page)
 y la [guía de conciliación de liquidaciones](https://docs.stripe.com/payouts/reconciliation).
+
+Para probar las tres mensualidades configura el modo `test` con
+`TRAZACOST_STRIPE_AUTOMATIC_TAX=false`. La cuenta de prueba necesita permisos
+para Checkout, productos y calendarios de suscripción. El cliente autoriza la
+primera cuota en Checkout y las dos siguientes se programan al confirmar el
+primer pago. El plan termina al completar esos dos meses. El primer pago
+absorbe la diferencia de un centavo cuando la división no es exacta.
+Comprueba `invoice.paid` y el saldo en la solicitud. Ante un rechazo posterior,
+revisa las facturas pendientes y los reintentos en el panel de Stripe.
+La demostración con tarjeta ficticia disponible sin claves solo cambia la pantalla.
 
 Sobre cotizaciones automáticas aceptadas, el cliente puede abonar o pagar su
 saldo en la moneda cotizada. Si se confirma antes de que el gestor inicie el

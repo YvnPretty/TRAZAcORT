@@ -35,12 +35,13 @@ class ProjectEconomicsTest extends TestCase
         }
         $this->putJson("$url/plan", ['price' => '1500', 'budget' => '900', 'revision' => 0])->assertOk();
         $this->putJson("$url/plan", ['price' => '100', 'budget' => '0', 'revision' => 0])->assertConflict();
-        $stage = ['title' => 'Pruebas', 'status' => 'active', 'actual_hours' => 5, 'workers' => [
+        $stage = ['work_note' => 'Pruebas de carga', 'worked_on' => today()->toDateString(), 'title' => 'Pruebas', 'status' => 'active', 'actual_hours' => 5, 'workers' => [
             ['id' => $one->id, 'hours' => 3], ['id' => $two->id, 'hours' => 2],
         ]];
         $id = $this->postJson("$url/milestones", $stage)->assertCreated()->json('id');
         $this->putJson("$url/rates/{$one->id}", ['rate' => '350', 'specialty' => 'QA', 'previous' => 20015])->assertOk();
-        $this->getJson("$url/details")->assertJsonPath('economics.labor', 0);
+        $this->getJson("$url/details")->assertJsonPath('economics.labor', 0)
+            ->assertJsonCount(2, 'ledger.rows')->assertJsonPath('ledger.history.1.note', 'Pruebas de carga');
         $review = "$url/milestones/$id/review";
         $this->postJson($review, ['decision' => 'approved', 'revision' => 0])->assertOk();
         $this->postJson($review, ['decision' => 'approved', 'revision' => 0])->assertConflict();
@@ -61,7 +62,8 @@ class ProjectEconomicsTest extends TestCase
         $this->assertDatabaseHas('project_events', ['action' => 'movement.voided']);
         $this->actingAs($one)->getJson("/api/portal/projects/{$project->id}")->assertOk()
             ->assertJsonMissingPath('milestones.0.labor.0.hourly_cents')->assertJsonMissingPath('project.price_cents')
-            ->assertJsonMissingPath('economics');
+            ->assertJsonMissingPath('economics')
+            ->assertJsonMissing(['worker' => $two->id])->assertJsonPath('ledger.rate', 35000);
     }
 
     public function test_invalid_splits_and_missing_rates_do_not_generate_partial_costs(): void

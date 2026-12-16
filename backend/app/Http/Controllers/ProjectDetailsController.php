@@ -23,6 +23,7 @@ class ProjectDetailsController extends Controller
 
         return response()->json([
             'project' => self::flags($project->load('customer')), 'milestones' => $stages,
+            'ledger' => \App\Support\WorkLedger::for($project),
             'workers' => Economics::workers($project), 'economics' => Economics::summary($project, $rows, $totals),
             'movements' => $rows, 'totals' => $totals,
         ])->header('Cache-Control', 'no-store');
@@ -38,6 +39,7 @@ class ProjectDetailsController extends Controller
         if (in_array($user->role, ['colaborador', 'usuario'], true)) {
             return response()->json([
                 'project' => $own, 'member_id' => $user->id,
+                'ledger' => \App\Support\WorkLedger::for($own, $user->id),
                 'milestones' => Tracking::milestones($own)->when($own->delivery_manager_id !== null,
                     fn ($rows) => $rows->filter(fn ($stage) => (int) $stage->assignee_id === $user->id)->values())->each(function ($stage): void {
                     $stage->labor = array_map(fn ($line) => Arr::only($line, ['id', 'name', 'hours']), Economics::lines($stage->labor));

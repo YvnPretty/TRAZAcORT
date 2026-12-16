@@ -1,3 +1,4 @@
+import { WorkLedger } from './WorkLedger'
 import { GatewayPayments } from './GatewayPayments'
 import { ProjectCompensation } from './ProjectCompensation'
 import { ProjectEconomics } from './ProjectEconomics'
@@ -90,8 +91,8 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
       {section === 'equipo' && openUsers ? <ProjectTeam {...{ id, openUsers }} refresh={async () => setRecord(await api(details))} />
         : section === 'pagos-equipo' && (collaborator || openUsers) ? <ProjectCompensation id={id} own={collaborator} />
         : section === 'plan' && !portal ? <ProjectEconomics {...{ record, save, busy }} />
-        : section === 'horas' && !client ? <HoursReview stages={record.milestones} canReview={!portal && !record.project.is_demo} save={save} busy={busy}
-          edit={stage => { select(stage); setSection('seguimiento') }} />
+        : section === 'horas' && !client ? <><WorkLedger ledger={record.ledger} /><HoursReview stages={record.milestones} canReview={!portal && !record.project.is_demo} save={save} busy={busy}
+          edit={stage => { select(stage); setSection('seguimiento') }} /></>
         : section === 'codigo' && (!client || record.code) ? <ProjectCode {...{ id, portal, client, returned }} />
         : section === 'presupuesto' && !portal ? <BudgetVersions key={id} id={id} totals={record.totals} problem={problem} />
         : section === 'referencias' ? <div className="card tracking-card"><References path={`/projects/${id}/references`} client={client} project expanded={client} /></div>

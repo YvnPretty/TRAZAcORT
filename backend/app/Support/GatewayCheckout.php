@@ -30,11 +30,11 @@ final class GatewayCheckout
         return max(0, (int) $quote->amount_cents - (int) $received);
     }
 
-    public static function open(object $request, int $quoteId, ?string $amount): string
+    public static function open(object $request, int $quoteId, ?string $amount, bool $plan = false): string
     {
         $mode = StripeGateway::mode();
         abort_if($mode === 'disabled', 503, 'La pasarela aún no está habilitada.');
-        $payment = DB::transaction(function () use ($request, $quoteId, $amount, $mode) {
+        $payment = DB::transaction(function () use ($request, $quoteId, $amount, $mode, $plan) {
             $request = DB::table('project_requests')->where('id', $request->id)->lockForUpdate()->first();
             if ($request->project_id) Project::lockForUpdate()->findOrFail($request->project_id);
             $quote = self::quote($request);
@@ -50,14 +50,23 @@ final class GatewayCheckout
                 ->whereIn('status', ['creating', 'open'])->latest('id')->first();
             $remaining = self::remaining($request, $quote, $mode);
             $cents = $amount === null ? $remaining : ProjectTracking::scaled($amount, 2);
+            abort_if(DB::table('gateway_payments')->where('request_id', $request->id)->where('mode', $mode)
+                ->where('installment', 1)->where('status', 'paid')->exists(), 409, 'Ya existe un plan para esta solicitud.');
+            if ($plan) {
+                abort_unless($mode === 'test' && !config('services.stripe.automatic_tax') && $amount === null
+                    && $remaining === (int) $quote->amount_cents, 422, 'No se puede dividir este saldo.');
+                $cents = $remaining - 2 * intdiv($remaining + 1, 3);
+            }
             if ($existing) {
+                abort_if($plan !== (bool) $existing->installment, 409, 'Ya existe otro tipo de pago abierto.');
                 abort_if($amount !== null && $cents !== (int) $existing->amount_cents, 409,
                     'Ya hay un cobro abierto por otro importe. Revísalo antes de cambiar el monto.');
                 return $existing;
             }
             abort_if($cents < ($quote->currency === 'MXN' ? 1000 : 50) || $cents > min(99999999, $remaining), 422,
                 'El importe supera el saldo o está fuera del rango admitido por Stripe.');
-            $data = ['request_id' => $request->id, 'quote_id' => $quote->id,
+            $data = ['installment' => $plan ? 1 : null, 'consented_at' => $plan ? now() : null,
+                'request_id' => $request->id, 'quote_id' => $quote->id,
                 'checkout_key' => (string) Str::uuid(), 'mode' => $mode, 'status' => 'creating', 'currency' => $quote->currency,
                 'amount_cents' => $cents, 'rate_units' => $quote->rate_units,
                 'automatic_tax' => (bool) config('services.stripe.automatic_tax'), 'created_at' => now(), 'updated_at' => now()];

@@ -34,6 +34,9 @@ final class GatewaySync
             if ($changed) $query->update($fields + ['updated_at' => now()]);
             if ($project) GatewayLedger::post((object) ($fields + (array) $payment), $project, $changed);
         }, 3);
+        if ($known->installment == 1 && $known->mode === 'test') {
+            TestInstallments::schedule($known->id, $session);
+        }
     }
 
     private static function verifiedFields(object $payment, array $session): array

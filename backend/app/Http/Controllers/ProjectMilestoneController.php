@@ -26,6 +26,8 @@ class ProjectMilestoneController extends Controller
             'status' => ['required', Rule::in(['planning', 'active', 'paused', 'completed', 'cancelled'])],
             'due_on' => ['nullable', 'date_format:Y-m-d'],
             'completed_on' => [Rule::excludeIf($request->input('status') !== 'completed'), 'required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'worked_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'work_note' => ['nullable', 'string', 'max:300'],
             'planned_hours' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'actual_hours' => ['nullable', 'integer', 'min:0', 'max:100000'],
         ]);
@@ -36,6 +38,7 @@ class ProjectMilestoneController extends Controller
         $result = DB::transaction(function () use ($request, $project, $milestone, $row, $data) {
             Project::lockForUpdate()->findOrFail($project->id);
             ProjectAccess::verify($request->user(), $project->id);
+            $log = array_intersect_key($data, array_flip(['worked_on', 'work_note']));
             $staff = in_array($request->user()->role, ['usuario', 'colaborador'], true);
             abort_if($staff && $project->delivery_manager_id !== null && $milestone === null, 403,
                 'En este proyecto el plan de trabajo asigna las etapas.');
@@ -78,7 +81,7 @@ class ProjectMilestoneController extends Controller
                 }
                 $query->update($row + ['updated_at' => now()]);
                 Tracking::event($project, $request->user(), 'milestone.updated',
-                    $row + ['id' => $milestone], (array) $before);
+                    $log + $row + ['id' => $milestone], (array) $before);
 
                 return $row + ['id' => $milestone];
             }
@@ -87,7 +90,7 @@ class ProjectMilestoneController extends Controller
                 'project_id' => $project->id, 'created_at' => now(), 'updated_at' => now(),
             ]);
             $result = $row + ['id' => $id, 'revision' => 0];
-            Tracking::event($project, $request->user(), 'milestone.created', $result);
+            Tracking::event($project, $request->user(), 'milestone.created', $log + $result);
 
             return $result;
         });

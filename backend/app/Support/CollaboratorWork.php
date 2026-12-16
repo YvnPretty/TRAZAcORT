@@ -20,14 +20,21 @@ final class CollaboratorWork
             ->whereIn('r.project_id', $ids)->whereNotNull('r.delivery_manager_id')->where('q.status', 'accepted')
             ->orderByDesc('q.version')->get(['r.project_id', 'q.currency', 'q.rate_units', 'r.automatic_key'])->unique('project_id')->keyBy('project_id');
 
-        return $projects->map(function ($project) use ($tasks, $pay, $quotes) {
+        $rates = DB::table('project_members as m')
+            ->leftJoin('project_requests as r', 'r.project_id', '=', 'm.project_id')
+            ->leftJoin('request_compensation_plans as p', fn ($j) => $j->on('p.request_id', '=', 'r.id')->on('p.user_id', '=', 'm.user_id'))
+            ->whereIn('m.project_id', $ids)->where('m.user_id', $userId)
+            ->selectRaw('m.project_id, coalesce(m.hourly_cents, p.hourly_cents) as rate')->pluck('rate', 'project_id');
+        return $projects->map(function ($project) use ($tasks, $pay, $quotes, $rates) {
+            $rate = (int) $rates->get($project->id);
             $payment = $project->demo_manager_id === null ? $pay->get($project->id) : null;
 
             return [
                 'id' => $project->id, 'title' => $project->name, 'is_demo' => $project->demo_manager_id !== null,
                 'tasks' => $tasks->get($project->id, []),
                 'payment' => $payment ? RequestCompensation::display((int) $payment->amount_cents, $quotes->get($project->id))
-                    + ['paid_at' => $payment->paid_at, 'estimated' => $quotes->get($project->id)?->automatic_key !== null] : null,
+                    + ['hourly_cents' => $rate, 'rate' => RequestCompensation::display($rate, $quotes->get($project->id))['agreed_cents'],
+                        'paid_at' => $payment->paid_at, 'estimated' => $quotes->get($project->id)?->automatic_key !== null] : null,
             ];
         });
     }
@@ -36,6 +43,7 @@ final class CollaboratorWork
     {
         return array_map(fn ($row) => [
             'id' => $row['id'], 'title' => $row['title'], 'payment' => [
+                'rate' => $row['rate'], 'hourly_cents' => $row['hourly_cents'],
                 'currency' => $row['currency'], 'agreed_cents' => $row['agreed_cents'],
             ],
             'tasks' => array_map(fn ($task) => [

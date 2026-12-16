@@ -24,6 +24,8 @@ function WorkCard({ assignment: a, pending, open }) {
     <dl><div><dt>{pending || a.payment?.estimated ? 'Monto previsto' : 'Monto acordado'}</dt>
       <dd>{a.payment ? money(a.payment.agreed_cents, a.payment.currency)
         : a.is_demo ? 'Sin pago real' : 'Pendiente de definir'}</dd></div></dl>
+    {a.payment?.hourly_cents > 0 && <p>Tarifa por hora · <strong>{money(a.payment.hourly_cents)}</strong>
+      {a.payment.currency !== 'MXN' && <> · {money(a.payment.rate, a.payment.currency)}</>}</p>}
     {a.payment && <small>{a.payment.paid_at ? 'Registrado como pagado' : 'Este importe no confirma un depósito.'}</small>}
     <h4>Qué vas a hacer</h4>
     {a.tasks.length ? <ul>{a.tasks.map((t, i) => <li key={t.id ?? i}>

@@ -16,6 +16,9 @@ final class StripeWebhookController extends Controller
         $event = StripeGateway::signature($request->getContent(), (string) $request->header('Stripe-Signature'));
         $type = $event['type'] ?? '';
         $object = $event['data']['object'] ?? [];
+        if ($type === 'invoice.paid' && StripeGateway::mode() === 'test') {
+            \App\Support\TestInstallments::invoice($object);
+        }
         $row = null;
         $session = null;
         if (in_array($type, ['checkout.session.completed', 'checkout.session.async_payment_succeeded',
