@@ -55,8 +55,9 @@ final class StripeGateway
                         'currency' => strtolower($payment->currency), 'unit_amount' => (int) $payment->amount_cents,
                         'tax_behavior' => 'exclusive', 'product_data' => ['name' => mb_substr($title, 0, 100)],
                     ]]],
-                    'automatic_tax' => ['enabled' => (bool) $payment->automatic_tax],
-                    'adaptive_pricing' => ['enabled' => false],
+                    // Stripe expects literal true/false in form-encoded fields, not 1/0.
+                    'automatic_tax' => ['enabled' => $payment->automatic_tax ? 'true' : 'false'],
+                    'adaptive_pricing' => ['enabled' => 'false'],
                     'success_url' => $url.'/?cobro=verificar&solicitud='.$payment->request_id,
                     'cancel_url' => $url.'/?cobro=cancelado&solicitud='.$payment->request_id,
                     'expires_at' => strtotime((string) $payment->created_at) + 3600,
