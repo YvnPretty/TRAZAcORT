@@ -36,6 +36,8 @@ class ProjectRequestTest extends TestCase
         $admin = $this->user('administrador');
         $author = $this->user('colaborador');
         $dev = $this->user('usuario');
+        $stranger = $this->user('gestor');
+        $partner = $this->user('colaborador');
         $other = $this->user('cliente');
         $other->update(['customer_id' => $client->customer_id]);
         $brief = ['title' => 'Portal', 'brief' => 'Ventas', 'customer_id' => 999];
@@ -47,7 +49,7 @@ class ProjectRequestTest extends TestCase
         $this->actingAs($other)->getJson('/api/requests')->assertJsonCount(0, 'requests');
         $this->actingAs($this->user('auditor'))->getJson('/api/requests')->assertForbidden();
         $this->actingAs($manager)->postJson('/api/requests')->assertForbidden();
-        $this->postJson("$url/start", ['revision' => 0])->assertConflict();
+        $this->postJson("$url/start", ['revision' => 0])->assertForbidden();
         $this->postJson("$url/review", ['revision' => 0, 'estimator_id' => $author->id])->assertOk();
         $data = ['scope' => 'Catálogo con envíos', 'delivery_on' => today()->addMonth()->toDateString(), 'base_amount_mxn' => '18000.05'];
         $this->actingAs($dev)->getJson('/api/requests')->assertJsonCount(0, 'requests');
@@ -82,32 +84,55 @@ class ProjectRequestTest extends TestCase
         $accept = ['revision' => 6, 'quote_id' => $second, 'decision' => 'accepted'];
         $this->postJson("$url/respond", ['quote_id' => $first] + $accept)->assertConflict();
         $this->actingAs($other)->postJson("$url/respond", $accept)->assertForbidden();
-        $this->actingAs($admin)->postJson("$url/assign", ['revision' => 6, 'team' => [$dev->id]])->assertConflict();
+        $this->actingAs($admin)->postJson("$url/deliver-manager", ['revision' => 6, 'manager_id' => $manager->id])->assertConflict();
         $this->actingAs($client)->postJson("$url/respond", $accept)->assertOk();
         $this->postJson("$url/respond", $accept)->assertConflict();
         $this->actingAs($manager)->postJson("$url/assign", ['revision' => 7])->assertForbidden();
-        $this->actingAs($admin)->postJson("$url/assign", ['revision' => 7, 'team' => [$client->id]])->assertUnprocessable();
-        $plan = [['user_id' => $dev->id, 'hours' => '12.50', 'rate' => '200.02']];
-        $this->postJson("$url/assign", ['revision' => 7, 'team' => [$dev->id], 'pay_plan' => [
-            ['user_id' => $author->id, 'hours' => '12.50', 'rate' => '200.02'],
-        ]])->assertJsonValidationErrors('pay_plan');
-        $this->postJson("$url/assign", ['revision' => 7, 'team' => [$dev->id], 'pay_plan' => $plan])->assertOk();
-        $this->getJson('/api/requests')->assertJsonPath('requests.0.private_pay_plan.0.hourly_cents', 20002);
-        $this->actingAs($client)->getJson('/api/requests')->assertJsonMissingPath('requests.0.private_pay_plan');
+        $this->actingAs($admin)->postJson("$url/assign", ['revision' => 7])->assertForbidden();
+        $this->postJson("$url/deliver-manager", ['revision' => 7, 'manager_id' => $client->id])->assertUnprocessable();
+        $this->postJson("$url/deliver-manager", ['revision' => 7, 'manager_id' => $manager->id])->assertOk();
+        $this->getJson('/api/requests')->assertJsonMissingPath('requests.0.private_pay_plan');
+        $plan = ['revision' => 8, 'workers' => [
+            ['id' => $dev->id, 'rate' => '200.02', 'areas' => ['backend', 'pruebas']],
+            ['id' => $partner->id, 'rate' => '135.50', 'areas' => ['pruebas']],
+        ], 'tasks' => [
+            ['title' => 'Implementar API', 'hours' => 12, 'area' => 'backend', 'due_on' => $data['delivery_on']],
+            ['title' => 'Verificar catálogo', 'hours' => 4, 'area' => 'pruebas', 'due_on' => $data['delivery_on']],
+        ]];
+        $this->actingAs($stranger)->getJson('/api/requests')->assertJsonCount(0, 'requests');
+        $this->getJson("$url/references")->assertNotFound();
+        $this->postJson("$url/assign", $plan)->assertForbidden();
+        $this->actingAs($manager)->getJson('/api/requests')->assertJsonPath('requests.0.delivery_manager_id', $manager->id);
+        $bad = $plan;
+        $bad['tasks'][0]['area'] = 'frontend';
+        $this->postJson("$url/assign", $bad)->assertJsonValidationErrors('tasks.0.area');
+        $bad = $plan;
+        $bad['workers'][0]['rate'] = '10000.00';
+        $this->postJson("$url/assign", $bad)->assertJsonValidationErrors('workers');
+        $this->postJson("$url/assign", $plan)->assertOk();
+        $this->getJson('/api/requests')->assertJsonPath('requests.0.delivery_tasks.0.assignee_id', $dev->id)
+            ->assertJsonPath('requests.0.delivery_tasks.1.assignee_id', $partner->id)
+            ->assertJsonMissingPath('requests.0.private_pay_plan');
         $this->getJson('/api/portal/pending-compensations')->assertForbidden();
-        $this->actingAs($manager)->getJson('/api/requests')->assertJsonMissingPath('requests.0.private_pay_plan');
+        $this->actingAs($client)->getJson('/api/requests')->assertJsonCount(0, 'requests.0.delivery_tasks')->assertJsonMissingPath('requests.0.delivery_manager_id');
         $this->getJson('/api/portal/pending-compensations')->assertForbidden();
         $this->actingAs($author)->getJson('/api/portal/pending-compensations?user_id='.$dev->id)->assertJsonCount(0, 'payments');
+        $expected = ['MXN' => 240024, 'USD' => 13298, 'EUR' => 11708][$currency];
         $this->actingAs($dev)->getJson('/api/portal/pending-compensations')->assertJsonCount(1, 'payments')
-            ->assertJsonPath('payments.0.amount_cents', 250025)->assertJsonPath('payments.0.hours_hundredths', 1250);
-        $this->actingAs($admin);
+            ->assertJsonPath('payments.0.amount_cents', 240024)->assertJsonPath('payments.0.hours_hundredths', 1200)
+            ->assertJsonPath('payments.0.currency', $currency)->assertJsonPath('payments.0.agreed_cents', $expected)
+            ->assertJsonCount(1, 'payments.0.tasks')->assertJsonPath('payments.0.tasks.0.title', 'Implementar API');
 
+        $this->actingAs($admin)->postJson("$url/start", ['revision' => 9])->assertForbidden();
+        $this->actingAs($manager);
         $dev->update(['active' => false]);
-        $this->postJson("$url/start", ['revision' => 8])->assertUnprocessable();
+        $this->postJson("$url/start", ['revision' => 9])->assertUnprocessable();
         $this->assertDatabaseCount('projects', 0);
         $dev->update(['active' => true]);
-        $project = $this->actingAs($manager)->postJson("$url/start", ['revision' => 8])->assertOk()->json('project_id');
-        $this->postJson("$url/start", ['revision' => 8])->assertConflict();
+        $project = $this->postJson("$url/start", ['revision' => 9])->assertOk()->json('project_id');
+        $this->postJson("$url/start", ['revision' => 9])->assertConflict();
+        $this->actingAs($stranger)->getJson("/api/projects/$project/details")->assertNotFound();
+        $this->assertDatabaseHas('project_milestones', ['project_id' => $project, 'assignee_id' => $partner->id, 'title' => 'Verificar catálogo']);
         $this->assertDatabaseCount('projects', 1);
         $this->assertDatabaseHas('projects', ['id' => $project, 'customer_id' => $client->customer_id, 'price_cents' => $acceptedPesos, 'status' => 'active']);
         $this->assertSame($data['delivery_on'], \App\Models\Project::findOrFail($project)->delivery_date->toDateString());
@@ -119,12 +144,25 @@ class ProjectRequestTest extends TestCase
         $this->assertSame(1550000, (int) $auditQuote['base_mxn_cents']);
         $this->assertSame($acceptedPesos, (int) $auditQuote['mxn_cents']);
         $this->actingAs($author)->getJson("/api/portal/projects/$project")->assertNotFound();
-        $this->actingAs($dev)->getJson("/api/portal/projects/$project")->assertOk();
+        $this->actingAs($dev)->getJson("/api/portal/projects/$project")->assertOk()
+            ->assertJsonCount(1, 'milestones')->assertJsonPath('milestones.0.title', 'Implementar API');
+        $otherStage = \Illuminate\Support\Facades\DB::table('project_milestones')->where('assignee_id', $partner->id)->value('id');
+        $this->patchJson("/api/portal/projects/$project/milestones/$otherStage", ['revision' => 0, 'title' => 'No', 'status' => 'active'])
+            ->assertForbidden();
         $this->getJson('/api/portal/pending-compensations')->assertJsonCount(0, 'payments');
-        $this->getJson("/api/portal/projects/$project/my-pay")->assertJsonPath('payment.amount_cents', 250025)
-            ->assertJsonPath('payment.available_cents', 0)->assertJsonPath('payment.paid_at', null);
-        $this->actingAs($client)->getJson("/api/portal/projects/$project")->assertOk()->assertDontSee('250025');
+        $this->getJson("/api/portal/projects/$project/my-pay")->assertJsonPath('payment.amount_cents', 240024)
+            ->assertJsonPath('payment.available_agreed_cents', 0)->assertJsonPath('payment.agreed_cents', $expected)->assertJsonPath('payment.paid_at', null);
+        $this->actingAs($admin)->getJson("/api/projects/$project/team-pay")->assertNotFound();
+        $this->actingAs($client)->getJson("/api/portal/projects/$project")->assertOk()->assertDontSee('240024');
         $this->getJson("/api/portal/projects/$project/my-pay")->assertForbidden();
+        $half = intdiv($acceptedPesos, 2);
+        \Illuminate\Support\Facades\DB::table('project_movements')->insert([
+            'project_id' => $project, 'kind' => 'advance', 'concept' => 'Anticipo de prueba',
+            'occurred_on' => today()->toDateString(), 'original_cents' => $half, 'mxn_cents' => $half,
+        ]);
+        $this->actingAs($dev)->getJson("/api/portal/projects/$project/my-pay")
+            ->assertJsonPath('payment.available_agreed_cents', intdiv($expected * $half, $acceptedPesos))
+            ->assertJsonPath('payment.paid_at', null);
     }
 
     public function test_past_delivery_requires_new_quote_and_fresh_acceptance(): void
@@ -140,12 +178,13 @@ class ProjectRequestTest extends TestCase
         $this->actingAs($admin)->postJson("$url/publish", ['revision' => 2])->assertOk();
         $quote = $this->actingAs($client)->getJson('/api/requests')->json('requests.0.quotes.0.id');
         $this->postJson("$url/respond", ['revision' => 3, 'decision' => 'accepted', 'quote_id' => $quote])->assertOk();
-        $this->actingAs($admin)->postJson("$url/assign", ['revision' => 4, 'team' => [$author->id]])->assertOk();
+        $manager = $this->user('gestor');
+        $this->actingAs($admin)->postJson("$url/deliver-manager", ['revision' => 4, 'manager_id' => $manager->id])->assertOk();
         $this->postJson("$url/renew", ['revision' => 5])->assertConflict();
         $this->travel(2)->days();
-        $this->postJson("$url/start", ['revision' => 5])->assertConflict();
-        $this->postJson("$url/renew", ['revision' => 5])->assertOk();
-        $this->postJson("$url/assign", ['revision' => 6, 'team' => [$author->id]])->assertConflict();
+        $this->actingAs($manager)->postJson("$url/assign", ['revision' => 5])->assertConflict();
+        $this->actingAs($admin)->postJson("$url/renew", ['revision' => 5])->assertOk();
+        $this->actingAs($manager)->postJson("$url/assign", ['revision' => 6])->assertConflict();
         $this->assertDatabaseHas('project_requests', ['id' => $id, 'status' => 'reviewing', 'team' => null]);
         $this->assertDatabaseHas('project_quotes', ['id' => $quote, 'status' => 'accepted']);
         $this->assertDatabaseCount('projects',0);

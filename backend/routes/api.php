@@ -49,7 +49,7 @@ Route::middleware('web')->group(function (): void {
         Route::post('/requests/{id}/trial-team/{step}', \App\Http\Controllers\TrialTeamController::class)
             ->middleware(RequireRole::class.':administrador,gestor')->whereNumber('id')->whereIn('step', ['manager', 'team', 'start']);
         Route::post('/requests/{id}/{step}', [ProjectRequestController::class, 'transition'])
-            ->whereNumber('id')->whereIn('step', ['review', 'quote', 'publish', 'respond', 'assign', 'start', 'renew']);
+            ->whereNumber('id')->whereIn('step', ['review', 'quote', 'publish', 'respond', 'deliver-manager', 'assign', 'start', 'renew']);
     });
 
     Route::get('/session', [SessionController::class, 'show']);

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 final class CompensationRelease
 {
-    public static function forProject(Project $project): self
+    public static function forProject(Project $project, ?int $agreedPrice = null): self
     {
         $collected = DB::table('project_movements')->selectRaw('COALESCE(SUM(mxn_cents), 0)')
             ->whereColumn('project_id', 'projects.id')->whereNull('voided_at')
@@ -16,7 +16,7 @@ final class CompensationRelease
         $row = DB::table('projects')->where('id', $project->id)->select('price_cents')
             ->selectSub($collected, 'collected_cents')->first();
 
-        return new self((int) $row->price_cents, $row->collected_cents);
+        return new self($agreedPrice ?? (int) $row->price_cents, $row->collected_cents);
     }
 
     private function __construct(private int $price, private int|string $collected) {}

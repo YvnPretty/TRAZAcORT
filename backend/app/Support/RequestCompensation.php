@@ -2,47 +2,10 @@
 
 namespace App\Support;
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 final class RequestCompensation
 {
-    public static function capture(Request $request, int $requestId, array $team): void
-    {
-        $data = $request->validate([
-            'pay_plan' => ['sometimes', 'required', 'array', 'list', 'min:1', 'max:100'],
-            'pay_plan.*' => ['required', 'array:user_id,hours,rate'],
-            'pay_plan.*.user_id' => ['required', 'integer', 'distinct'],
-            'pay_plan.*.hours' => ['required', 'numeric', 'gt:0', 'regex:/^\d{1,4}(?:\.\d{1,2})?$/D'],
-            'pay_plan.*.rate' => ['required', 'numeric', 'gt:0', 'regex:/^\d{1,5}(?:\.\d{1,2})?$/D'],
-        ]);
-        if (! isset($data['pay_plan'])) {
-            if (DB::table('request_compensation_plans')->where('request_id', $requestId)->exists()) {
-                throw ValidationException::withMessages(['pay_plan' => 'Captura las horas y la tarifa de todos los integrantes seleccionados.']);
-            }
-            return; // Keep compatibility with assignments created before this feature.
-        }
-        $ids = array_map('intval', array_column($data['pay_plan'], 'user_id'));
-        if (count($ids) !== count($team) || array_diff($ids, $team)) {
-            throw ValidationException::withMessages(['pay_plan' => 'Cada integrante seleccionado necesita horas y tarifa; no incluyas personas fuera del equipo.']);
-        }
-        $records = [];
-        foreach ($data['pay_plan'] as $line) {
-            $hours = ProjectTracking::scaled((string) $line['hours'], 2);
-            $rate = ProjectTracking::scaled((string) $line['rate'], 2);
-            $amount = ProjectTracking::round($hours * $rate, 100);
-            if ($amount < 1 || $amount > 9999999999) {
-                throw ValidationException::withMessages(['pay_plan' => 'El pago previsto debe quedar entre 0.01 y 99,999,999.99 MXN.']);
-            }
-            $records[] = ['request_id' => $requestId, 'user_id' => (int) $line['user_id'],
-                'hours_hundredths' => $hours, 'hourly_cents' => $rate, 'amount_cents' => $amount,
-                'created_by' => $request->user()->id];
-        }
-        self::clear($requestId);
-        DB::table('request_compensation_plans')->insert($records);
-    }
-
     public static function clear(int $requestId): void
     {
         DB::table('request_compensation_plans')->where('request_id', $requestId)->delete();
@@ -58,6 +21,12 @@ final class RequestCompensation
         }
     }
 
+    public static function display(int $pesos, ?object $quote): array
+    {
+        return ['currency' => $quote->currency ?? 'MXN', 'agreed_cents' => PaymentCurrency::fromPesos(
+            $pesos, (int) ($quote->rate_units ?? ProjectTracking::RATE_SCALE))];
+    }
+
     public static function pendingFor(int $userId): array
     {
         return DB::table('request_compensation_plans as p')->join('project_requests as r', 'r.id', '=', 'p.request_id')
@@ -67,6 +36,14 @@ final class RequestCompensation
             ->whereExists(fn ($q) => $q->selectRaw('1')->from('project_quotes as q')->whereColumn('q.request_id', 'r.id')
                 ->where('q.status', 'accepted')->where('q.delivery_on', '>=', today()->toDateString()))
             ->orderByDesc('r.assigned_at')
-            ->get(['r.id', 'r.title', 'p.hours_hundredths', 'p.hourly_cents', 'p.amount_cents'])->all();
+            ->get(['r.id', 'r.title', 'r.delivery_tasks', 'p.hours_hundredths', 'p.hourly_cents', 'p.amount_cents'])
+            ->map(function ($row) use ($userId) {
+                $tasks = json_decode($row->delivery_tasks ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+                $quote = ! $tasks ? null : DB::table('project_quotes')->where('request_id', $row->id)->where('status', 'accepted')->latest('version')->first();
+                $data = (array) $row + self::display((int) $row->amount_cents, $quote);
+                $data['tasks'] = array_values(array_filter($tasks, fn ($task) => $task['assignee_id'] === $userId));
+                unset($data['delivery_tasks']);
+                return $data;
+            })->all();
     }
 }

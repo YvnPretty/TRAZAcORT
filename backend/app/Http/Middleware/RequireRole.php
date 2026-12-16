@@ -15,8 +15,8 @@ class RequireRole
         abort_unless($user && $user->active && in_array($user->role, $roles, true), 403, 'Tu perfil no permite esta operación.');
 
         $project = $request->route('project');
-        if ($user->role === 'gestor' && $project instanceof Project && $project->demo_manager_id !== null) {
-            abort_unless((int) $project->demo_manager_id === $user->id, 404);
+        if ($user->role === 'gestor' && $project instanceof Project && ($project->delivery_manager_id ?? $project->demo_manager_id) !== null) {
+            abort_unless((int) ($project->delivery_manager_id ?? $project->demo_manager_id) === $user->id, 404);
         }
 
         return $next($request);

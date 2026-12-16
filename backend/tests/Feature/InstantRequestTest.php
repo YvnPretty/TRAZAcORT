@@ -80,7 +80,7 @@ final class InstantRequestTest extends TestCase
         $this->postJson("/api/requests/$id/simulate-payment")->assertOk()->assertJsonPath('status', 'simulated');
         $this->getJson('/api/requests')->assertJsonPath('requests.0.instant_payment', 'simulated');
         $this->actingAs(User::factory()->create(['role' => 'administrador', 'active' => true]))
-            ->postJson("/api/requests/$id/assign", ['revision' => 0])->assertConflict();
+            ->postJson("/api/requests/$id/deliver-manager", ['revision' => 0])->assertConflict();
         $this->assertDatabaseEmpty('projects');
         $this->assertDatabaseEmpty('project_movements');
     }

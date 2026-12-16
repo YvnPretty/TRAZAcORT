@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Support\CompensationRelease;
 use App\Support\ProjectTracking;
+use App\Support\RequestCompensation;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,12 +21,12 @@ final class ProjectCompensationController extends Controller
         $payment = $this->payments($project)->where('user_id', $id)->first(['amount_cents', 'paid_at']);
 
         return $this->privateResponse(['payment' => $payment ? (array) $payment
-            + CompensationRelease::forProject($project)->amounts((int) $payment->amount_cents, (bool) $payment->paid_at) : null]);
+            + $this->amounts($project, $payment) : null]);
     }
 
     public function index(Project $project): JsonResponse
     {
-        abort_if($project->demo_manager_id !== null, 404);
+        abort_if($project->demo_manager_id !== null || $project->delivery_manager_id !== null, 404);
         $workers = DB::table('project_members as m')->join('users as u', 'u.id', '=', 'm.user_id')
             ->leftJoin('project_compensations as p', function ($join) {
                 $join->on('p.project_id', '=', 'm.project_id')->on('p.user_id', '=', 'm.user_id');
@@ -33,10 +34,9 @@ final class ProjectCompensationController extends Controller
             ->whereIn('u.role', ['colaborador', 'usuario'])->orderBy('u.name')
             ->get(['u.id', 'u.name', 'p.amount_cents', 'p.revision', 'p.paid_at']);
 
-        $release = CompensationRelease::forProject($project);
         return $this->privateResponse(['workers' => $workers->map(fn ($worker) => (array) $worker + (
-            $worker->amount_cents === null ? [] : $release->amounts((int) $worker->amount_cents, (bool) $worker->paid_at)
-        ))]);
+                $worker->amount_cents === null ? [] : $this->amounts($project, $worker)
+            ))]);
     }
 
     public function save(Request $request, Project $project, int $member): JsonResponse
@@ -48,7 +48,7 @@ final class ProjectCompensationController extends Controller
         ]);
         DB::transaction(function () use ($request, $project, $member, $data): void {
             $current = Project::lockForUpdate()->findOrFail($project->id);
-            abort_if($current->demo_manager_id !== null, 404);
+            abort_if($current->demo_manager_id !== null || $current->delivery_manager_id !== null, 404);
             $assigned = DB::table('project_members as m')->join('users as u', 'u.id', '=', 'm.user_id')
                 ->where('m.project_id', $project->id)->where('m.user_id', $member)
                 ->where('u.active', true)->whereIn('u.role', ['colaborador', 'usuario'])->lockForUpdate()->first(['m.user_id']);
@@ -67,6 +67,25 @@ final class ProjectCompensationController extends Controller
         });
 
         return $this->index($project);
+    }
+
+    private function amounts(Project $project, object $payment): array
+    {
+        $amount = (int) $payment->amount_cents;
+        if ($project->delivery_manager_id === null) {
+            return CompensationRelease::forProject($project)->amounts($amount, (bool) $payment->paid_at);
+        }
+
+        $quote = DB::table('project_quotes as q')
+            ->join('project_requests as r', 'q.request_id', '=', 'r.id')->where('r.project_id', $project->id)
+            ->where('q.status', 'accepted')->orderByDesc('q.version')->first(['q.currency', 'q.rate_units', 'q.mxn_cents']);
+        $release = CompensationRelease::forProject($project, (int) ($quote->mxn_cents ?? 0));
+        $display = RequestCompensation::display($amount, $quote);
+        $released = $release->amounts($display['agreed_cents'], (bool) $payment->paid_at);
+
+        return $release->amounts($amount, (bool) $payment->paid_at) + $display + [
+            'available_agreed_cents' => $released['available_cents'], 'unreleased_agreed_cents' => $released['unreleased_cents'],
+        ];
     }
 
     private function payments(Project $project): Builder

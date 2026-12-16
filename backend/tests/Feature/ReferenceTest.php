@@ -58,8 +58,13 @@ class ReferenceTest extends TestCase
         $this->actingAs($admin)->postJson("$root/publish", ['revision' => 2])->assertOk();
         $quote = $this->actingAs($client)->getJson('/api/requests')->json('requests.0.quotes.0.id');
         $this->postJson("$root/respond", ['revision' => 3, 'decision' => 'accepted', 'quote_id' => $quote])->assertOk();
-        $this->actingAs($admin)->postJson("$root/assign", ['revision' => 4, 'team' => [$dev->id]])->assertOk();
-        $project = $this->postJson("$root/start", ['revision' => 5])->assertOk()->json('project_id');
+        $manager = User::factory()->create(['role' => 'gestor', 'active' => true]);
+        $this->actingAs($admin)->postJson("$root/deliver-manager", ['revision' => 4, 'manager_id' => $manager->id])->assertOk();
+        $this->actingAs($manager)->postJson("$root/assign", ['revision' => 5,
+            'workers' => [['id' => $dev->id, 'rate' => '250', 'areas' => ['frontend']]],
+            'tasks' => [['title' => 'Agenda', 'area' => 'frontend', 'hours' => 6, 'due_on' => today()->addWeek()->toDateString()]],
+        ])->assertOk();
+        $project = $this->postJson("$root/start", ['revision' => 6])->assertOk()->json('project_id');
         $path = "/api/projects/$project/references";
         $this->actingAs($dev)->get("$path/$file")->assertContent($pdf);
         $this->actingAs($staff)->getJson("$ref/$file")->assertNotFound();

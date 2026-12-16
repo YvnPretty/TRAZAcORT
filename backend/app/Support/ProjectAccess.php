@@ -13,7 +13,8 @@ final class ProjectAccess
         $projects = Project::query();
         return match ($user->role) {
             'administrador', 'auditor' => $projects,
-            'gestor' => $projects->where(fn ($q) => $q->whereNull('demo_manager_id')->orWhere('demo_manager_id', $user->id)),
+            'gestor' => $projects->where(fn ($q) => $q->whereNull('demo_manager_id')->orWhere('demo_manager_id', $user->id))
+                ->where(fn ($q) => $q->whereNull('delivery_manager_id')->orWhere('delivery_manager_id', $user->id)),
             'cliente' => $projects->whereNotNull('customer_id')->where('customer_id', $user->customer_id)
                 ->whereHas('customer', fn ($q) => $q->where('active', true))
                 ->where(fn ($q) => $q->whereNull('demo_manager_id')->orWhereExists(fn ($request) => $request

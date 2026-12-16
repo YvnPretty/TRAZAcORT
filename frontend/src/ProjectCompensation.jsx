@@ -29,8 +29,12 @@ export function ProjectCompensation({ id, own }) {
     finally { setBusy(false) }
   }
 
+  const agreed = w => money(w.agreed_cents ?? w.amount_cents, w.currency ?? 'MXN')
+  const available = w => money(w.available_agreed_cents ?? w.available_cents, w.currency ?? 'MXN')
+  const unreleased = w => money(w.unreleased_agreed_cents ?? w.unreleased_cents, w.currency ?? 'MXN')
+
   return <section className="card tracking-card">
-    <div className="card-head"><h2>{own ? 'Mi pago' : 'Pagos del equipo'}</h2><span className="tag">MXN · Privado</span></div>
+    <div className="card-head"><h2>{own ? 'Mi pago' : 'Pagos del equipo'}</h2><span className="tag">Privado</span></div>
     <p className="tracking-muted">{own ? 'El monto disponible aumenta conforme se registran cobros confirmados del cliente.'
       : 'Define un monto por integrante. Lo disponible se calcula sobre el precio contratado y los cobros registrados. TrazaCost no transfiere dinero.'}</p>
     {error && <><p className="alert" role="alert">{error}</p>
@@ -39,19 +43,19 @@ export function ProjectCompensation({ id, own }) {
     {!data && !error && <p role="status">Cargando…</p>}
     {data?.payment?.awaiting_contract_price && <p>El cálculo empieza cuando se registra el precio contratado.</p>}
     {data && own && (data.payment ? <dl className="tracking-totals">
-      <div><dt>Monto acordado</dt><dd>{money(data.payment.amount_cents)}</dd></div>
+      <div><dt>Monto acordado</dt><dd>{agreed(data.payment)}</dd></div>
       {!data.payment.paid_at && <>
-        <div><dt>Disponible para pago</dt><dd>{money(data.payment.available_cents)}</dd></div>
-        <div><dt>Por liberar</dt><dd>{money(data.payment.unreleased_cents)}</dd></div>
+        <div><dt>Disponible para pago</dt><dd>{available(data.payment)}</dd></div>
+        <div><dt>Por liberar</dt><dd>{unreleased(data.payment)}</dd></div>
       </>}
       <div><dt>Estado</dt><dd>{data.payment.paid_at ? 'Pagado' : 'Pendiente de pago'}</dd></div>
     </dl> : <p>Todavía no hay un monto acordado.</p>)}
     {data && !own && (data.workers.length ? data.workers.map(w => <div className="tracking-card" key={w.id + '-' + w.revision}>
       <h3>{w.name}</h3>
-      <p>{w.amount_cents == null ? 'Sin monto acordado' : money(w.amount_cents) + (w.paid_at ? ' · Pagado' : ' · Pendiente de pago')}</p>
+      <p>{w.amount_cents == null ? 'Sin monto acordado' : agreed(w) + (w.paid_at ? ' · Pagado' : ' · Pendiente de pago')}</p>
       {w.amount_cents != null && !w.paid_at && <p className="tracking-muted">{w.awaiting_contract_price
         ? 'Falta guardar el precio contratado en Rentabilidad.'
-        : 'Disponible: ' + money(w.available_cents) + ' · Por liberar: ' + money(w.unreleased_cents)}</p>}
+        : 'Disponible: ' + available(w) + ' · Por liberar: ' + unreleased(w)}</p>}
       {!w.paid_at && <form className="form-grid rate-form" onSubmit={e => {
         e.preventDefault()
         setConfirm(null)

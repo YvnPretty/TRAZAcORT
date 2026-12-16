@@ -32,13 +32,14 @@ class ProjectDetailsController extends Controller
     {
         $user = $request->user();
         $own = ProjectAccess::allowed($user)->whereKey($project)
-            ->firstOrFail(['id', 'name', 'status', 'start_date', 'delivery_date', 'technologies', 'demo_manager_id']);
+            ->firstOrFail(['id', 'name', 'status', 'start_date', 'delivery_date', 'technologies', 'demo_manager_id', 'delivery_manager_id']);
         $own = self::flags($own);
         $code = ProjectAccess::repository($user, $project) !== null;
         if (in_array($user->role, ['colaborador', 'usuario'], true)) {
             return response()->json([
                 'project' => $own, 'member_id' => $user->id,
-                'milestones' => Tracking::milestones($own)->each(function ($stage): void {
+                'milestones' => Tracking::milestones($own)->when($own->delivery_manager_id !== null,
+                    fn ($rows) => $rows->filter(fn ($stage) => (int) $stage->assignee_id === $user->id)->values())->each(function ($stage): void {
                     $stage->labor = array_map(fn ($line) => Arr::only($line, ['id', 'name', 'hours']), Economics::lines($stage->labor));
                 }), 'code' => $code,
             ])->header('Cache-Control', 'no-store');
@@ -61,7 +62,9 @@ class ProjectDetailsController extends Controller
             $project->setAttribute('is_demo', true);
         }
 
-        return $project->makeHidden('demo_manager_id');
+        if ($project->delivery_manager_id !== null) $project->setAttribute('automatic_work', true);
+
+        return $project->makeHidden(['demo_manager_id', 'delivery_manager_id']);
     }
 
     public function audit(Request $request, Project $project): JsonResponse

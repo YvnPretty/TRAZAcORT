@@ -24,6 +24,7 @@ class ProjectTeamController extends Controller
 
     public function store(Request $request, Project $project): JsonResponse
     {
+        abort_if($project->delivery_manager_id !== null, 409, 'El equipo se define desde el plan de trabajo de la solicitud.');
         $data = $request->validate(['user_id' => ['required', 'integer',
             Rule::exists('users', 'id')->whereIn('role', ['colaborador', 'usuario'])->where('active', true),
         ]]);
@@ -40,6 +41,7 @@ class ProjectTeamController extends Controller
 
     public function destroy(Request $request, Project $project, int $member): JsonResponse
     {
+        abort_if($project->delivery_manager_id !== null, 409, 'El equipo se define desde el plan de trabajo de la solicitud.');
         DB::transaction(function () use ($request, $project, $member) {
             $count = DB::table('project_members')->where('project_id', $project->id)->where('user_id', $member)->delete();
             if ($count) {

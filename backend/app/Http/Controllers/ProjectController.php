@@ -51,8 +51,8 @@ class ProjectController extends Controller
      */
     public function update(Request $request, Project $project): JsonResponse
     {
-        abort_if($project->demo_manager_id !== null && $request->has('customer_id')
-            && (int) $request->input('customer_id') !== $project->customer_id, 409, 'No se puede reasignar el cliente de un proyecto de prueba.');
+        abort_if(($project->demo_manager_id !== null || $project->delivery_manager_id !== null) && $request->has('customer_id')
+            && (int) $request->input('customer_id') !== $project->customer_id, 409, 'No se puede reasignar el cliente de este proyecto.');
         if ((string) $request->input('customer_id') === (string) $project->customer_id) {
             $request->offsetUnset('customer_id');
         }

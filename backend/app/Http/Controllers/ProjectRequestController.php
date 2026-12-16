@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\AutomaticDelivery;
 use App\Support\PaymentCurrency;
 use App\Support\ProjectReferences;
 use App\Support\RequestCompensation;
@@ -26,7 +27,8 @@ final class ProjectRequestController extends Controller
         'quote' => [self::STAFF, ['reviewing', 'changes']],
         'publish' => [self::MANAGEMENT, ['draft']],
         'respond' => [['cliente'], ['sent']],
-        'assign' => [['administrador'], ['accepted', 'assigned']],
+        'deliver-manager' => [['administrador'], ['accepted', 'assigned']],
+        'assign' => [['gestor'], ['accepted', 'assigned']],
         'start' => [self::MANAGEMENT, ['assigned']],
         'renew' => [self::MANAGEMENT, ['draft', 'sent', 'accepted', 'assigned']],
     ];
@@ -44,9 +46,9 @@ final class ProjectRequestController extends Controller
         } elseif (! $management) {
             $query->where('r.estimator_id', $actor->id);
         } elseif ($actor->role === 'gestor') {
-            $query->where(fn ($q) => $q->whereNull('r.instant_key')->orWhere('r.manager_id', $actor->id));
+            $query->where(fn ($q) => $q->where(fn ($formal) => $formal->whereNull('r.instant_key')->where(fn ($scope) => $scope->where('r.delivery_manager_id', $actor->id)->orWhere(fn ($pending) => $pending->whereNull('r.delivery_manager_id')->whereNotIn('r.status', ['accepted', 'assigned', 'started']))))->orWhere(fn ($demo) => $demo->whereNotNull('r.instant_key')->where('r.manager_id', $actor->id)));
         }
-        $rows = $query->get(['r.id', 'r.title', 'r.brief', 'r.desired_on', 'r.payment_currency', 'r.status', 'r.revision', 'r.project_id', 'r.instant_payment', 'r.manager_id', 'r.team', 'c.name as customer', 'u.name as estimator']);
+        $rows = $query->get(['r.id', 'r.title', 'r.brief', 'r.desired_on', 'r.payment_currency', 'r.status', 'r.revision', 'r.project_id', 'r.instant_payment', 'r.manager_id', 'r.delivery_manager_id', 'r.team', 'r.delivery_tasks', 'c.name as customer', 'u.name as estimator']);
         $quoteFields = ['id', 'request_id', 'version', 'status', 'scope', 'amount_cents', 'currency',
             'rate_units', 'mxn_cents', 'delivery_on', 'feedback', 'decided_at'];
         if (! $client) {
@@ -55,19 +57,15 @@ final class ProjectRequestController extends Controller
         $quotes = DB::table('project_quotes')->whereIn('request_id', $rows->pluck('id'))
             ->when($client, fn ($q) => $q->whereNotNull('sent_at'))
             ->orderByDesc('version')->get($quoteFields)->groupBy('request_id');
-        $privatePlans = $actor->role === 'administrador'
-            ? DB::table('request_compensation_plans')->whereIn('request_id', $rows->where('status', 'assigned')->pluck('id'))
-                ->get(['request_id', 'user_id', 'hours_hundredths', 'hourly_cents'])->groupBy('request_id')
-            : collect();
         foreach ($rows as $row) {
             $row->quotes = $quotes->get($row->id, []);
-            if ($actor->role === 'administrador') {
-                $row->private_pay_plan = $privatePlans->get($row->id, []);
-            }
+            $row->delivery_tasks = $management ? json_decode($row->delivery_tasks ?? '[]', true, flags: JSON_THROW_ON_ERROR) : [];
             if ($client && $row->status === 'draft') {
                 $row->status = 'reviewing';
             }
             $row->manager_assigned = $row->manager_id !== null;
+            $row->delivery_manager_assigned = $row->delivery_manager_id !== null;
+            if (! $management) unset($row->delivery_manager_id);
             $row->team = $management ? json_decode($row->team ?? '[]', true) : [];
             if ($client || ! $management) {
                 unset($row->manager_id);
@@ -124,10 +122,13 @@ final class ProjectRequestController extends Controller
             if ($step === 'quote') {
                 abort_unless($row->estimator_id === $actor->id, 403);
             }
+            if (in_array($step, ['assign', 'start'], true) || ($actor->role === 'gestor' && $row->delivery_manager_id)) {
+                abort_unless($actor->role === 'gestor' && (int) $row->delivery_manager_id === $actor->id, 403);
+            }
             abort_unless(Customer::whereKey($row->customer_id)->where('active', true)->lockForUpdate()->first(), 403);
             abort_unless(in_array($row->status, $states, true) && $row->revision === $request->integer('revision'), 409, 'La solicitud cambió. Actualiza la lista.');
             $quote = DB::table('project_quotes')->where('request_id', $id)->orderByDesc('version')->first();
-            if (in_array($step, ['publish', 'assign', 'start', 'renew'], true)) {
+            if (in_array($step, ['publish', 'deliver-manager', 'assign', 'start', 'renew'], true)) {
                 $expired = $quote->delivery_on < today()->toDateString();
                 abort_unless($expired === ($step === 'renew'), 409, 'Verifica la fecha de entrega y actualiza la lista.');
             }
@@ -136,11 +137,12 @@ final class ProjectRequestController extends Controller
                 'quote' => $this->quote($request, $row, ($quote->version ?? 0) + 1),
                 'publish' => $this->updateQuote($quote, ['status' => 'sent', 'sent_at' => now(), 'published_by' => $actor->id]),
                 'respond' => $this->respond($request, $quote),
-                'assign' => $this->assign($request, $row->id),
+                'deliver-manager' => $this->deliveryManager($request, $row),
+                'assign' => AutomaticDelivery::assign($request, $row, $quote),
                 'start' => $this->start($actor, $row, $quote),
-                'renew' => ['status' => 'reviewing', 'team' => null, 'assigned_by' => null, 'assigned_at' => null],
+                'renew' => ['status' => 'reviewing', 'team' => null, 'delivery_tasks' => null, 'assigned_by' => null, 'assigned_at' => null],
             };
-            if ($step === 'renew') {
+            if ($step === 'renew' || ($step === 'deliver-manager' && ! $row->delivery_tasks)) {
                 RequestCompensation::clear($id);
             }
             $query->update($fields + ['revision' => $row->revision + 1, 'updated_at' => now()]);
@@ -211,15 +213,16 @@ final class ProjectRequestController extends Controller
         return $this->updateQuote($quote, ['status' => $data['decision'], 'feedback' => $changes ? $data['feedback'] : null, 'decided_at' => now()]);
     }
 
-    private function assign(Request $request, int $requestId): array
+    private function deliveryManager(Request $request, object $row): array
     {
-        $data = $request->validate(['team' => ['required', 'array', 'list', 'min:1', 'max:100'], 'team.*' => ['integer', 'distinct']]);
-        $ids = array_map('intval', $data['team']);
-        $this->checkStaff($ids);
+        $request->validate(['manager_id' => ['required', 'integer', 'min:1']]);
+        $id = $request->integer('manager_id');
+        abort_unless(User::whereKey($id)->where('role', 'gestor')->where('active', true)->lockForUpdate()->first(), 422, 'Selecciona un gestor activo.');
 
-        RequestCompensation::capture($request, $requestId, $ids);
+        $fields = ['delivery_manager_id' => $id, 'delivery_manager_assigned_by' => $request->user()->id];
+        if ($row->delivery_tasks) return ['status' => $row->status] + $fields;
 
-        return ['status' => 'assigned', 'team' => json_encode($ids, JSON_THROW_ON_ERROR), 'assigned_at' => now(), 'assigned_by' => $request->user()->id];
+        return ['status' => 'accepted', 'team' => null, 'assigned_at' => null, 'assigned_by' => null] + $fields;
     }
 
     private function start(User $actor, object $row, object $quote): array
@@ -231,13 +234,15 @@ final class ProjectRequestController extends Controller
             'customer_id' => $row->customer_id, 'name' => $row->title, 'responsible' => $actor->name,
             'status' => 'active', 'start_date' => today(), 'delivery_date' => $quote->delivery_on,
         ]);
+        abort_unless($row->delivery_tasks, 409, 'Primero asigna las tareas del equipo.');
+        $project->delivery_manager_id = $row->delivery_manager_id;
         $project->price_cents = $quote->mxn_cents ?? $quote->amount_cents;
         $project->save();
         DB::table('project_references')->where('request_id', $row->id)->update(['project_id' => $project->id]);
         Tracking::event($project, $actor, 'project.created', $project->only(Tracking::PROJECT_FIELDS));
         Tracking::event($project, $actor, 'request.started', [
-            'request_id' => $row->id, 'client_id' => $row->client_id, 'manager_id' => $row->manager_id,
-            'reviewed_at' => $row->reviewed_at, 'assigned_by' => $row->assigned_by, 'assigned_at' => $row->assigned_at,
+            'request_id' => $row->id, 'client_id' => $row->client_id, 'manager_id' => $row->delivery_manager_id,
+            'manager_assigned_by' => $row->delivery_manager_assigned_by, 'reviewed_at' => $row->reviewed_at, 'assigned_by' => $row->assigned_by, 'assigned_at' => $row->assigned_at,
             'quote' => (array) $quote,
         ]);
         foreach ($ids as $id) {
@@ -245,6 +250,7 @@ final class ProjectRequestController extends Controller
             Tracking::event($project,$actor,'team.assigned',['user_id' => $id, 'assigned_by' => $row->assigned_by]);
         }
 
+        AutomaticDelivery::openTasks($project, $actor, $row);
         RequestCompensation::activate($row->id, $project->id, $ids, $actor->id);
 
         return ['status' => 'started', 'project_id' => $project->id];

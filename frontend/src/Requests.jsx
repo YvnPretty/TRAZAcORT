@@ -5,7 +5,7 @@ import { calculateQuoteCurrency, paymentCurrencies } from './paymentCurrency'
 import { References } from './References'
 import { InstantRequest } from './InstantRequest'
 import { TrialCheckout } from './TrialCheckout'
-import { RequestTeamPay } from './RequestTeamPay'
+import { AutoDeliveryPlan } from './AutoDeliveryPlan'
 import { trialStatus } from './trialStatus'
 import './Requests.css'
 
@@ -97,7 +97,6 @@ function Quote({ quote }) {
 }
 
 function RequestDetail({ item, data, role, client, staff, save, busy, openProject, refresh, onStart }) {
-  const [teamChanged, setTeamChanged] = useState(false)
   const [decision, decide] = useState('')
   const { status, quotes, team } = item
   const [quote, ...previous] = quotes
@@ -143,13 +142,21 @@ function RequestDetail({ item, data, role, client, staff, save, busy, openProjec
         <div className="request-actions"><button className="button primary">{decision === 'changes' ? 'Enviar cambios' : 'Confirmar aceptación'}</button>
           <button type="button" className="button" onClick={() => decide('')}>Cancelar</button></div>
       </form>)}
-      {status === 'accepted' && <p>Administración debe asignar el equipo de desarrollo.</p>}
+      {status === 'accepted' && <p>{item.delivery_manager_id || (client && item.delivery_manager_assigned) ? 'El gestor prepara el trabajo del equipo.' : 'Administración debe asignar al gestor responsable.'}</p>}
       {status === 'assigned' && <p>Equipo asignado{manager && ' · ' + data.candidates.filter(c => team.includes(c.id)).map(c => c.name).join(', ')}. Falta iniciar el proyecto.</p>}
       {role === 'administrador' && ['accepted', 'assigned'].includes(status) && !expired &&
-        <RequestTeamPay candidates={data.candidates} team={team} prior={item.private_pay_plan ?? []}
-          busy={busy} onChange={() => setTeamChanged(true)} onSave={fields => save('assign', fields)} />}
-      {teamChanged && status === 'assigned' && <p>Guarda los cambios del equipo antes de iniciar.</p>}
-      {manager && status === 'assigned' && !expired && <button disabled={teamChanged} className="button primary" onClick={() => save('start', {})}>Iniciar proyecto</button>}
+        <form className="request-form" onSubmit={submit('deliver-manager')}>
+          <label>Gestor responsable<select required name="manager_id" defaultValue={item.delivery_manager_id ?? ''}>
+            <option value="">Selecciona un gestor activo</option>
+            {data.managers.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+          </select></label>
+          <button className="button primary" disabled={!data.managers.length}>Asignar gestor</button>
+        </form>}
+      {role === 'gestor' && item.delivery_manager_id && ['accepted', 'assigned'].includes(status) && !expired &&
+        <AutoDeliveryPlan people={data.candidates} item={item} today={data.today} delivery={quote.delivery_on}
+          save={fields => save('assign', fields)} />}
+      {role === 'gestor' && item.delivery_tasks.length > 0 && status === 'assigned' && !expired &&
+        <button className="button primary" onClick={() => save('start', {})}>Iniciar proyecto con estas tareas</button>}
       {item.project_id && <button className="button primary" onClick={() => openProject(item.project_id)}>Abrir proyecto</button>}
       {client && status === 'submitted' && <p>Solicitud enviada. Un gestor revisará tu propuesta.</p>}
       {client && preparing && <p>El equipo está preparando tu cotización en {item.payment_currency}. El precio aparecerá aquí cuando la envíe.</p>}

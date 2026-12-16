@@ -106,8 +106,23 @@ monto acordado. Sin precio positivo no se libera saldo. No se cuentan facturas
 emitidas, movimientos anulados ni proyectos de prueba. Anular un cobro recalcula
 lo disponible sin cambiar el estado de un pago al programador ya registrado.
 
-En una solicitud formal aceptada, Administración registra las horas planeadas
-y la tarifa por persona al asignar el equipo. El servidor calcula el monto en
-centavos y lo muestra a esa persona en **Mis pagos previstos**. Al iniciar
-el proyecto, el monto pasa a **Mi pago**, sin liberar saldo hasta registrar
-cobros. Las solicitudes simuladas no activan este flujo.
+### Reparto de trabajo en solicitudes formales
+
+1. El cliente acepta la cotización formal. Administración selecciona al gestor
+   responsable en **Solicitudes**.
+2. El gestor registra las tareas y su fecha, especialidad y horas previstas;
+   indica quién está disponible, sus especialidades y la tarifa acordada en
+   MXN por hora. El sistema reparte de mayor a menor duración y elige, entre
+   quienes cubren la especialidad, a la persona con menos horas asignadas.
+3. El servidor suma las horas por persona, multiplica por su tarifa y convierte
+   a MXN, USD o EUR con el tipo de cambio guardado en la cotización aceptada.
+   Verifica que la suma no exceda el precio acordado. No inventa tarifas.
+4. Cada integrante solo consulta sus tareas e importe en **Mis pagos previstos**.
+   Al iniciar, las tareas llegan a **Seguimiento** y el importe a **Mi pago**.
+   La bitácora registra responsables y etapas sin exponer los montos privados.
+5. Los cobros confirmados liberan el saldo proporcional sobre la cotización
+   original. El saldo mostrado no es una transferencia ni confirma que los
+   fondos se hayan pagado al integrante. El flujo simulado se mantiene separado.
+
+El cálculo se hace sobre horas planeadas; el registro de horas reales no
+recalcula el monto acordado. Los importes de proyectos anteriores se conservan.

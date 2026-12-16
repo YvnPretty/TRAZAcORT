@@ -79,8 +79,8 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
           ['referencias', client ? 'Archivos y referencias' : 'Referencias', client ? 'upload' : 'projects'],
           ['mensajes', 'Chat', 'chat'],
           (!client || record.code) && ['codigo', 'Código y Git', 'git'],
-          (collaborator || openUsers) && !record.project.is_demo && ['pagos-equipo', collaborator ? 'Mi pago' : 'Pagos del equipo', 'cash'],
-          openUsers && ['equipo', 'Equipo', 'customers'],
+          (collaborator || (openUsers && !record.project.automatic_work)) && !record.project.is_demo && ['pagos-equipo', collaborator ? 'Mi pago' : 'Pagos del equipo', 'cash'],
+          openUsers && !record.project.automatic_work && ['equipo', 'Equipo', 'customers'],
         ].filter(Boolean).map(([key, title, icon]) =>
           <button key={key} aria-pressed={section === key} onClick={() => { setSection(key); setNotice(''); setError('') }}>
             <Icon name={icon} />{title}
@@ -95,8 +95,8 @@ export function ProjectSheet({ id, close, problem, client = false, collaborator 
         : section === 'presupuesto' && !portal ? <BudgetVersions key={id} id={id} totals={record.totals} problem={problem} />
         : section === 'referencias' ? <div className="card tracking-card"><References path={`/projects/${id}/references`} client={client} project expanded={client} /></div>
         : section === 'mensajes' ? <ProjectMessages {...{ id, portal, client }} /> : section === 'seguimiento' ? <div className={client ? '' : 'split'}>
-        <section className="card tracking-card"><h2>Etapas y entregas</h2><MilestoneList milestones={record.milestones} edit={client ? null : select} /></section>
-        {!client && <section className="card tracking-card"><h2>{selected ? 'Editar etapa' : 'Nueva etapa'}</h2>
+        <section className="card tracking-card"><h2>{collaborator && record.project.automatic_work ? 'Mis tareas asignadas' : 'Etapas y entregas'}</h2><MilestoneList milestones={record.milestones} edit={client ? null : select} /></section>
+        {!client && (!collaborator || !record.project.automatic_work || selected) && <section className="card tracking-card"><h2>{selected ? 'Editar etapa' : 'Nueva etapa'}</h2>
           <MilestoneForm key={version} milestone={selected} workers={record.workers} member={record.member_id} canAssign={record.project.is_demo && !portal} {...{save, busy}} cancel={() => select(null)} /></section>}
       </div> : <>
         <section className="card tracking-card"><h2>Resumen en pesos mexicanos</h2><Totals totals={record.totals} internal={!client} /></section>

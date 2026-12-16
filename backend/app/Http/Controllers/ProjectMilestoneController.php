@@ -36,6 +36,9 @@ class ProjectMilestoneController extends Controller
         $result = DB::transaction(function () use ($request, $project, $milestone, $row, $data) {
             Project::lockForUpdate()->findOrFail($project->id);
             ProjectAccess::verify($request->user(), $project->id);
+            $staff = in_array($request->user()->role, ['usuario', 'colaborador'], true);
+            abort_if($staff && $project->delivery_manager_id !== null && $milestone === null, 403,
+                'En este proyecto el plan de trabajo asigna las etapas.');
             if (array_key_exists('assignee_id', $data)) {
                 abort_unless($project->demo_manager_id !== null && in_array($request->user()->role, ['gestor', 'administrador'], true), 403);
                 $assignee = $data['assignee_id'];
@@ -48,6 +51,17 @@ class ProjectMilestoneController extends Controller
                 $query = $table->where('id', $milestone);
                 $before = $query->lockForUpdate()->first();
                 abort_unless($before, 404);
+                if ($project->delivery_manager_id !== null && $before->assignee_id !== null) {
+                    abort_if($staff && (int) $before->assignee_id !== $request->user()->id, 403);
+                    $row['planned_hours'] = $before->planned_hours;
+                    if ($staff) {
+                        abort_if($row['status'] === 'cancelled', 403, 'El equipo puede reportar el avance, no cancelar la tarea.');
+                        $row['title'] = $before->title;
+                        $row['due_on'] = $before->due_on;
+                    }
+                } elseif ($staff && $project->delivery_manager_id !== null) {
+                    abort(403, 'Esta etapa no te fue asignada.');
+                }
                 abort_if((int) ($data['revision'] ?? 0) !== $before->revision, 409,
                     'La etapa cambió. Actualiza la ficha antes de guardar.');
                 $row['revision'] = $before->revision + 1;
