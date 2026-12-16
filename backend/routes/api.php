@@ -41,6 +41,8 @@ Route::middleware('web')->group(function (): void {
         });
         Route::get('/requests', [ProjectRequestController::class, 'index']);
         Route::middleware([RequireRole::class.':cliente', 'throttle:15,1'])->group(function (): void {
+            Route::post('/requests/automatic/preview', [\App\Http\Controllers\InstantRequestController::class, 'formalPreview']);
+            Route::post('/requests/automatic/confirm', [\App\Http\Controllers\InstantRequestController::class, 'confirm']);
             Route::post('/requests/instant/preview', [\App\Http\Controllers\InstantRequestController::class, 'preview']);
             Route::post('/requests/instant/accept', [\App\Http\Controllers\InstantRequestController::class, 'accept']);
             Route::post('/requests/{id}/simulate-payment', [\App\Http\Controllers\InstantRequestController::class, 'simulate'])->whereNumber('id');

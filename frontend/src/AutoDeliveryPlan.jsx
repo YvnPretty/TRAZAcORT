@@ -5,6 +5,7 @@ let sequence = 0
 const task = () => ({ key: ++sequence, title: '', area: '', hours: '', due_on: '' })
 
 export function AutoDeliveryPlan({ people, item, today, delivery, save }) {
+  const quoted = item.quoted_work ?? []
   const [workers, setWorkers] = useState({})
   const [tasks, setTasks] = useState(() => item.delivery_tasks.length
     ? item.delivery_tasks.map(row => ({ ...task(), ...row })) : [task()])
@@ -20,21 +21,21 @@ export function AutoDeliveryPlan({ people, item, today, delivery, save }) {
       setError('Selecciona personal disponible y marca sus especialidades.')
       return
     }
-    if (tasks.some(t => !available.some(w => w.areas.includes(t.area)))) {
+    if ((quoted.length ? quoted : tasks).some(t => !available.some(w => w.areas.includes(t.area)))) {
       setError('Cada tarea necesita al menos una persona que cubra su especialidad.')
       return
     }
     setError('')
-    save({ workers: available, tasks: tasks.map(({ title, area, hours, due_on }) => ({ title, area, hours, due_on })) })
+    save(quoted.length ? { workers: available } : { workers: available, tasks: tasks.map(({ title, area, hours, due_on }) => ({ title, area, hours, due_on })) })
   }
 
   return <section className="request-quote">
     <h3>Reparto automático de trabajo</h3>
-    <p>Indica el trabajo y quién está disponible. TrazaCost asigna cada tarea a alguien de esa especialidad con menor carga prevista.</p>
+    <p>{quoted.length ? 'Selecciona quién está disponible y sus especialidades. Se usarán las tareas y horas que aceptó el cliente.' : 'Indica el trabajo y quién está disponible.'} TrazaCost prioriza a quien tiene menos horas asignadas en esa especialidad.</p>
     {!!item.delivery_tasks.length && <ul>{item.delivery_tasks.map((t, i) => <li key={i}>
       <strong>{t.title}</strong> · {people.find(p => p.id === t.assignee_id)?.name ?? 'Integrante anterior'} · {t.hours} h · {t.due_on}
     </li>)}</ul>}
-    {!editing ? <button type="button" className="button" onClick={() => setEditing(true)}>Replanificar equipo y tareas</button> :
+    {!editing ? <button type="button" className="button" onClick={() => setEditing(true)}>{quoted.length ? 'Replanificar equipo' : 'Replanificar equipo y tareas'}</button> :
       <form className="request-form" onSubmit={submit}>
         <div className="request-choices"><strong>Personas disponibles</strong>
           {!people.length && <p>No hay colaboradores activos.</p>}
@@ -43,10 +44,10 @@ export function AutoDeliveryPlan({ people, item, today, delivery, save }) {
             return <div key={p.id}>
               <label><input type="checkbox" checked={!!w.active} onChange={e => updateWorker(p.id, { active: e.target.checked })} /> {p.name}</label>
               {w.active && <>
-                <label>Tarifa acordada de {p.name} (MXN por hora)
+                {!quoted.length && <label>Tarifa acordada de {p.name} (MXN por hora)
                   <input required type="number" min=".01" max="99999.99" step=".01" value={w.rate ?? ''}
                     onChange={e => updateWorker(p.id, { rate: e.target.value })} />
-                </label>
+                </label>}
                 <div className="request-choices" role="group" aria-label={'Especialidades de ' + p.name}>
                   {areas.map(area => <label key={area}>
                     <input type="checkbox" checked={w.areas?.includes(area) ?? false} onChange={e => updateWorker(p.id, {
@@ -58,8 +59,9 @@ export function AutoDeliveryPlan({ people, item, today, delivery, save }) {
             </div>
           })}
         </div>
-        <p>Usa solo tarifas acordadas. El monto individual se calcula en {item.payment_currency} al tipo de cambio de la cotización aceptada.</p>
-        {tasks.map((t, i) => <div key={t.key} className="request-quote">
+        {!!quoted.length && <ul>{quoted.map(t => <li key={t.title}>{t.title} · {t.area} · {t.hours} h</li>)}</ul>}
+        {!quoted.length && <p>Usa solo tarifas acordadas. El monto individual se calcula en {item.payment_currency} al tipo de cambio de la cotización aceptada.</p>}
+        {!quoted.length && tasks.map((t, i) => <div key={t.key} className="request-quote">
           <label>Tarea {i + 1}<input required maxLength={120} value={t.title} onChange={e => updateTask(t.key, { title: e.target.value })} /></label>
           <label>Especialidad<select required value={t.area} onChange={e => updateTask(t.key, { area: e.target.value })}>
             <option value="">Selecciona</option>{areas.map(a => <option key={a}>{a}</option>)}
@@ -72,7 +74,7 @@ export function AutoDeliveryPlan({ people, item, today, delivery, save }) {
         </div>)}
         {error && <p role="alert" className="alert">{error}</p>}
         <div className="request-actions">
-          <button className="button" type="button" disabled={tasks.length >= 60} onClick={() => setTasks(rows => [...rows, task()])}>Agregar tarea</button>
+          {!quoted.length && <button className="button" type="button" disabled={tasks.length >= 60} onClick={() => setTasks(rows => [...rows, task()])}>Agregar tarea</button>}
           <button className="button primary" disabled={!people.length}>Repartir y guardar tareas</button>
           {!!item.delivery_tasks.length && <button className="button" type="button" onClick={() => setEditing(false)}>Cancelar edición</button>}
         </div>

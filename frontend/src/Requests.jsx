@@ -88,6 +88,7 @@ export function Requests({ role, creating, openProject, onStart, problem }) {
 function Quote({ quote }) {
   return <section className="request-quote">
     <div className="request-actions"><strong>Versión {quote.version} · {labels[quote.status]}</strong><b>{money(quote.amount_cents, quote.currency)}</b></div>
+    {quote.rate_on && <small> Tipo de cambio de referencia: BCE, {day(quote.rate_on)}.</small>}
     {quote.currency !== 'MXN' && quote.mxn_cents != null &&
       <small>Equivalente al cotizar: {money(quote.mxn_cents)} · {quote.rate_units / 1000000} MXN por 1 {quote.currency}</small>}
     <p>{quote.scope}</p>
@@ -124,7 +125,8 @@ function RequestDetail({ item, data, role, client, staff, save, busy, openProjec
     {previous.length > 0 && <details><summary>Versiones anteriores ({previous.length})</summary>{previous.map(q => <Quote key={q.id} quote={q} />)}</details>}
     {item.instant_payment ? <TrialCheckout {...{item, quote, role, data, refresh, openProject, onStart}} /> : <fieldset disabled={busy}>
       {expired && <p>La fecha de entrega ya pasó. Se necesita una nueva propuesta.</p>}
-      {expired && manager && <button className="button" onClick={() => save('renew', {})}>Solicitar nueva cotización</button>}
+      {expired && item.quoted_work?.length > 0 && <p>El cliente debe generar y aceptar una nueva cotización desde Solicitar proyecto.</p>}
+      {expired && manager && !item.quoted_work?.length && <button className="button" onClick={() => save('renew', {})}>Solicitar nueva cotización</button>}
       {manager && (status === 'submitted' || preparing) && <form className="request-form" onSubmit={submit('review')}>
         <label>{preparing ? 'Cambiar responsable de la cotización' : '¿Quién preparará la cotización?'}
           <select required name="estimator_id" defaultValue=""><option value="" disabled>Selecciona un integrante</option>
@@ -142,6 +144,7 @@ function RequestDetail({ item, data, role, client, staff, save, busy, openProjec
         <div className="request-actions"><button className="button primary">{decision === 'changes' ? 'Enviar cambios' : 'Confirmar aceptación'}</button>
           <button type="button" className="button" onClick={() => decide('')}>Cancelar</button></div>
       </form>)}
+      {client && !expired && item.quoted_work?.length > 0 && <p>No se ha procesado ningún cobro al aceptar esta cotización.</p>}
       {status === 'accepted' && <p>{item.delivery_manager_id || (client && item.delivery_manager_assigned) ? 'El gestor prepara el trabajo del equipo.' : 'Administración debe asignar al gestor responsable.'}</p>}
       {status === 'assigned' && <p>Equipo asignado{manager && ' · ' + data.candidates.filter(c => team.includes(c.id)).map(c => c.name).join(', ')}. Falta iniciar el proyecto.</p>}
       {role === 'administrador' && ['accepted', 'assigned'].includes(status) && !expired &&

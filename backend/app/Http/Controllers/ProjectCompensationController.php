@@ -78,12 +78,13 @@ final class ProjectCompensationController extends Controller
 
         $quote = DB::table('project_quotes as q')
             ->join('project_requests as r', 'q.request_id', '=', 'r.id')->where('r.project_id', $project->id)
-            ->where('q.status', 'accepted')->orderByDesc('q.version')->first(['q.currency', 'q.rate_units', 'q.mxn_cents']);
+            ->where('q.status', 'accepted')->orderByDesc('q.version')->first(['q.currency', 'q.rate_units', 'q.mxn_cents', 'r.automatic_key']);
         $release = CompensationRelease::forProject($project, (int) ($quote->mxn_cents ?? 0));
         $display = RequestCompensation::display($amount, $quote);
         $released = $release->amounts($display['agreed_cents'], (bool) $payment->paid_at);
 
         return $release->amounts($amount, (bool) $payment->paid_at) + $display + [
+            'estimated' => $quote?->automatic_key !== null,
             'available_agreed_cents' => $released['available_cents'], 'unreleased_agreed_cents' => $released['unreleased_cents'],
         ];
     }

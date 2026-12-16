@@ -21,7 +21,7 @@ function WorkCard({ assignment: a, pending, open }) {
   return <article className="card portal-project">
     <h3>{a.title}</h3>
     <p className="tag">{pending ? 'Por iniciar' : a.is_demo ? 'Proyecto de prueba' : 'Proyecto asignado'}</p>
-    <dl><div><dt>{pending ? 'Monto previsto' : 'Monto acordado'}</dt>
+    <dl><div><dt>{pending || a.payment?.estimated ? 'Monto previsto' : 'Monto acordado'}</dt>
       <dd>{a.payment ? money(a.payment.agreed_cents, a.payment.currency)
         : a.is_demo ? 'Sin pago real' : 'Pendiente de definir'}</dd></div></dl>
     {a.payment && <small>{a.payment.paid_at ? 'Registrado como pagado' : 'Este importe no confirma un depósito.'}</small>}

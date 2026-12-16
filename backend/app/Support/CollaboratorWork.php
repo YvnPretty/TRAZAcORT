@@ -18,7 +18,7 @@ final class CollaboratorWork
             ->get(['project_id', 'amount_cents', 'paid_at'])->keyBy('project_id');
         $quotes = DB::table('project_quotes as q')->join('project_requests as r', 'r.id', '=', 'q.request_id')
             ->whereIn('r.project_id', $ids)->whereNotNull('r.delivery_manager_id')->where('q.status', 'accepted')
-            ->orderByDesc('q.version')->get(['r.project_id', 'q.currency', 'q.rate_units'])->unique('project_id')->keyBy('project_id');
+            ->orderByDesc('q.version')->get(['r.project_id', 'q.currency', 'q.rate_units', 'r.automatic_key'])->unique('project_id')->keyBy('project_id');
 
         return $projects->map(function ($project) use ($tasks, $pay, $quotes) {
             $payment = $project->demo_manager_id === null ? $pay->get($project->id) : null;
@@ -27,7 +27,7 @@ final class CollaboratorWork
                 'id' => $project->id, 'title' => $project->name, 'is_demo' => $project->demo_manager_id !== null,
                 'tasks' => $tasks->get($project->id, []),
                 'payment' => $payment ? RequestCompensation::display((int) $payment->amount_cents, $quotes->get($project->id))
-                    + ['paid_at' => $payment->paid_at] : null,
+                    + ['paid_at' => $payment->paid_at, 'estimated' => $quotes->get($project->id)?->automatic_key !== null] : null,
             ];
         });
     }

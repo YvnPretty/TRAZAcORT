@@ -43,7 +43,7 @@ export function ProjectCompensation({ id, own }) {
     {!data && !error && <p role="status">Cargando…</p>}
     {data?.payment?.awaiting_contract_price && <p>El cálculo empieza cuando se registra el precio contratado.</p>}
     {data && own && (data.payment ? <dl className="tracking-totals">
-      <div><dt>Monto acordado</dt><dd>{agreed(data.payment)}</dd></div>
+      <div><dt>{data.payment.estimated ? 'Monto previsto' : 'Monto acordado'}</dt><dd>{agreed(data.payment)}</dd></div>
       {!data.payment.paid_at && <>
         <div><dt>Disponible para pago</dt><dd>{available(data.payment)}</dd></div>
         <div><dt>Por liberar</dt><dd>{unreleased(data.payment)}</dd></div>

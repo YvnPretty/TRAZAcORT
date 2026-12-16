@@ -15,14 +15,15 @@ final class AutomaticDelivery
 
     public static function assign(Request $request, object $row, object $quote): array
     {
+        $quoted = $quote->work_catalog !== null;
         $fields = $request->validate([
             'workers' => ['required', 'array', 'list', 'min:1', 'max:30'],
             'workers.*' => ['array:id,rate,areas'],
             'workers.*.id' => ['required', 'integer', 'min:1', 'distinct'],
-            'workers.*.rate' => ['required', 'numeric', 'gt:0', 'regex:/^\d{1,5}(?:\.\d{1,2})?$/D'],
+            'workers.*.rate' => [Rule::excludeIf($quoted), 'required', 'numeric', 'gt:0', 'regex:/^\d{1,5}(?:\.\d{1,2})?$/D'],
             'workers.*.areas' => ['required', 'array', 'list', 'min:1', 'max:6'],
             'workers.*.areas.*' => ['required', Rule::in(self::AREAS)],
-            'tasks' => ['required', 'array', 'list', 'min:1', 'max:60'],
+            'tasks' => [Rule::excludeIf($quoted), 'required', 'array', 'list', 'min:1', 'max:60'],
             'tasks.*' => ['array:title,area,hours,due_on'],
             'tasks.*.title' => ['required', 'string', 'max:120'],
             'tasks.*.area' => ['required', Rule::in(self::AREAS)],
@@ -32,7 +33,8 @@ final class AutomaticDelivery
         $workers = collect($fields['workers'])->keyBy('id');
         TrialProjectStart::checkTeam($workers->keys()->all());
         $hours = array_fill_keys($workers->keys()->all(), 0);
-        $tasks = $fields['tasks'];
+        $costs = $hours;
+        $tasks = $quoted ? json_decode($quote->work_catalog, true, flags: JSON_THROW_ON_ERROR) : $fields['tasks'];
         // Largest tasks first. For each, pick the eligible person with the lightest load.
         uasort($tasks, fn ($a, $b) => $b['hours'] <=> $a['hours']);
         foreach ($tasks as $i => $task) {
@@ -41,14 +43,18 @@ final class AutomaticDelivery
             usort($eligible, fn ($a, $b) => [$hours[$a], (int) $a] <=> [$hours[$b], (int) $b]);
             $id = (int) $eligible[0];
             $hours[$id] += (int) $task['hours'];
+            $rate = $quoted ? $task['rate'] : $workers[$id]['rate'];
+            $costs[$id] += ProjectTracking::scaled($rate, 2) * (int) $task['hours'];
+            $tasks[$i]['due_on'] ??= $quote->delivery_on;
             $tasks[$i]['assignee_id'] = $id;
+            unset($tasks[$i]['rate']);
         }
         ksort($tasks);
         $records = [];
         $total = 0;
         foreach (array_filter($hours) as $id => $hoursPlanned) {
-            $rate = ProjectTracking::scaled($workers[$id]['rate'], 2);
-            $amount = $rate * $hoursPlanned;
+            $amount = $costs[$id];
+            $rate = ProjectTracking::round($amount, $hoursPlanned);
             if ($amount > 9999999999) self::invalid('workers', 'El monto del integrante es demasiado alto.');
             $converted = PaymentCurrency::fromPesos($amount, (int) $quote->rate_units);
             if ($converted < 1 || $converted > PaymentCurrency::MAX_CENTS) {

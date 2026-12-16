@@ -126,3 +126,16 @@ lo disponible sin cambiar el estado de un pago al programador ya registrado.
 
 El cálculo se hace sobre horas planeadas; el registro de horas reales no
 recalcula el monto acordado. Los importes de proyectos anteriores se conservan.
+
+### Cotización automática del portal
+
+El cliente elige tipo de proyecto, funciones, fecha y moneda. El sistema guarda el
+precio y los entregables de la versión que aceptó. Los importes usan el tarifario
+interno del cotizador (no son salarios comprobados) y, en USD/EUR, una referencia
+publicada por el BCE con fecha. Si no hay referencia reciente, no se ofrece un
+precio extranjero; MXN sigue disponible. La aceptación no procesa ningún cargo.
+
+Administración asigna al gestor. El gestor solo selecciona integrantes y las
+especialidades que cubren. El servidor reutiliza tareas, horas y tarifas de la
+cotización para calcular un monto previsto confidencial por persona; no hay que
+volver a escribir el alcance o el precio. Las solicitudes antiguas se conservan.

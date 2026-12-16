@@ -50,7 +50,7 @@ final class ProjectRequestController extends Controller
         }
         $rows = $query->get(['r.id', 'r.title', 'r.brief', 'r.desired_on', 'r.payment_currency', 'r.status', 'r.revision', 'r.project_id', 'r.instant_payment', 'r.manager_id', 'r.delivery_manager_id', 'r.team', 'r.delivery_tasks', 'c.name as customer', 'u.name as estimator']);
         $quoteFields = ['id', 'request_id', 'version', 'status', 'scope', 'amount_cents', 'currency',
-            'rate_units', 'mxn_cents', 'delivery_on', 'feedback', 'decided_at'];
+            'rate_units', 'mxn_cents', 'delivery_on', 'feedback', 'decided_at', 'rate_on', 'work_catalog'];
         if (! $client) {
             $quoteFields[] = 'base_mxn_cents';
         }
@@ -59,6 +59,14 @@ final class ProjectRequestController extends Controller
             ->orderByDesc('version')->get($quoteFields)->groupBy('request_id');
         foreach ($rows as $row) {
             $row->quotes = $quotes->get($row->id, []);
+            $row->quoted_work = [];
+            foreach ($row->quotes as $i => $quote) {
+                if ($i === 0 && $quote->work_catalog) {
+                    $row->quoted_work = array_map(fn ($task) => array_diff_key($task, ['rate' => true]),
+                        json_decode($quote->work_catalog, true, flags: JSON_THROW_ON_ERROR));
+                }
+                unset($quote->work_catalog);
+            }
             $row->delivery_tasks = $management ? json_decode($row->delivery_tasks ?? '[]', true, flags: JSON_THROW_ON_ERROR) : [];
             if ($client && $row->status === 'draft') {
                 $row->status = 'reviewing';
@@ -129,6 +137,7 @@ final class ProjectRequestController extends Controller
             abort_unless(in_array($row->status, $states, true) && $row->revision === $request->integer('revision'), 409, 'La solicitud cambió. Actualiza la lista.');
             $quote = DB::table('project_quotes')->where('request_id', $id)->orderByDesc('version')->first();
             if (in_array($step, ['publish', 'deliver-manager', 'assign', 'start', 'renew'], true)) {
+                abort_if($step === 'renew' && $quote->work_catalog, 409, 'El cliente debe solicitar una nueva cotización automática.');
                 $expired = $quote->delivery_on < today()->toDateString();
                 abort_unless($expired === ($step === 'renew'), 409, 'Verifica la fecha de entrega y actualiza la lista.');
             }
@@ -243,7 +252,7 @@ final class ProjectRequestController extends Controller
         Tracking::event($project, $actor, 'request.started', [
             'request_id' => $row->id, 'client_id' => $row->client_id, 'manager_id' => $row->delivery_manager_id,
             'manager_assigned_by' => $row->delivery_manager_assigned_by, 'reviewed_at' => $row->reviewed_at, 'assigned_by' => $row->assigned_by, 'assigned_at' => $row->assigned_at,
-            'quote' => (array) $quote,
+            'quote' => array_diff_key((array) $quote, ['work_catalog' => true]),
         ]);
         foreach ($ids as $id) {
             DB::table('project_members')->insert(['project_id' => $project->id, 'user_id' => $id, 'created_at' => now()]);

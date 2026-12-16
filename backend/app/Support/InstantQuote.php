@@ -29,7 +29,7 @@ final class InstantQuote
             $hours[2] += $work;
             $hours[4] += (int) ceil($work / 4);
         }
-        $roles = ['Análisis' => 250, 'Frontend' => 300, 'Backend' => 350, 'Diseño' => 250, 'Pruebas' => 250, 'Gestión' => 300];
+        $roles = array_combine(['Análisis', 'Frontend', 'Backend', 'Diseño', 'Pruebas', 'Gestión'], QuotedWork::RATES);
         $lines = [];
         foreach (array_keys($roles) as $index => $role) {
             $lines[] = ['role' => $role, 'hours' => $hours[$index], 'rate' => $roles[$role]];

@@ -27,15 +27,9 @@ export function InstantRequest({ today, onAccepted, onCancel, problem }) {
     const rawLinks = data.get('reference_links')
     data.delete('reference_links')
     for (const link of (rawLinks ?? '').split(/\r?\n/).map(x => x.trim()).filter(Boolean)) data.append('links[]', link)
-    if (action === 'accept') data.set('proof', estimate.proof)
-    if (action === 'formal') {
-      const type = types.find(([id]) => id === data.get('project_type'))?.[1]
-      const selectedFeatures = new Set(data.getAll('features[]'))
-      const scope = features.filter(([id]) => selectedFeatures.has(id)).map(([, label]) => label).join(', ')
-      data.set('brief', data.get('brief') + '\n\nTipo: ' + type + (scope ? '\nFunciones: ' + scope : ''))
-    }
+    if (action === 'confirm') data.set('proof', estimate.proof)
     try {
-      const result = await api(action === 'formal' ? '/requests' : '/requests/instant/' + action, { method: 'POST', data })
+      const result = await api('/requests/automatic/' + action, { method: 'POST', data })
       if (action === 'preview') setEstimate(result)
       else onAccepted(result.id)
     } catch (failure) {
@@ -61,7 +55,7 @@ export function InstantRequest({ today, onAccepted, onCancel, problem }) {
         <fieldset className="request-choices"><legend>Funciones adicionales (opcional)</legend>
           {features.map(([id, label]) => <label key={id}><input type="checkbox" name="features[]" value={id} />{label}</label>)}
         </fieldset>
-        <label>Entrega deseada (opcional)<input type="date" name="desired_on" min={today} /></label>
+        <label>Fecha deseada de entrega (opcional)<input type="date" name="desired_on" min={today} /></label>
         <ReferenceFields />
         <label>Otros enlaces de referencia (opcional)<textarea name="reference_links" rows={3} maxLength={700}
           placeholder="Hasta tres enlaces https://, uno por línea" /></label>
@@ -85,20 +79,30 @@ export function InstantRequest({ today, onAccepted, onCancel, problem }) {
       </form>
       {busy && <p role="status">Procesando…</p>}
       {quote && <section className="request-quote" aria-live="polite">
-        <p className="overline">ESTIMACIÓN AUTOMÁTICA</p>
+        <p className="overline">COTIZACIÓN AUTOMÁTICA</p>
         <h3>{money(quote.amount_cents, quote.currency)}</h3>
         <p>{quote.project_type} · {quote.hours} horas estimadas.</p>
         {quote.features.length > 0 && <p>{quote.features.join(' · ')}</p>}
-        {quote.currency !== 'MXN' && <small>Tipo de cambio de prueba: {quote.rate_units / 1000000} MXN por 1 {quote.currency}.</small>}
-        <p>Estimación orientativa antes de impuestos. No se hará ningún cargo.</p>
+        {quote.currency !== 'MXN' && <small>Referencia BCE del {quote.rate_on}: {quote.rate_units / 1000000} MXN por 1 {quote.currency}.</small>}
+        <p>Entrega propuesta: {quote.delivery_on}. Importe antes de impuestos.</p>
+        <details><summary>Ver entregables incluidos</summary><ul>{quote.work_catalog.map(t =>
+          <li key={t.title}>{t.title} · {t.hours} h previstas</li>)}</ul></details>
       </section>}
       <div className="request-actions">
-        {currency && <button type="button" className="button primary" disabled={busy} onClick={() => submit('formal')}>Solicitar cotización formal</button>}
-        {quote && <><button type="button" className="button" disabled={busy} onClick={() => submit('accept')}>Continuar al pago</button>
+        {quote && <><button type="button" className="button primary" disabled={busy} onClick={() => go(4)}>Continuar al pago</button>
           <button type="button" className="button" disabled={busy} onClick={() => { setEstimate(null); setDraft(null); setError(''); go(3) }}>No, gracias</button></>}
         <button type="button" className="button" disabled={busy} onClick={back}>Volver a las referencias</button>
       </div>
     </div>}
+    {step === 4 && quote && <section className="request-quote">
+      <p className="overline">REVISIÓN DEL PAGO</p>
+      <h2>{money(quote.amount_cents, quote.currency)}</h2>
+      <p>Al aceptar se registra el alcance cotizado, el precio y la fecha de entrega para asignar al equipo. No se hará ningún cargo ni se pedirá tarjeta.</p>
+      <div className="request-actions">
+        <button className="button primary" disabled={busy} onClick={() => submit('confirm')}>Aceptar cotización</button>
+        <button className="button" disabled={busy} onClick={() => { setError(''); go(2); submit('preview') }}>Volver a la cotización</button>
+      </div>
+    </section>}
     {step === 3 && <><h2>Gracias por cotizar</h2><p>No se guardó la solicitud ni se hizo un cargo.</p>
       <button className="button" onClick={onCancel}>Volver a mis solicitudes</button></>}
   </section>
