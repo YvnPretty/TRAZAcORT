@@ -44,11 +44,14 @@ final class StripeGateway
         $url = self::returnUrl();
         abort_unless(filter_var($url, FILTER_VALIDATE_URL) && preg_match('~^https?://[^/?#]+$~D', $url), 503, 'Configura el retorno de Stripe.');
         try {
-            $response = self::client()->asForm()->withHeader('Idempotency-Key', 'trazacost-'.$payment->checkout_key)
+            $response = self::client()->asForm()->withHeaders([
+                'Idempotency-Key' => 'trazacost-'.$payment->checkout_key,
+                'Stripe-Version' => '2026-11-18.endive',
+            ])
                 ->post('/checkout/sessions', [
                     ...($payment->installment ? ['customer_creation' => 'always',
                         'payment_intent_data' => ['setup_future_usage' => 'off_session']] : []),
-                    'mode' => 'payment', 'payment_method_types' => ['card'],
+                    'mode' => 'payment', 'allowed_payment_method_types' => ['card'],
                     'client_reference_id' => $payment->checkout_key,
                     'metadata' => ['gateway_key' => $payment->checkout_key],
                     'line_items' => [['quantity' => 1, 'price_data' => [
